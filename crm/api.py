@@ -1,0 +1,155 @@
+from django.db.models import Q
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .inbound import ingest_message
+from .models import Activity, Contact, Deal, Pipeline, Stage, Tag
+from .phone import normalize_phone
+from .serializers import (
+    ActivitySerializer,
+    ContactSerializer,
+    DealSerializer,
+    InboundMessageSerializer,
+    InboundResultSerializer,
+    MoveDealSerializer,
+    PipelineSerializer,
+    StageSerializer,
+    TagSerializer,
+)
+
+TAG_PARAM = OpenApiParameter("tag", str, description="Filtra pelo nome da tag")
+SEARCH_PARAM = OpenApiParameter("search", str, description="Busca por texto")
+
+
+class TagViewSet(viewsets.ModelViewSet):
+    queryset = Tag.objects.all()
+    serializer_class = TagSerializer
+
+
+class PipelineViewSet(viewsets.ModelViewSet):
+    queryset = Pipeline.objects.prefetch_related("stages")
+    serializer_class = PipelineSerializer
+
+
+class StageViewSet(viewsets.ModelViewSet):
+    serializer_class = StageSerializer
+
+    @extend_schema(parameters=[OpenApiParameter("pipeline", int)])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        qs = Stage.objects.all()
+        if pipeline := self.request.query_params.get("pipeline"):
+            qs = qs.filter(pipeline_id=pipeline)
+        return qs
+
+
+class ContactViewSet(viewsets.ModelViewSet):
+    serializer_class = ContactSerializer
+
+    @extend_schema(parameters=[TAG_PARAM, SEARCH_PARAM, OpenApiParameter("phone", str, description="E.164")])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        qs = Contact.objects.prefetch_related("tags")
+        params = self.request.query_params
+        if tag := params.get("tag"):
+            qs = qs.filter(tags__name=tag)
+        if phone := params.get("phone"):
+            qs = qs.filter(phone=normalize_phone(phone))
+        if search := params.get("search"):
+            qs = qs.filter(
+                Q(name__icontains=search) | Q(email__icontains=search) | Q(phone__icontains=search)
+                | Q(company__icontains=search)
+            )
+        return qs.distinct()
+
+
+class DealViewSet(viewsets.ModelViewSet):
+    serializer_class = DealSerializer
+
+    @extend_schema(
+        parameters=[
+            TAG_PARAM,
+            SEARCH_PARAM,
+            OpenApiParameter("pipeline", int),
+            OpenApiParameter("stage", int),
+            OpenApiParameter("contact", int),
+        ]
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        qs = Deal.objects.select_related("stage", "contact").prefetch_related("tags")
+        params = self.request.query_params
+        for field in ("pipeline", "stage", "contact"):
+            if value := params.get(field):
+                qs = qs.filter(**{f"{field}_id": value})
+        if tag := params.get("tag"):
+            qs = qs.filter(tags__name=tag)
+        if search := params.get("search"):
+            qs = qs.filter(Q(title__icontains=search) | Q(contact__name__icontains=search))
+        return qs.distinct()
+
+    def perform_create(self, serializer):
+        serializer.save(owner=serializer.validated_data.get("owner") or self.request.user)
+
+    def perform_update(self, serializer):
+        serializer.instance._actor = self.request.user
+        serializer.save()
+
+    @extend_schema(request=MoveDealSerializer, responses=DealSerializer)
+    @action(detail=True, methods=["post"])
+    def move(self, request, pk=None):
+        """Move o negócio para outra etapa (gera atividade e webhook deal.stage_changed)."""
+        deal = self.get_object()
+        serializer = MoveDealSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        deal._actor = request.user
+        deal.stage = serializer.validated_data["stage"]
+        deal.save()
+        return Response(DealSerializer(deal, context=self.get_serializer_context()).data)
+
+
+class ActivityViewSet(
+    mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
+    serializer_class = ActivitySerializer
+
+    @extend_schema(parameters=[OpenApiParameter("contact", int), OpenApiParameter("deal", int)])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        qs = Activity.objects.all()
+        for field in ("contact", "deal"):
+            if value := self.request.query_params.get(field):
+                qs = qs.filter(**{f"{field}_id": value})
+        return qs
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user)
+
+
+class InboundMessageView(APIView):
+    """Recebe uma mensagem de outro sistema (ex.: simple-whatsapp-api)."""
+
+    @extend_schema(request=InboundMessageSerializer, responses={200: InboundResultSerializer, 201: InboundResultSerializer})
+    def post(self, request):
+        serializer = InboundMessageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = {**serializer.validated_data, "raw_payload": request.data}
+        activity, created, contact_created = ingest_message(data)
+        body = {
+            "activity_id": activity.id,
+            "contact_id": activity.contact_id,
+            "created": created,
+            "contact_created": contact_created,
+        }
+        return Response(body, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)

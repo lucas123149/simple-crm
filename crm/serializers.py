@@ -1,0 +1,123 @@
+from rest_framework import serializers
+
+from .models import Activity, Contact, Deal, Pipeline, Stage, Tag
+from .phone import is_e164, normalize_phone
+
+
+class TagNamesField(serializers.SlugRelatedField):
+    """Tags por nome; nomes novos são criados na hora (facilita integrações)."""
+
+    def __init__(self, **kwargs):
+        super().__init__(slug_field="name", queryset=Tag.objects.all(), **kwargs)
+
+    def to_internal_value(self, data):
+        name = str(data).strip()
+        if not name:
+            raise serializers.ValidationError("Nome de tag vazio.")
+        return Tag.objects.get_or_create(name=name[:50])[0]
+
+
+class TagSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tag
+        fields = ["id", "name", "color"]
+
+
+class ContactSerializer(serializers.ModelSerializer):
+    tags = TagNamesField(many=True, required=False)
+
+    class Meta:
+        model = Contact
+        fields = ["id", "name", "phone", "email", "company", "notes", "tags", "created_at", "updated_at"]
+        read_only_fields = ["created_at", "updated_at"]
+
+    def validate_phone(self, value):
+        phone = normalize_phone(value)
+        if not phone:
+            return ""
+        if not is_e164(phone):
+            raise serializers.ValidationError("Use o formato E.164, ex.: +5511999990000.")
+        qs = Contact.objects.filter(phone=phone)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("Já existe um contato com este telefone.")
+        return phone
+
+
+class StageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Stage
+        fields = ["id", "pipeline", "name", "order", "color", "outcome"]
+
+
+class PipelineSerializer(serializers.ModelSerializer):
+    stages = StageSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Pipeline
+        fields = ["id", "name", "stages", "created_at"]
+        read_only_fields = ["created_at"]
+
+
+class DealSerializer(serializers.ModelSerializer):
+    tags = TagNamesField(many=True, required=False)
+
+    class Meta:
+        model = Deal
+        fields = ["id", "title", "contact", "pipeline", "stage", "value", "owner", "tags", "created_at", "updated_at"]
+        read_only_fields = ["pipeline", "created_at", "updated_at"]
+
+
+class MoveDealSerializer(serializers.Serializer):
+    stage = serializers.PrimaryKeyRelatedField(queryset=Stage.objects.all())
+
+
+class ActivitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Activity
+        fields = [
+            "id", "contact", "deal", "kind", "text", "payload", "channel", "external_id", "author", "created_at",
+        ]
+        read_only_fields = ["author", "created_at"]
+
+    def validate_kind(self, value):
+        if value == Activity.Kind.STAGE_CHANGE:
+            raise serializers.ValidationError("Mudança de etapa é registrada automaticamente; use /deals/{id}/move/.")
+        return value
+
+    def validate(self, attrs):
+        deal = attrs.get("deal")
+        if not attrs.get("contact") and not deal:
+            raise serializers.ValidationError("Informe contact ou deal.")
+        if deal and not attrs.get("contact"):
+            attrs["contact"] = deal.contact
+        return attrs
+
+
+class InboundMessageSerializer(serializers.Serializer):
+    channel = serializers.CharField(max_length=30, required=False, default="whatsapp")
+    name = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    text = serializers.CharField(required=False, allow_blank=True, default="")
+    external_id = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+    timestamp = serializers.DateTimeField(required=False)
+
+    def get_fields(self):
+        fields = super().get_fields()
+        # "from" é palavra reservada em Python, então o campo é declarado aqui.
+        fields["from"] = serializers.CharField(max_length=30, help_text="Telefone em E.164, ex.: +5511999990000")
+        return fields
+
+    def validate(self, attrs):
+        phone = normalize_phone(attrs["from"])
+        if not is_e164(phone):
+            raise serializers.ValidationError({"from": "Telefone inválido; use E.164."})
+        attrs["from"] = phone
+        return attrs
+
+
+class InboundResultSerializer(serializers.Serializer):
+    activity_id = serializers.IntegerField()
+    contact_id = serializers.IntegerField()
+    created = serializers.BooleanField()
+    contact_created = serializers.BooleanField()
