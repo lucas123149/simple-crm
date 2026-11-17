@@ -1,0 +1,5 @@
+<form class="note-form" method="post" action="{{ note_url }}" hx-post="{{ note_url }}" hx-target="#timeline" hx-swap="outerHTML" hx-on::after-request="this.reset()">
+  {% csrf_token %}
+  <textarea name="text" rows="2" placeholder="Adicionar nota..." required></textarea>
+  <button>Salvar nota</button>
+</form>

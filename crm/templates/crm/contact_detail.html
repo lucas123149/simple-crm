@@ -1,0 +1,28 @@
+{% extends "crm/base.html" %}
+{% block title %}{{ contact.name }} · simple-crm{% endblock %}
+{% block content %}
+<p><a href="{% url 'contact_list' %}">← Contatos</a></p>
+<div class="detail">
+  <section class="panel">
+    <h1>{{ contact.name }}</h1>
+    <dl>
+      <dt>Telefone</dt><dd>{{ contact.phone|default:"—" }}</dd>
+      <dt>E-mail</dt><dd>{{ contact.email|default:"—" }}</dd>
+      <dt>Empresa</dt><dd>{{ contact.company|default:"—" }}</dd>
+      <dt>Tags</dt><dd>{% include "crm/_tags.html" with tags=contact.tags.all %}</dd>
+    </dl>
+    {% if contact.notes %}<p>{{ contact.notes|linebreaksbr }}</p>{% endif %}
+    <h2>Negócios</h2>
+    <ul>
+      {% for d in deals %}<li><a href="{% url 'deal_detail' d.id %}">{{ d.title }}</a> · {{ d.stage.name }} · R$ {{ d.value }}</li>
+      {% empty %}<li class="muted">Nenhum negócio.</li>{% endfor %}
+    </ul>
+    {% if user.is_staff %}<p><a href="{% url 'admin:crm_contact_change' contact.id %}">Editar no admin</a></p>{% endif %}
+  </section>
+  <section class="panel grow">
+    <h2>Atividades</h2>
+    {% include "crm/_note_form.html" %}
+    {% include "crm/_timeline.html" with show_deal=True %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "crm/base.html" %}
+{% block title %}Funil · simple-crm{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form method="get" action="{% url 'board' %}" hx-get="{% url 'board' %}" hx-target="#board" hx-select="#board" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, keyup delay:300ms from:input[name=q]">
+    <select name="pipeline">
+      {% for p in pipelines %}<option value="{{ p.id }}" {% if p == pipeline %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+    <select name="tag">
+      <option value="">Todas as tags</option>
+      {% for t in tags %}<option value="{{ t.name }}" {% if t.name == tag %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar negócio, contato ou telefone">
+  </form>
+  {% if pipeline %}
+  <form method="post" action="{% url 'deal_create' %}" class="inline">
+    {% csrf_token %}
+    <input type="hidden" name="pipeline" value="{{ pipeline.id }}">
+    <input name="title" placeholder="Novo negócio" required>
+    <input name="value" type="number" step="0.01" min="0" placeholder="Valor (R$)">
+    <button>Adicionar</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if not pipeline %}
+<p class="empty">Nenhum funil cadastrado. Crie um no <a href="{% url 'admin:index' %}">admin</a> ou rode <code>python manage.py seed_demo</code>.</p>
+{% else %}
+<div id="board" class="board" data-move-url="{% url 'deal_move' %}">
+  {% for col in columns %}
+  <section class="column">
+    <header style="border-top-color: {{ col.stage.color }}">
+      <strong>{{ col.stage.name }}</strong>
+      <span class="muted">{{ col.deals|length }} · R$ {{ col.total }}</span>
+    </header>
+    <div class="cards" data-stage-id="{{ col.stage.id }}">
+      {% for deal in col.deals %}
+      <article class="card" data-deal-id="{{ deal.id }}">
+        <a href="{% url 'deal_detail' deal.id %}">{{ deal.title }}</a>
+        <div class="muted">{{ deal.contact.name|default:"sem contato" }}</div>
+        <div>R$ {{ deal.value }}</div>
+        <div class="tags">{% include "crm/_tags.html" with tags=deal.tags.all %}</div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function csrfToken() {
+    const c = document.cookie.split("; ").find((x) => x.startsWith("csrftoken="));
+    return c ? c.split("=")[1] : "";
+  }
+  function initBoard() {
+    const board = document.getElementById("board");
+    if (!board || !window.Sortable) return;
+    board.querySelectorAll(".cards").forEach((el) => {
+      if (el._sortable) return;
+      el._sortable = new Sortable(el, {
+        group: "deals",
+        animation: 150,
+        onAdd: async (evt) => {
+          const body = new URLSearchParams({ deal: evt.item.dataset.dealId, stage: evt.to.dataset.stageId });
+          const resp = await fetch(board.dataset.moveUrl, { method: "POST", headers: { "X-CSRFToken": csrfToken() }, body });
+          if (!resp.ok) { alert("Não foi possível mover o negócio."); location.reload(); return; }
+          htmx.ajax("GET", location.href, { target: "#board", select: "#board", swap: "outerHTML" });
+        },
+      });
+    });
+  }
+  window.addEventListener("load", () => {
+    initBoard();
+    document.body.addEventListener("htmx:afterSettle", initBoard);
+  });
+</script>
+{% endblock %}

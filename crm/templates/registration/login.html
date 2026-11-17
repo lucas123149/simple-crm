@@ -1,0 +1,15 @@
+{% extends "crm/base.html" %}
+{% block title %}Entrar · simple-crm{% endblock %}
+{% block content %}
+<div class="login">
+  <h1>simple-crm</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.errors %}<p class="error">Usuário ou senha inválidos.</p>{% endif %}
+    <label>Usuário <input name="username" autofocus required></label>
+    <label>Senha <input type="password" name="password" required></label>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button>Entrar</button>
+  </form>
+</div>
+{% endblock %}
