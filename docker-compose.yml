@@ -1,0 +1,37 @@
+name: simple-crm
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-simplecrm}
+      POSTGRES_USER: ${POSTGRES_USER:-simplecrm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-simplecrm}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-simplecrm}
+      POSTGRES_USER: ${POSTGRES_USER:-simplecrm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-simplecrm}
+    ports:
+      - "${WEB_PORT:-8100}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
