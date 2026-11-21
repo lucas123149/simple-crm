@@ -1,0 +1,86 @@
+{
+  "title": "Informe de negocios",
+  "description": "Filtra, ordena y exporta los negocios. Los filtros quedan en la URL: copia la dirección para compartir.",
+  "export": "Exportar CSV",
+  "filters": {
+    "title": "Filtros del informe",
+    "status": "Estado",
+    "allStatus": "Todos los estados",
+    "pipeline": "Embudo",
+    "allPipelines": "Todos los embudos",
+    "stage": "Etapa",
+    "allStages": "Todas las etapas",
+    "pickPipeline": "Elige un embudo",
+    "tag": "Etiqueta",
+    "allTags": "Todas las etiquetas",
+    "source": "Origen",
+    "allSources": "Todos los orígenes",
+    "dateField": "Período por",
+    "from": "Desde",
+    "to": "Hasta",
+    "shortcuts": "Atajos de período",
+    "clear": "Limpiar filtros"
+  },
+  "status": {
+    "open": "En curso",
+    "won": "Ganado",
+    "lost": "Perdido"
+  },
+  "dateField": {
+    "created": "Fecha de creación",
+    "closed": "Fecha de cierre"
+  },
+  "periods": {
+    "thisMonth": "Este mes",
+    "lastMonth": "Mes pasado",
+    "last7": "Últimos 7 días",
+    "last30": "Últimos 30 días",
+    "thisYear": "Este año"
+  },
+  "totals": {
+    "deals": "Negocios",
+    "value": "Valor de la venta",
+    "recurring": "Recurrente",
+    "perMonth": "/mes"
+  },
+  "byStatus": {
+    "title": "Por estado",
+    "hint": "Usa los demás filtros, no el de estado.",
+    "error": "No se pudo cargar el resumen por estado.",
+    "count_one": "{{n}} negocio",
+    "count_other": "{{n}} negocios"
+  },
+  "columns": {
+    "deal": "Negocio",
+    "stage": "Embudo / etapa",
+    "status": "Estado",
+    "source": "Origen",
+    "tags": "Etiquetas",
+    "value": "Valor",
+    "recurring": "Recurrente",
+    "created": "Creado",
+    "closed": "Cerrado"
+  },
+  "table": {
+    "label": "Negocios del informe",
+    "sortBy": "Ordenar por {{column}}",
+    "sortNote": "El orden vale para los negocios de esta página."
+  },
+  "pagination": {
+    "range": "{{from}}–{{to}} de {{total}}",
+    "perPage": "Por página",
+    "prev": "Página anterior",
+    "next": "Página siguiente",
+    "page": "Página {{page}} de {{pages}}"
+  },
+  "states": {
+    "loading": "Cargando informe",
+    "errorTitle": "No se pudo cargar el informe",
+    "errorText": "Revisa la conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "emptyTitle": "Aún no hay negocios",
+    "emptyText": "Cuando haya negocios, aparecerán aquí.",
+    "emptyFilteredTitle": "Ningún negocio con estos filtros",
+    "emptyFilteredText": "Prueba otro período o limpia los filtros."
+  }
+}

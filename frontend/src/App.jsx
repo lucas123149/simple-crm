@@ -10,7 +10,6 @@ import {
   ForbiddenPage,
   IaPage,
   NotFoundPage,
-  RelatoriosPage,
 } from "@/pages/placeholders.jsx";
 
 // Login e shell em chunks separados: quem abre o login não baixa a sidebar (e vice-versa).
@@ -25,6 +24,7 @@ const TagsSection = lazy(() => import("@/pages/config/tags.jsx"));
 const OrigensSection = lazy(() => import("@/pages/config/origens.jsx"));
 const WebhooksSection = lazy(() => import("@/pages/config/webhooks.jsx"));
 const EmailSection = lazy(() => import("@/pages/config/email.jsx"));
+const RelatoriosPage = lazy(() => import("@/pages/relatorios.jsx"));
 const FunisSection = lazy(() => import("@/pages/config/funis.jsx"));
 const DealSheet = lazy(() => import("@/components/funil/deal-sheet.jsx"));
 const AppShell = lazy(() => import("@/components/app-shell.jsx").then((m) => ({ default: m.AppShell })));

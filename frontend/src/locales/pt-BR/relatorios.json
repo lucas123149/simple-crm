@@ -1,0 +1,86 @@
+{
+  "title": "Relatório de negócios",
+  "description": "Filtre, ordene e exporte os negócios. Os filtros ficam na URL: copie o endereço para compartilhar.",
+  "export": "Exportar CSV",
+  "filters": {
+    "title": "Filtros do relatório",
+    "status": "Status",
+    "allStatus": "Todos os status",
+    "pipeline": "Funil",
+    "allPipelines": "Todos os funis",
+    "stage": "Etapa",
+    "allStages": "Todas as etapas",
+    "pickPipeline": "Escolha um funil",
+    "tag": "Tag",
+    "allTags": "Todas as tags",
+    "source": "Origem",
+    "allSources": "Todas as origens",
+    "dateField": "Período por",
+    "from": "De",
+    "to": "Até",
+    "shortcuts": "Atalhos de período",
+    "clear": "Limpar filtros"
+  },
+  "status": {
+    "open": "Em andamento",
+    "won": "Ganho",
+    "lost": "Perdido"
+  },
+  "dateField": {
+    "created": "Data de criação",
+    "closed": "Data de fechamento"
+  },
+  "periods": {
+    "thisMonth": "Este mês",
+    "lastMonth": "Mês passado",
+    "last7": "Últimos 7 dias",
+    "last30": "Últimos 30 dias",
+    "thisYear": "Este ano"
+  },
+  "totals": {
+    "deals": "Negócios",
+    "value": "Valor da venda",
+    "recurring": "Recorrente",
+    "perMonth": "/mês"
+  },
+  "byStatus": {
+    "title": "Por status",
+    "hint": "Considera os demais filtros, não o de status.",
+    "error": "Não foi possível carregar o resumo por status.",
+    "count_one": "{{n}} negócio",
+    "count_other": "{{n}} negócios"
+  },
+  "columns": {
+    "deal": "Negócio",
+    "stage": "Funil / etapa",
+    "status": "Status",
+    "source": "Origem",
+    "tags": "Tags",
+    "value": "Valor",
+    "recurring": "Recorrente",
+    "created": "Criado",
+    "closed": "Fechado"
+  },
+  "table": {
+    "label": "Negócios do relatório",
+    "sortBy": "Ordenar por {{column}}",
+    "sortNote": "A ordenação vale para os negócios desta página."
+  },
+  "pagination": {
+    "range": "{{from}}–{{to}} de {{total}}",
+    "perPage": "Por página",
+    "prev": "Página anterior",
+    "next": "Próxima página",
+    "page": "Página {{page}} de {{pages}}"
+  },
+  "states": {
+    "loading": "Carregando relatório",
+    "errorTitle": "Não foi possível carregar o relatório",
+    "errorText": "Verifique a conexão e tente de novo.",
+    "retry": "Tentar de novo",
+    "emptyTitle": "Ainda não há negócios",
+    "emptyText": "Quando houver negócios, eles aparecem aqui.",
+    "emptyFilteredTitle": "Nenhum negócio com estes filtros",
+    "emptyFilteredText": "Tente outro período ou limpe os filtros."
+  }
+}

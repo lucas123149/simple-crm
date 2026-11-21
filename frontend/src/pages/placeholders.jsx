@@ -1,11 +1,10 @@
-import { BarChart3, Bot, Compass, Settings } from "lucide-react";
+import { Bot, Compass, Settings } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { ComingSoon } from "@/pages/coming-soon.jsx";
 
-export const RelatoriosPage = () => <ComingSoon icon={BarChart3} page="relatorios" />;
 export const IaPage = () => <ComingSoon icon={Bot} page="ia" />;
 
 function Notice({ icon: Icon, page, variant = "default" }) {
