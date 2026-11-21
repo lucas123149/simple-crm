@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { keepInsideWindow } from "@/lib/board.js";
 import {
   DndContext,
   DragOverlay,
@@ -86,6 +88,7 @@ export default function Board({ pipeline, deals, tagColors, canMove, onOpenDeal,
     <DndContext
       sensors={sensors}
       collisionDetection={collision}
+        autoScroll={{ acceleration: 6, threshold: { x: 0.18, y: 0.15 } }}
       onDragStart={({ active }) => setActiveId(active.id)}
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveId(null)}
@@ -105,7 +108,8 @@ export default function Board({ pipeline, deals, tagColors, canMove, onOpenDeal,
           />
         ))}
       </div>
-      <DragOverlay dropAnimation={{ duration: 180 }}>{activeDeal && <DealCardView deal={activeDeal} tagColors={tagColors} dragging />}</DragOverlay>
+      {/* Portal no body: dentro do <main> (com transform) o "fixed" vira relativo e alarga a página durante o arraste. */}
+        {createPortal(<DragOverlay dropAnimation={{ duration: 180 }} modifiers={[keepInsideWindow]}>{activeDeal && <DealCardView deal={activeDeal} tagColors={tagColors} dragging />}</DragOverlay>, document.body)}
     </DndContext>
   );
 }

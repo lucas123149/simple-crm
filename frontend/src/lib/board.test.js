@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterDeals, groupByStage, targetStage, toCents } from "./board.js";
+import { filterDeals, groupByStage, keepInsideWindow, targetStage, toCents } from "./board.js";
 
 const stages = [
   { id: 2, name: "Contato", order: 1 },
@@ -37,5 +37,19 @@ describe("kanban", () => {
     expect(targetStage("stage-9", stages)).toBeNull();
     expect(targetStage("deal-4", stages)).toBeNull();
     expect(targetStage(null, stages)).toBeNull();
+  });
+});
+
+describe("keepInsideWindow", () => {
+  const rect = { left: 40, right: 360 };
+  const win = { width: 390 };
+  it("segura o cartão dentro da tela nos dois lados", () => {
+    expect(keepInsideWindow({ transform: { x: 200, y: 5, scaleX: 1, scaleY: 1 }, draggingNodeRect: rect, windowRect: win }).x).toBe(30);
+    expect(keepInsideWindow({ transform: { x: -500, y: 0, scaleX: 1, scaleY: 1 }, draggingNodeRect: rect, windowRect: win }).x).toBe(-40);
+    expect(keepInsideWindow({ transform: { x: 10, y: 0, scaleX: 1, scaleY: 1 }, draggingNodeRect: rect, windowRect: win }).x).toBe(10);
+  });
+  it("sem medidas devolve o transform", () => {
+    const t = { x: 9, y: 9, scaleX: 1, scaleY: 1 };
+    expect(keepInsideWindow({ transform: t, draggingNodeRect: null, windowRect: null })).toBe(t);
   });
 });

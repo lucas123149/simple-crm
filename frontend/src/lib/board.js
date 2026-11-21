@@ -46,3 +46,11 @@ export function targetStage(overId, stages) {
   const id = typeof overId === "string" && overId.startsWith("stage-") ? Number(overId.slice(6)) : null;
   return stages.some((s) => s.id === id) ? id : null;
 }
+
+/** O cartão arrastado nunca passa da borda da tela: no celular, um "fixed" além da borda alarga a página e ela rola de lado. */
+export function keepInsideWindow({ transform, draggingNodeRect, windowRect }) {
+  if (!draggingNodeRect || !windowRect) return transform;
+  const min = -draggingNodeRect.left;
+  const max = windowRect.width - draggingNodeRect.right;
+  return { ...transform, x: Math.min(Math.max(transform.x, min), Math.max(min, max)) };
+}
