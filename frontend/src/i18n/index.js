@@ -59,3 +59,14 @@ export async function setLanguage(code) {
 }
 
 export default i18n;
+
+/**
+ * `default_locale` do servidor é só uma sugestão: vale para quem não escolheu idioma
+ * e cujo navegador não fala nenhum dos idiomas suportados.
+ */
+export async function applyDefaultLocale(code) {
+  if (!code || localStorage.getItem(LANGUAGE_STORAGE_KEY)) return;
+  const wanted = normalizeLanguage(code);
+  const browserKnown = (navigator.languages?.length ? navigator.languages : [navigator.language]).some((l) => /^(pt|en|es)/i.test(l ?? ""));
+  if (!browserKnown && wanted !== i18n.resolvedLanguage) await i18n.changeLanguage(wanted);
+}
