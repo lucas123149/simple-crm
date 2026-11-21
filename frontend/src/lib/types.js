@@ -20,6 +20,7 @@
  * @property {string|null} avatar  URL em /media/...
  * @property {boolean} is_superuser
  * @property {Roles} roles
+ * @property {boolean} tour_seen  salvo no perfil; o tour guiado em si é a fatia 7
  */
 
 /**

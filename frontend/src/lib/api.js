@@ -111,3 +111,5 @@ export const getMe = () => api("/me/", { handle401: false });
 /** @returns {Promise<Me>} */
 export const login = (username, password) => api("/auth/login/", { method: "POST", body: { username, password } });
 export const logout = () => api("/auth/logout/", { method: "POST" });
+/** Marca o tour como visto/não visto (PATCH /me/ {tour_seen}). Responde o usuário completo. @returns {Promise<Me>} */
+export const setTourSeen = (seen) => api("/me/", { method: "PATCH", body: { tour_seen: !!seen } });
