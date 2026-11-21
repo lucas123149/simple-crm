@@ -10,6 +10,7 @@ import { qk } from "@/lib/queries.js";
 export const cqk = {
   webhooks: ["webhooks"],
   deliveries: (filters) => ["deliveries", filters],
+  email: ["settings", "email"],
 };
 
 const json = (method, body) => ({ method, body });
@@ -97,3 +98,16 @@ export function useResend() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["deliveries"] }),
   });
 }
+
+export const useEmailSettings = () => useQuery({ queryKey: cqk.email, queryFn: () => api("/settings/email/") });
+
+export function useSaveEmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api("/settings/email/", json("PUT", body)),
+    onSuccess: (saved) => queryClient.setQueryData(cqk.email, saved),
+  });
+}
+
+/** Envia o e-mail de teste com a configuração SALVA. 400 traz `{ok:false, code, detail}` em `error.data`. */
+export const useTestEmail = () => useMutation({ mutationFn: (to) => api("/settings/email/test/", json("POST", { to })) });

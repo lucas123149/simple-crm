@@ -43,7 +43,8 @@
     "formulario": "Form",
     "tags": "Tags",
     "origens": "Sources",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "email": "Email"
   },
   "fields": {
     "name": "Name",
@@ -221,5 +222,54 @@
     "colEndpoint": "Webhook",
     "colStatus": "Status",
     "colAttempts": "Attempts"
+  },
+  "email": {
+    "title": "Email",
+    "description": "The SMTP server the CRM uses to send email (password recovery, notices). Resend, SES, Mailgun, Brevo and others plug in through their SMTP.",
+    "activeSource": "In use now",
+    "sources": {
+      "database": "This configuration",
+      "env": ".env variables",
+      "console": "Log only (nothing is sent)"
+    },
+    "sourceHint": {
+      "database": "",
+      "env": "Saving and enabling below switches to this configuration instead of the .env variables.",
+      "console": "No email actually leaves. Configure and enable SMTP below."
+    },
+    "updatedAt": "saved {{date}}",
+    "enabled": "Send email using this configuration",
+    "mode": "Mode",
+    "modeSmtp": "SMTP",
+    "modeConsole": "Console (log only)",
+    "modeConsoleHint": "Nothing is sent: messages only show up in the server log.",
+    "host": "Server",
+    "port": "Port",
+    "portInvalid": "Use a port between 1 and 65535.",
+    "security": "Security",
+    "securityNone": "None (no encryption)",
+    "securityTls": "STARTTLS (usually port 587)",
+    "securitySsl": "Direct SSL (usually port 465)",
+    "username": "Username",
+    "password": "Password",
+    "passwordKeep": "Leave blank to keep it",
+    "passwordEmpty": "Enter the server password",
+    "passwordSet": "A password is saved. It is never shown.",
+    "passwordNotSet": "No password saved.",
+    "passwordClear": "Remove the saved password",
+    "fromName": "Sender name",
+    "fromEmail": "Sender email",
+    "unsaved": "Unsaved changes",
+    "saved": "Email settings saved.",
+    "testTitle": "Send a test email",
+    "testHint": "The test uses the saved configuration, not what is typed above.",
+    "saveFirst": "Save your changes before testing.",
+    "testTo": "Send to (email)",
+    "toInvalid": "Enter a valid email.",
+    "testSend": "Send test",
+    "testSent": "Test email sent to {{to}}.",
+    "testOkTitle": "Test sent",
+    "testOkText": "Sent to {{to}} (using: {{source}}). Check the inbox.",
+    "testFailTitle": "The test send failed"
   }
 }

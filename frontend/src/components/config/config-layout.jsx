@@ -1,4 +1,4 @@
-import { Building2, Globe, ListChecks, Tags, Webhook, Workflow } from "lucide-react";
+import { Building2, Globe, ListChecks, Mail, Tags, Webhook, Workflow } from "lucide-react";
 import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useLocation } from "react-router";
@@ -12,6 +12,7 @@ export const SECTIONS = [
   { path: "tags", icon: Tags },
   { path: "origens", icon: Globe },
   { path: "webhooks", icon: Webhook },
+  { path: "email", icon: Mail },
 ];
 
 /** Navegação interna: coluna à esquerda no desktop, faixa rolável no celular. Cada seção tem a sua URL. */

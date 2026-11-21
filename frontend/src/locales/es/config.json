@@ -43,7 +43,8 @@
     "formulario": "Formulario",
     "tags": "Etiquetas",
     "origens": "Orígenes",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "email": "Correo"
   },
   "fields": {
     "name": "Nombre",
@@ -221,5 +222,54 @@
     "colEndpoint": "Webhook",
     "colStatus": "Estado",
     "colAttempts": "Intentos"
+  },
+  "email": {
+    "title": "Correo",
+    "description": "Servidor SMTP que el CRM usa para enviar correos (recuperación de contraseña, avisos). Resend, SES, Mailgun, Brevo y otros se conectan por su SMTP.",
+    "activeSource": "En uso ahora",
+    "sources": {
+      "database": "Esta configuración",
+      "env": "Variables del .env",
+      "console": "Solo registro (no envía)"
+    },
+    "sourceHint": {
+      "database": "",
+      "env": "Guardar y habilitar abajo usa esta configuración en lugar de las variables del .env.",
+      "console": "No sale ningún correo de verdad. Configura y habilita el SMTP abajo."
+    },
+    "updatedAt": "guardado {{date}}",
+    "enabled": "Enviar correos con esta configuración",
+    "mode": "Modo",
+    "modeSmtp": "SMTP",
+    "modeConsole": "Consola (solo registra)",
+    "modeConsoleHint": "No se envía nada: los mensajes solo aparecen en el registro del servidor.",
+    "host": "Servidor",
+    "port": "Puerto",
+    "portInvalid": "Usa un puerto entre 1 y 65535.",
+    "security": "Seguridad",
+    "securityNone": "Ninguna (sin cifrado)",
+    "securityTls": "STARTTLS (normalmente puerto 587)",
+    "securitySsl": "SSL directo (normalmente puerto 465)",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "passwordKeep": "Déjalo en blanco para mantenerla",
+    "passwordEmpty": "Escribe la contraseña del servidor",
+    "passwordSet": "Hay una contraseña guardada. Nunca se muestra.",
+    "passwordNotSet": "Ninguna contraseña guardada.",
+    "passwordClear": "Quitar la contraseña guardada",
+    "fromName": "Nombre del remitente",
+    "fromEmail": "Correo del remitente",
+    "unsaved": "Cambios sin guardar",
+    "saved": "Configuración de correo guardada.",
+    "testTitle": "Enviar un correo de prueba",
+    "testHint": "La prueba usa la configuración guardada, no lo escrito arriba.",
+    "saveFirst": "Guarda los cambios antes de probar.",
+    "testTo": "Enviar a (correo)",
+    "toInvalid": "Indica un correo válido.",
+    "testSend": "Enviar prueba",
+    "testSent": "Correo de prueba enviado a {{to}}.",
+    "testOkTitle": "Prueba enviada",
+    "testOkText": "Enviado a {{to}} (usando: {{source}}). Revisa la bandeja de entrada.",
+    "testFailTitle": "Falló el envío de prueba"
   }
 }

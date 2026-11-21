@@ -43,7 +43,8 @@
     "formulario": "Formulário",
     "tags": "Tags",
     "origens": "Origens",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "email": "E-mail"
   },
   "fields": {
     "name": "Nome",
@@ -221,5 +222,54 @@
     "colEndpoint": "Webhook",
     "colStatus": "Status",
     "colAttempts": "Tentativas"
+  },
+  "email": {
+    "title": "E-mail",
+    "description": "Servidor SMTP que o CRM usa para enviar e-mails (recuperação de senha, avisos). Resend, SES, Mailgun, Brevo e outros entram pelo SMTP deles.",
+    "activeSource": "Em uso agora",
+    "sources": {
+      "database": "Esta configuração",
+      "env": "Variáveis do .env",
+      "console": "Somente log (não envia)"
+    },
+    "sourceHint": {
+      "database": "",
+      "env": "Salvar e habilitar abaixo passa a usar esta configuração no lugar das variáveis do .env.",
+      "console": "Nenhum e-mail sai de verdade. Configure e habilite o SMTP abaixo."
+    },
+    "updatedAt": "salvo em {{date}}",
+    "enabled": "Enviar e-mails por esta configuração",
+    "mode": "Modo",
+    "modeSmtp": "SMTP",
+    "modeConsole": "Console (só registra no log)",
+    "modeConsoleHint": "Nada é enviado: as mensagens só aparecem no log do servidor.",
+    "host": "Servidor",
+    "port": "Porta",
+    "portInvalid": "Use uma porta entre 1 e 65535.",
+    "security": "Segurança",
+    "securityNone": "Nenhuma (sem criptografia)",
+    "securityTls": "STARTTLS (normalmente porta 587)",
+    "securitySsl": "SSL direto (normalmente porta 465)",
+    "username": "Usuário",
+    "password": "Senha",
+    "passwordKeep": "Deixe em branco para manter",
+    "passwordEmpty": "Digite a senha do servidor",
+    "passwordSet": "Há uma senha salva. Ela nunca é exibida.",
+    "passwordNotSet": "Nenhuma senha salva.",
+    "passwordClear": "Remover a senha salva",
+    "fromName": "Nome do remetente",
+    "fromEmail": "E-mail do remetente",
+    "unsaved": "Alterações não salvas",
+    "saved": "Configuração de e-mail salva.",
+    "testTitle": "Enviar e-mail de teste",
+    "testHint": "O teste usa a configuração salva, não o que está digitado acima.",
+    "saveFirst": "Salve as alterações antes de testar.",
+    "testTo": "Enviar para (e-mail)",
+    "toInvalid": "Informe um e-mail válido.",
+    "testSend": "Enviar teste",
+    "testSent": "E-mail de teste enviado para {{to}}.",
+    "testOkTitle": "Teste enviado",
+    "testOkText": "Enviado para {{to}} (usando: {{source}}). Confira a caixa de entrada.",
+    "testFailTitle": "O envio de teste falhou"
   }
 }
