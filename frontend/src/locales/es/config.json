@@ -17,7 +17,8 @@
     "picked": "{{name}} tomado, posición {{position}} de {{total}}.",
     "over": "{{name}} en la posición {{position}} de {{total}}.",
     "dropped": "{{name}} soltado en la posición {{position}} de {{total}}.",
-    "cancelled": "{{name}} volvió a su lugar."
+    "cancelled": "{{name}} volvió a su lugar.",
+    "failed": "No se pudo guardar el nuevo orden. Lo dejamos como estaba."
   },
   "delete": {
     "inUse": "No se puede eliminar: está en uso",
@@ -45,7 +46,8 @@
     "webhooks": "Webhooks"
   },
   "fields": {
-    "name": "Nombre"
+    "name": "Nombre",
+    "color": "Color"
   },
   "pipeline": {
     "pick": "Elige el embudo"
@@ -68,5 +70,59 @@
     "delete": "Eliminar {{name}}",
     "deleteTitle": "¿Eliminar el embudo “{{name}}”?",
     "deleteText": "Sus etapas y campos del formulario también se eliminan. Esta acción no se puede deshacer."
+  },
+  "stages": {
+    "title": "Etapas",
+    "description": "Las columnas del embudo, de izquierda a derecha. Arrastra para reordenar.",
+    "new": "Nueva etapa",
+    "editTitle": "Editar etapa",
+    "nameRequired": "Indica el nombre de la etapa.",
+    "saved": "Etapa actualizada.",
+    "created": "Etapa creada.",
+    "deleted": "Etapa “{{name}}” eliminada.",
+    "emptyTitle": "Este embudo no tiene etapas",
+    "emptyText": "Crea la primera etapa para que los negocios tengan dónde estar.",
+    "won": "Ganado",
+    "lost": "Perdido",
+    "allowsWon": "Permite marcar como ganado",
+    "allowsLost": "Permite marcar como perdido",
+    "sheetHint": "Ganado y perdido no son etapas: cada etapa indica si el negocio puede ganarse o perderse mientras está en ella.",
+    "edit": "Editar {{name}}",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "¿Eliminar la etapa “{{name}}”?",
+    "deleteText": "Solo se puede eliminar una etapa sin negocios. Esta acción no se puede deshacer."
+  },
+  "form": {
+    "title": "Formulario del embudo",
+    "description": "Campos que el vendedor completa en cada negocio. Los obligatorios deben estar completos para mover, ganar o perder.",
+    "new": "Nuevo campo",
+    "editTitle": "Editar campo",
+    "label": "Etiqueta",
+    "labelRequired": "Indica la etiqueta del campo.",
+    "key": "Clave (API)",
+    "keyHint": "Se genera a partir de la etiqueta al crear y nunca cambia.",
+    "type": "Tipo",
+    "types": {
+      "text": "Texto",
+      "number": "Número",
+      "date": "Fecha",
+      "select": "Selección",
+      "bool": "Sí/no"
+    },
+    "options": "Opciones",
+    "optionsPlaceholder": "Escribe una opción y pulsa Enter",
+    "optionsRequired": "Agrega al menos una opción.",
+    "required": "Obligatorio",
+    "requiredLabel": "Campo obligatorio",
+    "pipelineHint": "Este campo pertenece al embudo “{{name}}” y no se puede mover a otro.",
+    "saved": "Campo actualizado.",
+    "created": "Campo creado.",
+    "deleted": "Campo “{{name}}” eliminado.",
+    "emptyTitle": "Aún no hay campos",
+    "emptyText": "Agrega campos para recopilar datos específicos de este embudo.",
+    "edit": "Editar {{name}}",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "¿Eliminar el campo “{{name}}”?",
+    "deleteText": "Los valores ya completados en los negocios dejan de mostrarse. Esta acción no se puede deshacer."
   }
 }

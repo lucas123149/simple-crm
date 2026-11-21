@@ -17,7 +17,8 @@
     "picked": "{{name}} picked up, position {{position}} of {{total}}.",
     "over": "{{name}} at position {{position}} of {{total}}.",
     "dropped": "{{name}} dropped at position {{position}} of {{total}}.",
-    "cancelled": "{{name}} returned to its place."
+    "cancelled": "{{name}} returned to its place.",
+    "failed": "Couldn't save the new order. We put it back as it was."
   },
   "delete": {
     "inUse": "Can't delete: it is in use",
@@ -45,7 +46,8 @@
     "webhooks": "Webhooks"
   },
   "fields": {
-    "name": "Name"
+    "name": "Name",
+    "color": "Color"
   },
   "pipeline": {
     "pick": "Choose the pipeline"
@@ -68,5 +70,59 @@
     "delete": "Delete {{name}}",
     "deleteTitle": "Delete the pipeline “{{name}}”?",
     "deleteText": "Its stages and form fields are removed too. This can't be undone."
+  },
+  "stages": {
+    "title": "Stages",
+    "description": "The pipeline columns, left to right. Drag to reorder.",
+    "new": "New stage",
+    "editTitle": "Edit stage",
+    "nameRequired": "Enter the stage name.",
+    "saved": "Stage updated.",
+    "created": "Stage created.",
+    "deleted": "Stage “{{name}}” deleted.",
+    "emptyTitle": "This pipeline has no stages",
+    "emptyText": "Create the first stage so deals have somewhere to live.",
+    "won": "Won",
+    "lost": "Lost",
+    "allowsWon": "Allows marking as won",
+    "allowsLost": "Allows marking as lost",
+    "sheetHint": "Won and lost are not stages: each stage says whether a deal can be won or lost while it is there.",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete the stage “{{name}}”?",
+    "deleteText": "A stage can only be deleted when it has no deals. This can't be undone."
+  },
+  "form": {
+    "title": "Pipeline form",
+    "description": "Fields the seller fills in on each deal. Required ones must be filled before moving, winning or losing.",
+    "new": "New field",
+    "editTitle": "Edit field",
+    "label": "Label",
+    "labelRequired": "Enter the field label.",
+    "key": "Key (API)",
+    "keyHint": "Generated from the label on creation and never changes.",
+    "type": "Type",
+    "types": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "select": "Select",
+      "bool": "Yes/no"
+    },
+    "options": "Options",
+    "optionsPlaceholder": "Type an option and press Enter",
+    "optionsRequired": "Add at least one option.",
+    "required": "Required",
+    "requiredLabel": "Required field",
+    "pipelineHint": "This field belongs to the “{{name}}” pipeline and can't be moved to another.",
+    "saved": "Field updated.",
+    "created": "Field created.",
+    "deleted": "Field “{{name}}” deleted.",
+    "emptyTitle": "No fields yet",
+    "emptyText": "Add fields to collect data specific to this pipeline.",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete the field “{{name}}”?",
+    "deleteText": "Values already filled in on deals stop showing. This can't be undone."
   }
 }

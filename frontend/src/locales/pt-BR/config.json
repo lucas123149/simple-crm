@@ -17,7 +17,8 @@
     "picked": "{{name}} pego, posição {{position}} de {{total}}.",
     "over": "{{name}} na posição {{position}} de {{total}}.",
     "dropped": "{{name}} solto na posição {{position}} de {{total}}.",
-    "cancelled": "{{name}} voltou ao lugar."
+    "cancelled": "{{name}} voltou ao lugar.",
+    "failed": "Não foi possível salvar a nova ordem. Voltamos ao que estava."
   },
   "delete": {
     "inUse": "Não é possível excluir: está em uso",
@@ -45,7 +46,8 @@
     "webhooks": "Webhooks"
   },
   "fields": {
-    "name": "Nome"
+    "name": "Nome",
+    "color": "Cor"
   },
   "pipeline": {
     "pick": "Escolha o funil"
@@ -68,5 +70,59 @@
     "delete": "Excluir {{name}}",
     "deleteTitle": "Excluir o funil “{{name}}”?",
     "deleteText": "As etapas e os campos do formulário também serão removidos. Esta ação não pode ser desfeita."
+  },
+  "stages": {
+    "title": "Etapas",
+    "description": "As colunas do funil, da esquerda para a direita. Arraste para reordenar.",
+    "new": "Nova etapa",
+    "editTitle": "Editar etapa",
+    "nameRequired": "Informe o nome da etapa.",
+    "saved": "Etapa atualizada.",
+    "created": "Etapa criada.",
+    "deleted": "Etapa “{{name}}” excluída.",
+    "emptyTitle": "Este funil não tem etapas",
+    "emptyText": "Crie a primeira etapa para os negócios terem onde ficar.",
+    "won": "Ganho",
+    "lost": "Perda",
+    "allowsWon": "Permite marcar como ganho",
+    "allowsLost": "Permite marcar como perdido",
+    "sheetHint": "Ganho e perda não são etapas: cada etapa diz se o negócio pode ser ganho ou perdido enquanto está nela.",
+    "edit": "Editar {{name}}",
+    "delete": "Excluir {{name}}",
+    "deleteTitle": "Excluir a etapa “{{name}}”?",
+    "deleteText": "Só dá para excluir uma etapa sem negócios. Esta ação não pode ser desfeita."
+  },
+  "form": {
+    "title": "Formulário do funil",
+    "description": "Campos que o vendedor preenche em cada negócio. Os obrigatórios precisam estar preenchidos para mover, ganhar ou perder.",
+    "new": "Novo campo",
+    "editTitle": "Editar campo",
+    "label": "Rótulo",
+    "labelRequired": "Informe o rótulo do campo.",
+    "key": "Chave (API)",
+    "keyHint": "Gerada do rótulo na criação e nunca muda.",
+    "type": "Tipo",
+    "types": {
+      "text": "Texto",
+      "number": "Número",
+      "date": "Data",
+      "select": "Seleção",
+      "bool": "Sim/não"
+    },
+    "options": "Opções",
+    "optionsPlaceholder": "Digite uma opção e tecle Enter",
+    "optionsRequired": "Informe ao menos uma opção.",
+    "required": "Obrigatório",
+    "requiredLabel": "Preenchimento obrigatório",
+    "pipelineHint": "Este campo pertence ao funil “{{name}}” e não pode ser movido para outro.",
+    "saved": "Campo atualizado.",
+    "created": "Campo criado.",
+    "deleted": "Campo “{{name}}” excluído.",
+    "emptyTitle": "Nenhum campo ainda",
+    "emptyText": "Adicione campos para coletar dados específicos deste funil.",
+    "edit": "Editar {{name}}",
+    "delete": "Excluir {{name}}",
+    "deleteTitle": "Excluir o campo “{{name}}”?",
+    "deleteText": "Os valores já preenchidos nos negócios deixam de aparecer. Esta ação não pode ser desfeita."
   }
 }
