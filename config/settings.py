@@ -130,7 +130,7 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "simple-crm API",
     "DESCRIPTION": "CRM simples com funil de etapas, ganho/perda, formulário por funil, relatórios, tags, webhooks e entrada de mensagens.",
-    "VERSION": "0.2.0",
+    "VERSION": "0.3.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
