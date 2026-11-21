@@ -1,0 +1,47 @@
+"""GET /api/v1/config/ (marca, público) e tour_seen no /me/."""
+
+import pytest
+from django.contrib.auth import get_user_model
+from rest_framework.test import APIClient
+
+from crm.models import Profile
+
+pytestmark = pytest.mark.django_db
+
+
+def test_config_is_public_with_defaults():
+    resp = APIClient().get("/api/v1/config/")
+    assert resp.status_code == 200
+    assert resp.json() == {
+        "app_name": "simple-crm", "logo_url": None, "brand_color": "#2563eb", "currency": "BRL",
+        "default_locale": "pt-BR", "login_footer": "",
+    }
+
+
+def test_config_from_settings_and_invalid_values_fall_back(settings):
+    settings.BRAND = {
+        "app_name": "TurboCRM", "logo_url": "https://exemplo.com/logo.svg", "brand_color": "#FF6600",
+        "currency": "usd", "default_locale": "en", "login_footer": "© Turbo",
+    }
+    data = APIClient().get("/api/v1/config/").json()
+    assert data["app_name"] == "TurboCRM" and data["brand_color"] == "#FF6600" and data["default_locale"] == "en"
+    assert data["currency"] == "USD"
+    settings.BRAND = {"brand_color": "laranja", "currency": "reais", "logo_url": ""}
+    data = APIClient().get("/api/v1/config/").json()
+    assert data["brand_color"] == "#2563eb" and data["currency"] == "BRL" and data["logo_url"] is None
+
+
+def test_tour_seen_defaults_false_and_persists(user):
+    api = APIClient()
+    api.force_login(user)
+    assert not Profile.objects.filter(user=user).exists()
+    assert api.get("/api/v1/me/").json()["tour_seen"] is False
+    resp = api.patch("/api/v1/me/", {"tour_seen": True}, format="json")
+    assert resp.status_code == 200 and resp.json()["tour_seen"] is True
+    assert Profile.objects.get(user=user).tour_seen is True
+    assert api.get("/api/v1/me/").json()["tour_seen"] is True
+    assert api.patch("/api/v1/me/", {"first_name": "Ana"}, format="json").json()["tour_seen"] is True
+    assert api.patch("/api/v1/me/", {"tour_seen": "talvez"}, format="json").status_code == 400
+    new = get_user_model().objects.create_user("novo", password="senha-de-teste-123")
+    api.force_login(new)
+    assert api.get("/api/v1/me/").json()["tour_seen"] is False

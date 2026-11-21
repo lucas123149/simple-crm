@@ -17,6 +17,7 @@ router.register("webhook-deliveries", api.WebhookDeliveryViewSet, basename="webh
 router.register("users", api_account.UserViewSet, basename="user")
 
 urlpatterns = [
+    path("config/", api_account.ConfigView.as_view(), name="app-config"),
     path("auth/csrf/", api_account.CsrfView.as_view(), name="auth-csrf"),
     path("auth/login/", api_account.LoginView.as_view(), name="auth-login"),
     path("auth/logout/", api_account.LogoutView.as_view(), name="auth-logout"),

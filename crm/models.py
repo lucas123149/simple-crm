@@ -384,6 +384,8 @@ class Profile(models.Model):
         "foto", upload_to=avatar_path, blank=True,
         validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"]), validate_avatar],
     )
+    # O front marca quando o usuário já viu o tour de boas-vindas.
+    tour_seen = models.BooleanField("já viu o tour", default=False)
 
     class Meta:
         verbose_name = "perfil"

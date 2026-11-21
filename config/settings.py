@@ -138,6 +138,17 @@ SPECTACULAR_SETTINGS = {
     "LICENSE": {"name": "AGPL-3.0-only", "url": "https://www.gnu.org/licenses/agpl-3.0.html"},
 }
 
+# Marca exibida pelo front (GET /api/v1/config/, público). Por enquanto vem do .env;
+# no SaaS, deve virar configuração por tenant (veja crm/branding.py).
+BRAND = {
+    "app_name": os.environ.get("BRAND_APP_NAME", "simple-crm"),
+    "logo_url": os.environ.get("BRAND_LOGO_URL", "") or None,
+    "brand_color": os.environ.get("BRAND_COLOR", "#2563eb"),
+    "currency": os.environ.get("BRAND_CURRENCY", "BRL"),
+    "default_locale": os.environ.get("BRAND_DEFAULT_LOCALE", "pt-BR"),
+    "login_footer": os.environ.get("BRAND_LOGIN_FOOTER", ""),
+}
+
 WEBHOOK_TIMEOUT = float(os.environ.get("WEBHOOK_TIMEOUT", "5"))
 WEBHOOKS_SYNC = env_bool("WEBHOOKS_SYNC")
 WEBHOOK_MAX_ATTEMPTS = int(os.environ.get("WEBHOOK_MAX_ATTEMPTS", "6"))

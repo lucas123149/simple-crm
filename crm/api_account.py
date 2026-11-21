@@ -18,6 +18,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .authentication import SessionAuthentication
+from .branding import get_brand
 from .models import Profile
 from .permissions import BASE, IsDeveloper
 from .roles import CONFIGURATOR, DEVELOPER, SELLER, SUPERVISOR
@@ -31,11 +32,25 @@ class MeSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
     avatar = serializers.SerializerMethodField()
     roles = serializers.SerializerMethodField()
+    tour_seen = serializers.BooleanField(required=False, help_text="Já viu o tour do front (fica no perfil)")
 
     class Meta:
         model = User
-        fields = ["id", "username", "first_name", "last_name", "name", "email", "avatar", "is_superuser", "roles"]
+        fields = [
+            "id", "username", "first_name", "last_name", "name", "email", "avatar", "is_superuser", "roles",
+            "tour_seen",
+        ]
         read_only_fields = ["id", "username", "email", "is_superuser"]
+
+    def to_representation(self, user):
+        profile = Profile.objects.filter(user=user).first()
+        user.tour_seen = bool(profile and profile.tour_seen)
+        return super().to_representation(user)
+
+    def update(self, user, validated_data):
+        if "tour_seen" in validated_data:
+            Profile.objects.update_or_create(user=user, defaults={"tour_seen": validated_data.pop("tour_seen")})
+        return super().update(user, validated_data)
 
     def get_name(self, user) -> str:
         return user.get_full_name() or user.get_username()
@@ -112,6 +127,29 @@ class AvatarSerializer(serializers.Serializer):
 
 def _me(request):
     return Response(MeSerializer(request.user).data)
+
+
+class ConfigView(APIView):
+    """Marca e preferências públicas do app (sem login), para a tela de login e o tema."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(
+        responses=inline_serializer(
+            "AppConfig",
+            {
+                "app_name": serializers.CharField(),
+                "logo_url": serializers.CharField(allow_null=True),
+                "brand_color": serializers.CharField(help_text="#rrggbb"),
+                "currency": serializers.CharField(help_text="ISO 4217"),
+                "default_locale": serializers.CharField(help_text="ex.: pt-BR"),
+                "login_footer": serializers.CharField(),
+            },
+        )
+    )
+    def get(self, request):
+        return Response(get_brand(request))
 
 
 @method_decorator(ensure_csrf_cookie, name="get")
