@@ -12,6 +12,23 @@ não integrado).
 
 **Stack:** Python 3.12 · Django 5.2 · Django REST Framework · drf-spectacular ·
 Postgres 16 · gunicorn · HTMX + SortableJS (servidos pelo próprio app) · Docker Compose.
+Front novo em React (Vite) no container `frontend`, em construção.
+
+## Arquitetura
+
+```
+navegador ─► frontend :5180  (React; nginx com proxy de /api e /media para o web)
+navegador ─► web      :8100  (Django: telas atuais em templates, API /api/v1/, /admin)
+             worker          (fila de webhooks)        db (Postgres 16)
+```
+
+- **Django (`web`)** é o backend: API REST completa em `/api/v1/` e as telas atuais
+  (templates + HTMX), que continuam sendo a interface principal até o React ter paridade.
+- **React (`frontend`)** fala com a API pela mesma origem (proxy), com **sessão + CSRF**.
+  Hoje é só uma prova de integração (login, usuário e papéis, logout); as telas serão
+  refeitas por outro time a partir do contrato em
+  [`docs/frontend-contract.md`](docs/frontend-contract.md).
+- Tokens de API são para **integrações** (papel Desenvolvedor); o front usa a sessão.
 
 ## Recursos
 
@@ -55,16 +72,32 @@ cp .env.example .env        # edite DJANGO_SECRET_KEY e POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
-Acesse <http://localhost:8100> (a porta vem de `WEB_PORT` no `.env`). As migrações
-rodam sozinhas quando o container `web` sobe. O compose sobe três serviços:
+Acesse <http://localhost:8100> (telas atuais; porta `WEB_PORT`) ou
+<http://localhost:5180> (front React; porta `FRONTEND_PORT`). As migrações rodam
+sozinhas quando o container `web` sobe. O compose sobe quatro serviços:
 
 | Serviço | O que faz |
 |---|---|
 | `db` | Postgres 16 (volume `pgdata`; a porta não é publicada no host) |
 | `web` | app Django com gunicorn (fotos de perfil no volume `media`) |
 | `worker` | envia a fila de webhooks (`python manage.py webhook_worker`) |
+| `frontend` | build do React servido por nginx, com proxy de `/api` e `/media` para o `web` |
 
 A imagem de produção (`target: prod`) não leva as dependências de teste.
+
+### Front React em desenvolvimento
+
+Vite com hot reload dentro do container, com o código de `frontend/` montado do host
+(o `node_modules` fica num volume do container):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build frontend
+# volta para o build de produção: docker compose up -d frontend
+```
+
+Ou direto no host (Node 24): `cd frontend && npm ci && npm run dev` (proxy para
+`http://localhost:8100`). Testes do front: `npm test`. Detalhes em
+[`docs/frontend-contract.md`](docs/frontend-contract.md).
 
 ### Criar usuário administrador
 
@@ -94,7 +127,7 @@ Inclua o host em `DJANGO_ALLOWED_HOSTS` e a origem completa (esquema + host + po
 
 ```env
 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,192.168.0.10
-DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8100,http://192.168.0.10:8100
+DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8100,http://192.168.0.10:8100,http://192.168.0.10:5180
 ```
 
 Depois rode `docker compose up -d` de novo para aplicar.
@@ -107,7 +140,9 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `DJANGO_DEBUG` | `0` | `1` só em desenvolvimento |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | hosts aceitos, separados por vírgula |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | vazio | origens para login/formulários fora de localhost |
-| `WEB_PORT` | `8100` | porta publicada no host |
+| `WEB_PORT` | `8100` | porta do Django (telas atuais, API, admin) no host |
+| `FRONTEND_PORT` | `5180` | porta do front React no host (5180 para não colidir com o Vite do HUB, na 5173) |
+| `FRONTEND_ALLOWED_HOSTS` | `localhost,127.0.0.1` | só no modo dev do front: hosts aceitos pelo Vite |
 | `POSTGRES_DB`/`POSTGRES_USER`/`POSTGRES_PASSWORD` | `simplecrm` | banco |
 | `WEBHOOK_TIMEOUT` | `5` | timeout por tentativa de entrega, em segundos |
 | `WEBHOOK_MAX_ATTEMPTS` | `6` | tentativas no total antes de desistir |
@@ -125,7 +160,7 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 | **Vendedor** | `crm.role_seller` | criar, editar e mover negócios, ganhar/perder, reabrir e notas |
 | **Supervisor** | `crm.role_supervisor` | relatórios (`/relatorios/`), CSV e `GET /api/v1/deals/export/` |
 | **Configurador** | `crm.role_configurator` | funis, etapas, formulário do funil, tags, origens e webhooks (`/config/...`) |
-| **Desenvolvedor** | `crm.role_developer` | API REST com token (`/api/v1/*`, inclusive o inbound), tokens em `/config/api/` e configurações de IA (`/config/ia/`, por enquanto só uma página "em breve") |
+| **Desenvolvedor** | `crm.role_developer` | uso da API por **token** (integrações, inclusive o inbound), tokens em `/config/api/` e configurações de IA (`/config/ia/`, por enquanto só uma página "em breve") |
 
 | Grupo | Papéis |
 |---|---|
@@ -144,14 +179,20 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 - **Migração do grupo antigo:** o grupo `Gestores` (versão anterior, baseado em
   `change_*`) é removido no `migrate` e seus membros vão para **Configuradores**.
 
-**API:** toda rota de `/api/v1/` exige token (ou sessão) de um usuário com o papel
-**Desenvolvedor**; sem ele a resposta é 403. Isso vale também para o
-`POST /api/v1/inbound/messages/`: o usuário de integração (ex.: o do
-simple-whatsapp-api) precisa estar em Desenvolvedores. Além disso, escritas em negócios,
-contatos e atividades exigem Vendedor, escritas em funis/etapas/tags/origens exigem
-Configurador e a exportação CSV exige Supervisor. Cada desenvolvedor gera ou revoga o
-próprio token em **Desenvolvedor › API e tokens** (`/config/api/`). A interface em
-templates não usa a API.
+**API:** há dois jeitos de autenticar, com regras diferentes:
+
+- **Token** (`Authorization: Token ...`, integrações): só vale para quem tem o papel
+  **Desenvolvedor**; sem ele, qualquer rota responde 403. O usuário de integração (ex.:
+  o do simple-whatsapp-api) precisa estar em Desenvolvedores.
+- **Sessão** (o front React, logado pelo navegador): não precisa de Desenvolvedor; vale o
+  papel de cada rota, como nas telas.
+
+Em ambos: ler negócios e cadastros exige só estar logado; escritas em negócios, contatos e
+atividades exigem Vendedor; escritas em funis/etapas/formulário/tags/origens e tudo de
+webhooks exigem Configurador; relatório e CSV exigem Supervisor; o token próprio
+(`/api/v1/me/token/`) exige Desenvolvedor. O `POST /api/v1/inbound/messages/` exige
+Desenvolvedor sempre. Cada desenvolvedor também gera ou revoga o próprio token em
+**Desenvolvedor › API e tokens** (`/config/api/`). As telas em templates não usam a API.
 
 ## Meu perfil
 
@@ -223,8 +264,10 @@ O mesmo CSV sai pela API em `GET /api/v1/deals/export/`, com os parâmetros `sta
 
 ## API
 
-Todas as rotas de `/api/v1/` exigem o header `Authorization: Token <token>`.
-A documentação interativa fica em `/api/docs/`.
+Integrações usam o header `Authorization: Token <token>` (papel Desenvolvedor); o front
+React usa sessão + CSRF (veja [Permissões](#permissões-papéis)). A documentação
+interativa fica em `/api/docs/`, e o contrato completo para o front, com exemplos de
+request/response e erros, em [`docs/frontend-contract.md`](docs/frontend-contract.md).
 
 | Recurso | Rota | Filtros |
 |---|---|---|
@@ -237,7 +280,13 @@ A documentação interativa fica em `/api/docs/`.
 | Etapas | `/api/v1/stages/` | `pipeline` |
 | Tags | `/api/v1/tags/` | |
 | Origens | `/api/v1/sources/` | |
+| Formulário do funil | `/api/v1/form-fields/` | `pipeline` |
 | Atividades | `/api/v1/activities/` (listar, ler, criar) | `contact`, `deal` |
+| Relatório (paginado, com totais) | `GET /api/v1/reports/deals/` | mesmos do CSV |
+| Webhooks e entregas | `/api/v1/webhooks/`, `/api/v1/webhook-deliveries/` (+ `{id}/resend/`) | `endpoint`, `success` |
+| Usuários (responsável) | `GET /api/v1/users/` | |
+| Sessão do front | `GET auth/csrf/`, `POST auth/login/`, `POST auth/logout/` | |
+| Usuário logado e perfil | `/api/v1/me/` (GET/PATCH), `me/avatar/`, `me/email/`, `me/password/`, `me/token/` | |
 | Entrada de mensagens | `POST /api/v1/inbound/messages/` | |
 
 Tags e origem são enviadas por nome; um nome que ainda não existe é criado na hora.
@@ -414,7 +463,10 @@ compose:
 docker compose --profile test run --rm test
 ```
 
-Cobrem os 4 papéis (permitido e negado, default de Vendedor), API, perfil (senha atual certa/errada para e-mail e senha, upload de foto),
+Os testes do front (vitest) rodam no build da imagem `frontend` e com `npm test` em `frontend/`.
+
+Cobrem os 4 papéis (permitido e negado, default de Vendedor), API por token e por sessão
+(login com CSRF, `/me`, perfil, configurações, relatório), perfil (senha atual certa/errada para e-mail e senha, upload de foto),
 permissões das telas, ganho/perda por etapa, migração das etapas antigas,
 formulário obrigatório, modal, relatórios/CSV com filtros e a fila de webhooks com retry.
 O GitHub Actions (`.github/workflows/ci.yml`) roda os mesmos testes com um serviço
@@ -428,9 +480,12 @@ Postgres a cada push e pull request.
   leitura + notas).
 - Sem envio de mensagens pelo CRM (só o contrato documentado acima).
 - Cards não têm ordem manual dentro da etapa.
+- O front React ainda é só a prova de integração; as telas de uso são as do Django.
 
 ## Roadmap
 
+- Telas em React com paridade (time de front, pelo contrato em `docs/frontend-contract.md`)
+  e, depois disso, remoção dos templates Django num commit separado.
 - Permissões por usuário/equipe (cada vendedor vê os próprios negócios) e tokens com escopo.
 - Cadastro e edição de contatos pela interface; importação/exportação de contatos em CSV.
 - Integração de envio com o simple-whatsapp-api (responder de dentro do negócio, com status).
