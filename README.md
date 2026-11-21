@@ -214,7 +214,7 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 | Papel | Permissão | O que libera |
 |---|---|---|
 | **Vendedor** | `crm.role_seller` | criar, editar e mover negócios, ganhar/perder, reabrir e notas |
-| **Supervisor** | `crm.role_supervisor` | ver todos os negócios, relatórios (`/relatorios/`), CSV, painel e `GET /api/v1/deals/export/` |
+| **Supervisor** | `crm.role_supervisor` | ver e atribuir todos os negócios, relatórios (`/relatorios/`), CSV, painel e `GET /api/v1/deals/export/` |
 | **Configurador** | `crm.role_configurator` | funis, etapas, formulário do funil, tags, origens, webhooks e e-mail (`/config/...`) |
 | **Desenvolvedor** | `crm.role_developer` | uso da API por **token** (integrações, inclusive o inbound), tokens em `/config/api/` e configurações de IA (`/config/ia/`, por enquanto só uma página "em breve") |
 
@@ -230,9 +230,10 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 - Os papéis se somam: coloque o usuário em mais de um grupo (ex.: Supervisores +
   Configuradores). Para dar acesso, use `/admin/` › Usuários › Grupos.
 - **Superusuário** tem tudo.
-- **Quem não é Supervisor só vê os negócios em que é o responsável**, nas telas e na
-  API. Negócio de outro responde 404. Ao criar, o responsável é o próprio usuário, e só
-  Supervisor ou Configurador atribui a outra pessoa. Contatos continuam compartilhados.
+- **Supervisor, Configurador e Desenvolvedor veem todos os negócios; o vendedor puro só
+  vê os negócios em que é o responsável**, nas telas e na API. Negócio de outro
+  responde 404. Ao criar, o responsável do vendedor puro é ele mesmo; os outros três
+  papéis atribuem a qualquer pessoa. Contatos continuam compartilhados.
 - Sem o papel, a tela responde **403** e o link/botão some do menu. Quem não é
   Vendedor vê o kanban e os negócios só para leitura.
 - **Migração do grupo antigo:** o grupo `Gestores` (versão anterior, baseado em
@@ -247,7 +248,7 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
   papel de cada rota, como nas telas.
 
 Em ambos: ler cadastros exige só estar logado, e ler negócios segue o escopo acima
-(sem Supervisor, só os próprios; vale também para o usuário de integração por token); escritas em negócios, contatos e
+(vendedor puro, só os próprios; o token exige Desenvolvedor, então integrações veem tudo); escritas em negócios, contatos e
 atividades exigem Vendedor; escritas em funis/etapas/formulário/tags/origens e tudo de
 webhooks e da configuração de e-mail exigem Configurador; relatório e CSV exigem Supervisor; o token próprio
 (`/api/v1/me/token/`) exige Desenvolvedor. O `POST /api/v1/inbound/messages/` exige

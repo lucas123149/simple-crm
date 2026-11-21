@@ -31,17 +31,19 @@ LEGACY_GROUP = "Gestores"  # versão anterior; membros migram para Configuradore
 
 
 def sees_all_deals(user):
-    """Supervisor (ou superusuário) vê todos os negócios; os demais, só os em que são responsáveis."""
-    return user.has_perm(SUPERVISOR)
+    """Supervisor, Configurador, Desenvolvedor (ou superusuário) veem todos os negócios;
+    o vendedor puro, só os em que é o responsável."""
+    return any(user.has_perm(perm) for perm in (SUPERVISOR, CONFIGURATOR, DEVELOPER))
 
 
 def visible_deals(qs, user):
-    return qs if sees_all_deals(user) else qs.filter(owner=user)
+    """`qs` pode ser um manager (Deal.objects, contact.deals): sempre devolve um QuerySet."""
+    return qs.all() if sees_all_deals(user) else qs.filter(owner=user)
 
 
 def can_assign_owner(user):
-    """Supervisor e Configurador escolhem o responsável; os demais só podem ser eles mesmos."""
-    return user.has_perm(SUPERVISOR) or user.has_perm(CONFIGURATOR)
+    """Quem vê todos os negócios escolhe o responsável; o vendedor puro só pode ser ele mesmo."""
+    return sees_all_deals(user)
 
 
 def role_required(perm):

@@ -1,6 +1,10 @@
-"""Vendedor sem papel Supervisor só enxerga e trabalha os negócios em que é o responsável."""
+"""Vendedor puro só enxerga e trabalha os negócios em que é o responsável.
+
+Supervisor, Configurador e Desenvolvedor (e superusuário) veem todos.
+"""
 
 import pytest
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from crm.models import Activity, Contact, Deal
@@ -96,8 +100,9 @@ def test_seller_creates_as_owner_and_cannot_assign_others(ana, beto, stages, dea
     assert not Deal.objects.filter(title="N3").exists()
 
 
-def test_supervisor_and_configurator_assign_owner(ana, beto, supervisor, manager, stages, deals):
-    for user in (supervisor, manager):
+def test_supervisor_configurator_and_developer_assign_owner(ana, beto, supervisor, manager, stages, deals):
+    dev = make_user("dev", "Desenvolvedores")
+    for user in (supervisor, manager, dev):
         resp = session(user).post("/api/v1/deals/", {"title": f"P/ Beto {user}", "stage": stages[0].id, "owner": beto.id},
                                   format="json")
         assert resp.status_code == 201 and resp.json()["owner"] == beto.id
@@ -106,17 +111,49 @@ def test_supervisor_and_configurator_assign_owner(ana, beto, supervisor, manager
     assert session(ana).get(f"/api/v1/deals/{deals[0].id}/").status_code == 404  # transferido: sumiu para a Ana
 
 
-def test_supervisor_and_multi_role_see_everything(ana, beto, supervisor, deals):
-    both = make_user("multi", "Vendedores", "Supervisores", "Configuradores")
-    for user in (supervisor, both):
-        api = session(user)
-        assert titles(api.get("/api/v1/deals/")) == ["Da Ana", "Do Beto", "Sem dono"]
-        assert titles(api.get(f"/api/v1/deals/?owner={ana.id}")) == ["Da Ana", "Do Beto", "Sem dono"]  # sem filtro owner
-        assert api.get(f"/api/v1/deals/{deals[1].id}/").status_code == 200
+@pytest.mark.parametrize("groups", [["Supervisores"], ["Configuradores"], ["Desenvolvedores"],
+                                    ["Vendedores", "Supervisores", "Configuradores"]])
+def test_supervisor_configurator_developer_and_multi_role_see_everything(ana, stages, deals, groups):
+    api = session(make_user("ve-tudo", *groups))
+    assert titles(api.get("/api/v1/deals/")) == ["Da Ana", "Do Beto", "Sem dono"]
+    assert titles(api.get(f"/api/v1/deals/?owner={ana.id}")) == ["Da Ana", "Do Beto", "Sem dono"]  # sem filtro owner
+    other = deals[1].id
+    assert api.get(f"/api/v1/deals/{other}/").status_code == 200
+    assert api.patch(f"/api/v1/deals/{other}/", {"title": "Do Beto 2"}, format="json").status_code == 200
+    assert api.post(f"/api/v1/deals/{other}/move/", {"stage": stages[2].id}, format="json").status_code == 200
+    assert api.post(f"/api/v1/deals/{other}/lose/", {"reason": "preço"}, format="json").json()["status"] == "lost"
+    assert api.post(f"/api/v1/deals/{other}/reopen/").json()["status"] == "open"
+    assert api.post(f"/api/v1/deals/{other}/notes/", {"text": "ok"}, format="json").status_code == 201
+    texts = [a["text"] for a in api.get(f"/api/v1/activities/?deal={other}").json()["results"]]
+    assert "segredo do Beto" in texts
 
 
-def test_reports_dashboard_and_export_unchanged(ana, supervisor, deals):
-    seller = session(ana)
+def test_developer_token_integration_sees_everything(stages, deals):
+    dev = make_user("integracao", "Desenvolvedores")
+    api = APIClient()
+    api.credentials(HTTP_AUTHORIZATION=f"Token {Token.objects.create(user=dev).key}")
+    assert titles(api.get("/api/v1/deals/")) == ["Da Ana", "Do Beto", "Sem dono"]
+    assert api.get(f"/api/v1/deals/{deals[1].id}/").status_code == 200
+
+
+@pytest.mark.parametrize("group", ["Supervisores", "Configuradores", "Desenvolvedores"])
+def test_roles_that_see_everything_on_django_pages(client, stages, deals, group):
+    client.force_login(make_user("ve-tudo", group))
+    board = client.get(f"/funil/?pipeline={stages[0].pipeline_id}").content.decode()
+    assert "Da Ana" in board and "Do Beto" in board and "Sem dono" in board
+    other = deals[1].id
+    assert client.get(f"/negocios/{other}/").status_code == 200
+    assert client.post(f"/negocios/{other}/nota/", {"text": "x"}).status_code == 302
+    assert client.post("/funil/mover/", {"deal": other, "stage": stages[2].id}).status_code == 204
+    contact_page = client.get(f"/contatos/{deals[0].contact_id}/").content.decode()
+    assert "Do Beto" in contact_page and "segredo do Beto" in contact_page
+    timeline = client.post(f"/contatos/{deals[0].contact_id}/nota/", {"text": "y"}, HTTP_HX_REQUEST="true")
+    assert timeline.status_code == 200 and "segredo do Beto" in timeline.content.decode()
+
+
+@pytest.mark.parametrize("groups", [["Vendedores"], ["Configuradores"], ["Desenvolvedores"]])
+def test_reports_dashboard_and_export_unchanged(supervisor, deals, groups):
+    seller = session(make_user("sem-supervisor", *groups))
     for url in ("/api/v1/reports/deals/", "/api/v1/dashboard/", "/api/v1/deals/export/", f"/api/v1/deals/export/?ids={deals[1].id}"):
         assert seller.get(url).status_code == 403, url
     sup = session(supervisor)
