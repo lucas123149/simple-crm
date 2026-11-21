@@ -27,7 +27,7 @@ db           → Postgres 16
 - Modelo seguido: `nodejs/` do projeto HUB (Vite + React, Node 24 alpine,
   `node_modules` só no container, compose de dev com bind mount, proxy de `/api`
   no Vite, cliente com `credentials` + `X-CSRFToken` lido do cookie `csrftoken`).
-- Sem framework de UI pesado e sem CDN: dependências só via npm, empacotadas no build.
+- Stack do front: Vite + React em JS/JSX (tipos do contrato em JSDoc, `src/lib/types.js`), Tailwind v4, shadcn/ui (Radix), React Router, TanStack Query, Motion, sonner e lucide-react. Sem CDN: tudo via npm, empacotado no build (fonte Inter incluída).
 
 Arquivos:
 
