@@ -5,6 +5,7 @@ from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -48,6 +49,7 @@ from .serializers import (
     InboundResultSerializer,
     LoseDealSerializer,
     MoveDealSerializer,
+    NoteSerializer,
     PipelineSerializer,
     SourceSerializer,
     StageSerializer,
@@ -278,6 +280,33 @@ class DealViewSet(viewsets.ModelViewSet):
     def export(self, request):
         """Exporta os negócios filtrados em CSV (mesmo formato do relatório da tela)."""
         return csv_response(report_queryset(request), "negocios.csv")
+
+    @extend_schema(methods=["GET"], responses=NoteSerializer(many=True))
+    @extend_schema(methods=["POST"], request=NoteSerializer, responses={201: NoteSerializer})
+    @action(detail=True, methods=["get", "post"])
+    def notes(self, request, pk=None):
+        """Anotações do negócio (mais novas primeiro). Ler: logado; criar: Vendedor."""
+        deal = self.get_object()
+        if request.method == "GET":
+            notes = deal.activities.filter(kind=Activity.Kind.NOTE).select_related("author__profile")
+            return Response(NoteSerializer(notes, many=True).data)
+        serializer = NoteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        note = serializer.save(deal=deal, contact=deal.contact, kind=Activity.Kind.NOTE, author=request.user)
+        return Response(NoteSerializer(note).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(request=None, responses={204: None})
+    @action(detail=True, methods=["delete"], url_path=r"notes/(?P<note_id>\d+)", permission_classes=BASE)
+    def delete_note(self, request, pk=None, note_id=None):
+        """Apaga uma anotação: só o autor ou quem tem o papel Supervisor."""
+        deal = self.get_object()
+        note = deal.activities.filter(kind=Activity.Kind.NOTE, pk=note_id).first()
+        if note is None:
+            raise NotFound()
+        if note.author_id != request.user.id and not IsSupervisor().has_permission(request, self):
+            raise PermissionDenied(_("Só o autor ou um supervisor pode apagar esta anotação."))
+        note.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def _change_status(self, request, method, *args):
         deal = self.get_object()

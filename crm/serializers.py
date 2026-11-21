@@ -297,6 +297,22 @@ class ActivitySerializer(serializers.ModelSerializer):
         return attrs
 
 
+class NoteSerializer(serializers.ModelSerializer):
+    """Anotação do negócio = Activity do tipo "note" (a mesma linha do tempo de /activities/)."""
+
+    text = serializers.CharField(max_length=5000, trim_whitespace=True)
+    author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Activity
+        fields = ["id", "text", "author", "created_at"]
+        read_only_fields = ["created_at"]
+
+    def get_author(self, note) -> dict | None:
+        ref = user_ref(note.author)
+        return {**ref, "avatar": avatar_url(note.author)} if ref else None
+
+
 class InboundMessageSerializer(serializers.Serializer):
     channel = serializers.CharField(max_length=30, required=False, default="whatsapp")
     name = serializers.CharField(max_length=200, required=False, allow_blank=True)

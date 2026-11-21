@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 19:42-0300\n"
+"POT-Creation-Date: 2026-11-21 19:46-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -23,6 +23,9 @@ msgid "A etapa \"%(stage)s\" tem %(count)s negócio(s); mova-os antes de excluir
 msgstr ""
 "La etapa \"%(stage)s\" tiene %(count)s negocio(s); muévalos antes de "
 "eliminarla."
+
+msgid "Só o autor ou um supervisor pode apagar esta anotação."
+msgstr "Solo el autor o un supervisor puede borrar esta nota."
 
 msgid "Senha atual incorreta."
 msgstr "La contraseña actual es incorrecta."
@@ -51,11 +54,9 @@ msgstr "Campaña no encontrada o fuera de su período."
 msgid "Use o formato E.164, ex.: +5511999990000."
 msgstr "Use el formato E.164, p. ej.: +5511999990000."
 
-#| msgid "Usuário ou senha inválidos."
 msgid "Código de campanha inválido."
 msgstr "Código de campaña no válido."
 
-#| msgid "Informe contact ou deal."
 msgid "Informe um telefone ou um e-mail."
 msgstr "Indica un teléfono o un correo."
 
@@ -189,7 +190,6 @@ msgstr "Nombre de origen vacío."
 msgid "Use letras, números ou hífens no código."
 msgstr "Usa letras, números o guiones en el código."
 
-#| msgid "Já existe um contato com este telefone."
 msgid "Já existe uma campanha com este código."
 msgstr "Ya existe una campaña con este código."
 

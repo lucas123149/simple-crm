@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 19:42-0300\n"
+"POT-Creation-Date: 2026-11-21 19:46-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -21,6 +21,9 @@ msgstr "The pipeline has deals; move or delete them first."
 #, python-format
 msgid "A etapa \"%(stage)s\" tem %(count)s negócio(s); mova-os antes de excluir."
 msgstr "The stage \"%(stage)s\" has %(count)s deal(s); move them before deleting."
+
+msgid "Só o autor ou um supervisor pode apagar esta anotação."
+msgstr "Only the author or a supervisor can delete this note."
 
 msgid "Senha atual incorreta."
 msgstr "Current password is incorrect."
@@ -49,11 +52,9 @@ msgstr "Campaign not found or outside its period."
 msgid "Use o formato E.164, ex.: +5511999990000."
 msgstr "Use the E.164 format, e.g. +5511999990000."
 
-#| msgid "Usuário ou senha inválidos."
 msgid "Código de campanha inválido."
 msgstr "Invalid campaign code."
 
-#| msgid "Informe contact ou deal."
 msgid "Informe um telefone ou um e-mail."
 msgstr "Enter a phone number or an email."
 
@@ -183,7 +184,6 @@ msgstr "Empty source name."
 msgid "Use letras, números ou hífens no código."
 msgstr "Use letters, numbers or hyphens in the code."
 
-#| msgid "Já existe um contato com este telefone."
 msgid "Já existe uma campanha com este código."
 msgstr "A campaign with this code already exists."
 
