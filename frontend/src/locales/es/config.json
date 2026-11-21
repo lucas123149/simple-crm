@@ -34,5 +34,39 @@
     "loading": "Cargando",
     "errorTitle": "No se pudo cargar",
     "errorText": "Revisa la conexión e inténtalo de nuevo."
+  },
+  "nav": {
+    "label": "Secciones de configuración",
+    "funis": "Embudos",
+    "etapas": "Etapas",
+    "formulario": "Formulario",
+    "tags": "Etiquetas",
+    "origens": "Orígenes",
+    "webhooks": "Webhooks"
+  },
+  "fields": {
+    "name": "Nombre"
+  },
+  "pipeline": {
+    "pick": "Elige el embudo"
+  },
+  "pipelines": {
+    "title": "Embudos",
+    "description": "Cada embudo tiene sus etapas y su formulario. Solo se puede eliminar un embudo sin negocios.",
+    "new": "Nuevo embudo",
+    "editTitle": "Renombrar embudo",
+    "nameRequired": "Indica el nombre del embudo.",
+    "saved": "Embudo actualizado.",
+    "created": "Embudo creado.",
+    "deleted": "Embudo “{{name}}” eliminado.",
+    "emptyTitle": "Aún no hay embudos",
+    "emptyText": "Crea el primer embudo para empezar a organizar negocios.",
+    "counts": "{{stages}} etapas · {{fields}} campos",
+    "createdAt": "creado el {{date}}",
+    "configure": "Configurar etapas",
+    "rename": "Renombrar {{name}}",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "¿Eliminar el embudo “{{name}}”?",
+    "deleteText": "Sus etapas y campos del formulario también se eliminan. Esta acción no se puede deshacer."
   }
 }

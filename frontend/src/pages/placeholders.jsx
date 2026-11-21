@@ -6,7 +6,6 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { ComingSoon } from "@/pages/coming-soon.jsx";
 
 export const RelatoriosPage = () => <ComingSoon icon={BarChart3} page="relatorios" />;
-export const ConfiguracoesPage = () => <ComingSoon icon={Settings} page="configuracoes" />;
 export const IaPage = () => <ComingSoon icon={Bot} page="ia" />;
 
 function Notice({ icon: Icon, page, variant = "default" }) {

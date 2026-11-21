@@ -34,5 +34,39 @@
     "loading": "Loading",
     "errorTitle": "Couldn't load",
     "errorText": "Check your connection and try again."
+  },
+  "nav": {
+    "label": "Settings sections",
+    "funis": "Pipelines",
+    "etapas": "Stages",
+    "formulario": "Form",
+    "tags": "Tags",
+    "origens": "Sources",
+    "webhooks": "Webhooks"
+  },
+  "fields": {
+    "name": "Name"
+  },
+  "pipeline": {
+    "pick": "Choose the pipeline"
+  },
+  "pipelines": {
+    "title": "Pipelines",
+    "description": "Each pipeline has its own stages and form. A pipeline can only be deleted when it has no deals.",
+    "new": "New pipeline",
+    "editTitle": "Rename pipeline",
+    "nameRequired": "Enter the pipeline name.",
+    "saved": "Pipeline updated.",
+    "created": "Pipeline created.",
+    "deleted": "Pipeline “{{name}}” deleted.",
+    "emptyTitle": "No pipelines yet",
+    "emptyText": "Create the first pipeline to start organizing deals.",
+    "counts": "{{stages}} stages · {{fields}} fields",
+    "createdAt": "created {{date}}",
+    "configure": "Configure stages",
+    "rename": "Rename {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete the pipeline “{{name}}”?",
+    "deleteText": "Its stages and form fields are removed too. This can't be undone."
   }
 }

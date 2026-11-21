@@ -34,5 +34,39 @@
     "loading": "Carregando",
     "errorTitle": "Não foi possível carregar",
     "errorText": "Verifique a conexão e tente de novo."
+  },
+  "nav": {
+    "label": "Seções das configurações",
+    "funis": "Funis",
+    "etapas": "Etapas",
+    "formulario": "Formulário",
+    "tags": "Tags",
+    "origens": "Origens",
+    "webhooks": "Webhooks"
+  },
+  "fields": {
+    "name": "Nome"
+  },
+  "pipeline": {
+    "pick": "Escolha o funil"
+  },
+  "pipelines": {
+    "title": "Funis",
+    "description": "Cada funil tem as suas etapas e o seu formulário. Só dá para excluir um funil sem negócios.",
+    "new": "Novo funil",
+    "editTitle": "Renomear funil",
+    "nameRequired": "Informe o nome do funil.",
+    "saved": "Funil atualizado.",
+    "created": "Funil criado.",
+    "deleted": "Funil “{{name}}” excluído.",
+    "emptyTitle": "Nenhum funil ainda",
+    "emptyText": "Crie o primeiro funil para começar a organizar negócios.",
+    "counts": "{{stages}} etapas · {{fields}} campos",
+    "createdAt": "criado em {{date}}",
+    "configure": "Configurar etapas",
+    "rename": "Renomear {{name}}",
+    "delete": "Excluir {{name}}",
+    "deleteTitle": "Excluir o funil “{{name}}”?",
+    "deleteText": "As etapas e os campos do formulário também serão removidos. Esta ação não pode ser desfeita."
   }
 }
