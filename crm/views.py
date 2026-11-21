@@ -14,6 +14,7 @@ from .forms import DealForm
 from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 from .pipeline_form import error_message
 from .reports import FILTER_PARAMS, csv_response, filter_deals
+from .roles import SELLER, SUPERVISOR, role_required
 
 
 def _int_param(request, name):
@@ -56,6 +57,7 @@ def board(request):
 
 @login_required
 @require_POST
+@role_required(SELLER)
 def deal_move(request):
     deal = get_object_or_404(Deal, pk=request.POST.get("deal"))
     stage = get_object_or_404(Stage, pk=request.POST.get("stage"))
@@ -96,6 +98,7 @@ def _deal_or_404(pk):
 
 
 @login_required
+@role_required(SELLER)
 def deal_new(request):
     """Novo negócio no modal, já com o formulário do funil."""
     pipeline_id = request.POST.get("pipeline") or request.GET.get("pipeline")
@@ -125,6 +128,7 @@ def deal_detail(request, pk):
 
 @login_required
 @require_POST
+@role_required(SELLER)
 def deal_edit(request, pk):
     deal = _deal_or_404(pk)
     form = DealForm(request.POST, instance=deal, pipeline=deal.pipeline)
@@ -137,6 +141,7 @@ def deal_edit(request, pk):
 
 @login_required
 @require_POST
+@role_required(SELLER)
 def deal_status(request, pk, action):
     deal = _deal_or_404(pk)
     labels = {"ganhar": "Negócio marcado como ganho.", "perder": "Negócio marcado como perdido.", "reabrir": "Negócio reaberto."}
@@ -159,6 +164,7 @@ def deal_status(request, pk, action):
 
 
 @login_required
+@role_required(SUPERVISOR)
 def report(request):
     deals = filter_deals(request.GET)
     totals = deals.aggregate(n=Count("id", distinct=True), value=Sum("value"), recurring=Sum("recurring_value"))
@@ -181,6 +187,7 @@ def report(request):
 
 
 @login_required
+@role_required(SUPERVISOR)
 def report_csv(request):
     return csv_response(filter_deals(request.GET), f"negocios-{timezone.localdate():%Y-%m-%d}.csv")
 
@@ -221,6 +228,7 @@ def contact_detail(request, pk):
 
 @login_required
 @require_POST
+@role_required(SELLER)
 def add_note(request, kind, pk):
     text = request.POST.get("text", "").strip()
     if kind == "contato":

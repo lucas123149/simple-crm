@@ -9,7 +9,19 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from .phone import is_e164, normalize_phone
+from .roles import PERMISSIONS as ROLE_PERMISSIONS
 from .webhooks import EVENTS, emit
+
+
+class Role(models.Model):
+    """Sem tabela: só carrega as 4 permissões de papel (veja crm/roles.py)."""
+
+    class Meta:
+        managed = False
+        default_permissions = ()
+        permissions = ROLE_PERMISSIONS
+        verbose_name = "papel"
+        verbose_name_plural = "papéis"
 
 
 class Tag(models.Model):

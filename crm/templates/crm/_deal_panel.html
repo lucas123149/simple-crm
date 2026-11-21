@@ -10,7 +10,7 @@
   </header>
   {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
   {% if error %}<p class="error-box">{{ error }}</p>{% endif %}
-  {% if deal.pk %}{% include "crm/_deal_status.html" %}{% endif %}
+  {% if deal.pk and perms.crm.role_seller %}{% include "crm/_deal_status.html" %}{% elif deal.pk %}<p><span class="status status-{{ deal.status }}">{{ deal.get_status_display }}</span></p>{% endif %}
 
   <div class="deal-body">
     <form class="deal-form" method="post"
@@ -41,13 +41,13 @@
         {% endfor %}
       </div>
       {% endif %}{% endwith %}
-      <div class="actions"><button>{% if deal.pk %}Salvar alterações{% else %}Criar negócio{% endif %}</button></div>
+      {% if perms.crm.role_seller %}<div class="actions"><button>{% if deal.pk %}Salvar alterações{% else %}Criar negócio{% endif %}</button></div>{% else %}<p class="muted">Seu usuário não tem o papel Vendedor: só leitura.</p>{% endif %}
     </form>
 
     {% if deal.pk %}
     <section class="deal-timeline">
       <h2>Linha do tempo</h2>
-      {% include "crm/_note_form.html" %}
+      {% if perms.crm.role_seller %}{% include "crm/_note_form.html" %}{% endif %}
       {% include "crm/_timeline.html" %}
     </section>
     {% endif %}

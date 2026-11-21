@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from .inbound import ingest_message
 from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 from .phone import normalize_phone
+from .permissions import ConfiguratorWrites, IsDeveloper, IsSupervisor, SellerWrites
 from .pipeline_form import error_message
 from .reports import csv_response, filter_deals
 from .serializers import (
@@ -29,9 +30,10 @@ TAG_PARAM = OpenApiParameter("tag", str, description="Filtra pelo nome da tag")
 SEARCH_PARAM = OpenApiParameter("search", str, description="Busca por texto")
 
 
-# Leitura para qualquer usuário autenticado; escrita exige as permissões do modelo
-# (add/change/delete), as mesmas das telas de configuração (grupo "Gestores").
-CONFIG_PERMISSIONS = [permissions.IsAuthenticated, permissions.DjangoModelPermissions]
+# Toda a API exige o papel Desenvolvedor; escrever em configurações exige também
+# Configurador, e em negócios/contatos/atividades, Vendedor.
+CONFIG_PERMISSIONS = [permissions.IsAuthenticated, IsDeveloper, ConfiguratorWrites]
+SELLER_PERMISSIONS = [permissions.IsAuthenticated, IsDeveloper, SellerWrites]
 
 
 class TagViewSet(viewsets.ModelViewSet):
@@ -69,6 +71,7 @@ class StageViewSet(viewsets.ModelViewSet):
 
 
 class ContactViewSet(viewsets.ModelViewSet):
+    permission_classes = SELLER_PERMISSIONS
     serializer_class = ContactSerializer
 
     @extend_schema(parameters=[TAG_PARAM, SEARCH_PARAM, OpenApiParameter("phone", str, description="E.164")])
@@ -91,6 +94,7 @@ class ContactViewSet(viewsets.ModelViewSet):
 
 
 class DealViewSet(viewsets.ModelViewSet):
+    permission_classes = SELLER_PERMISSIONS
     serializer_class = DealSerializer
 
     @extend_schema(
@@ -158,7 +162,7 @@ class DealViewSet(viewsets.ModelViewSet):
         ],
         responses={(200, "text/csv"): str},
     )
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], permission_classes=[permissions.IsAuthenticated, IsDeveloper, IsSupervisor])
     def export(self, request):
         """Exporta os negócios filtrados em CSV (mesmo formato do relatório da tela)."""
         return csv_response(filter_deals(request.query_params), "negocios.csv")
@@ -195,6 +199,7 @@ class DealViewSet(viewsets.ModelViewSet):
 class ActivityViewSet(
     mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
 ):
+    permission_classes = SELLER_PERMISSIONS
     serializer_class = ActivitySerializer
 
     @extend_schema(parameters=[OpenApiParameter("contact", int), OpenApiParameter("deal", int)])

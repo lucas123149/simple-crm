@@ -1,4 +1,5 @@
-from django.db.models.signals import m2m_changed
+from django.conf import settings
+from django.db.models.signals import m2m_changed, post_save
 from django.dispatch import receiver
 
 from .models import Contact, Deal, Tag
@@ -23,3 +24,12 @@ def contact_tags_changed(sender, instance, action, pk_set, reverse, **kwargs):
 def deal_tags_changed(sender, instance, action, pk_set, reverse, **kwargs):
     if action == "post_add" and not reverse and pk_set:
         _emit_tag_added("deal", instance, pk_set)
+
+
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
+def default_seller_role(sender, instance, created, raw=False, **kwargs):
+    """Todo usuário novo nasce Vendedor (grupo Vendedores)."""
+    if created and not raw:
+        from .roles import add_default_role
+
+        add_default_role(instance)

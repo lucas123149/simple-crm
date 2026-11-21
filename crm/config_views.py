@@ -1,10 +1,9 @@
-"""Telas de configuração (funis, etapas, tags, origens) para quem tem permissão.
-
-Substituem o /admin/ do Django no dia a dia. Sem a permissão, a resposta é 403.
+"""Telas de configuração. Funis, etapas, tags, origens, formulários e webhooks exigem o
+papel Configurador; tokens da API e IA exigem Desenvolvedor. Sem o papel: 403.
 """
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.db.models import Count
@@ -13,21 +12,15 @@ from django.views.decorators.http import require_POST
 
 from .forms import FormFieldForm, PipelineForm, SourceForm, StageForm, TagForm, WebhookEndpointForm
 from .models import FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
+from .roles import CONFIGURATOR, DEVELOPER, role_required
 from .webhooks import schedule_resend
 
-CONFIG_PERMS = ["crm.change_pipeline", "crm.change_tag", "crm.change_source", "crm.change_webhookendpoint"]
-can_edit_pipelines = permission_required("crm.change_pipeline", raise_exception=True)
-can_edit_webhooks = permission_required("crm.change_webhookendpoint", raise_exception=True)
-
-
-def can_configure(user):
-    return any(user.has_perm(p) for p in CONFIG_PERMS)
+can_edit_pipelines = can_edit_webhooks = role_required(CONFIGURATOR)
 
 
 @login_required
+@role_required(CONFIGURATOR)
 def config_index(request):
-    if not can_configure(request.user):
-        raise PermissionDenied
     pipelines = Pipeline.objects.annotate(n_stages=Count("stages", distinct=True), n_deals=Count("deals", distinct=True))
     return render(request, "crm/config_index.html", {"pipelines": pipelines, "form": PipelineForm()})
 
@@ -183,8 +176,8 @@ def field_move(request, pk):
 
 # Cadastros simples (nome/cor): tags e origens usam as mesmas telas.
 SIMPLE = {
-    "tags": {"model": Tag, "form": TagForm, "perm": "crm.change_tag", "title": "Tags", "singular": "tag"},
-    "origens": {"model": Source, "form": SourceForm, "perm": "crm.change_source", "title": "Origens", "singular": "origem"},
+    "tags": {"model": Tag, "form": TagForm, "title": "Tags", "singular": "tag"},
+    "origens": {"model": Source, "form": SourceForm, "title": "Origens", "singular": "origem"},
 }
 
 
@@ -192,7 +185,7 @@ def _simple_config(request, kind):
     cfg = SIMPLE.get(kind)
     if cfg is None:
         raise Http404
-    if not request.user.has_perm(cfg["perm"]):
+    if not request.user.has_perm(CONFIGURATOR):
         raise PermissionDenied
     return {**cfg, "kind": kind}
 
@@ -272,10 +265,34 @@ def webhook_delete(request, pk):
 
 
 @login_required
-@permission_required("crm.change_webhookdelivery", raise_exception=True)
+@can_edit_webhooks
 @require_POST
 def delivery_resend(request, pk):
     delivery = get_object_or_404(WebhookDelivery.objects.select_related("endpoint"), pk=pk)
     schedule_resend(delivery)
     messages.success(request, f"Entrega #{delivery.pk} ({delivery.event}) reagendada para agora.")
     return redirect("webhook_list")
+
+
+@login_required
+@role_required(DEVELOPER)
+def api_tokens(request):
+    """Token da API do próprio usuário: gerar/regenerar ou revogar."""
+    from rest_framework.authtoken.models import Token
+
+    if request.method == "POST":
+        Token.objects.filter(user=request.user).delete()
+        if request.POST.get("action") == "generate":
+            Token.objects.create(user=request.user)
+            messages.success(request, "Novo token gerado. O anterior deixou de funcionar.")
+        else:
+            messages.success(request, "Token revogado.")
+        return redirect("api_tokens")
+    token = Token.objects.filter(user=request.user).first()
+    return render(request, "crm/config_api.html", {"token": token})
+
+
+@login_required
+@role_required(DEVELOPER)
+def ai_settings(request):
+    return render(request, "crm/config_ai.html")

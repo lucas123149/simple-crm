@@ -21,7 +21,7 @@
   </section>
   <section class="panel grow">
     <h2>Atividades</h2>
-    {% include "crm/_note_form.html" %}
+    {% if perms.crm.role_seller %}{% include "crm/_note_form.html" %}{% endif %}
     {% include "crm/_timeline.html" with show_deal=True %}
   </section>
 </div>

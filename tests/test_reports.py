@@ -2,6 +2,7 @@ import csv
 import io
 
 import pytest
+from django.contrib.auth.models import Group
 
 from crm.models import Contact, Deal, FormField, Source, Tag
 
@@ -35,8 +36,8 @@ def data(stages):
     return {"insta": insta, "site": site}
 
 
-def test_report_page_filters(client, user, data):
-    client.force_login(user)
+def test_report_page_filters(client, supervisor, data):
+    client.force_login(supervisor)
     page = client.get("/relatorios/").content.decode()
     assert all(t in page for t in (">A<", ">B<", ">C<"))
     page = client.get("/relatorios/?status=won").content.decode()
@@ -45,8 +46,8 @@ def test_report_page_filters(client, user, data):
     assert ">A<" in page and ">B<" not in page
 
 
-def test_csv_export_with_filters(client, user, data):
-    client.force_login(user)
+def test_csv_export_with_filters(client, supervisor, data):
+    client.force_login(supervisor)
     resp = client.get(f"/relatorios/csv/?tag=quente&source={data['insta'].id}")
     assert resp.status_code == 200 and resp["Content-Type"].startswith("text/csv")
     assert "attachment" in resp["Content-Disposition"]
@@ -67,7 +68,9 @@ def test_csv_export_with_filters(client, user, data):
     assert len(read_csv(client.get("/relatorios/csv/?date_from=2000-01-01&date_to=2000-01-02"))) == 1
 
 
-def test_api_export(api, data):
+def test_api_export(api, user, data):
+    assert api.get("/api/v1/deals/export/").status_code == 403  # desenvolvedor sem supervisor
+    user.groups.add(Group.objects.get(name="Supervisores"))
     resp = api.get("/api/v1/deals/export/?source=Site")
     rows = read_csv(resp)
     assert [r[1] for r in rows[1:]] == ["C"]

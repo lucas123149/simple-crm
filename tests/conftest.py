@@ -19,14 +19,26 @@ def user(db):
 
 @pytest.fixture
 def manager(db):
-    """Usuário do grupo Gestores (pode editar funis, etapas, tags e origens)."""
+    """Usuário do grupo Configuradores (edita funis, etapas, tags, origens, webhooks)."""
     user = get_user_model().objects.create_user("gestor", password="senha-de-teste-123")
-    user.groups.add(Group.objects.get(name="Gestores"))
+    user.groups.add(Group.objects.get(name="Configuradores"))
+    return user
+
+
+def make_user(username, *groups):
+    user = get_user_model().objects.create_user(username, password="senha-de-teste-123")
+    user.groups.add(*Group.objects.filter(name__in=groups))
     return user
 
 
 @pytest.fixture
+def supervisor(db):
+    return make_user("supervisor", "Supervisores")
+
+
+@pytest.fixture
 def manager_api(manager):
+    manager.groups.add(Group.objects.get(name="Desenvolvedores"))
     client = APIClient()
     client.force_authenticate(manager)
     return client
@@ -34,6 +46,8 @@ def manager_api(manager):
 
 @pytest.fixture
 def token(user):
+    """Token de integração: o usuário precisa do papel Desenvolvedor para usar a API."""
+    user.groups.add(Group.objects.get(name="Desenvolvedores"))
     return Token.objects.create(user=user)
 
 

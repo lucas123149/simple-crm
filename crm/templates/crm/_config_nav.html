@@ -1,6 +1,12 @@
 <nav class="subnav">
-  {% if perms.crm.change_pipeline %}<a href="{% url 'config' %}">Funis e etapas</a>{% endif %}
-  {% if perms.crm.change_tag %}<a href="{% url 'simple_list' 'tags' %}">Tags</a>{% endif %}
-  {% if perms.crm.change_source %}<a href="{% url 'simple_list' 'origens' %}">Origens</a>{% endif %}
-  {% if perms.crm.change_webhookendpoint %}<a href="{% url 'webhook_list' %}">Webhooks</a>{% endif %}
+  {% if perms.crm.role_configurator %}
+  <a href="{% url 'config' %}">Funis e etapas</a>
+  <a href="{% url 'simple_list' 'tags' %}">Tags</a>
+  <a href="{% url 'simple_list' 'origens' %}">Origens</a>
+  <a href="{% url 'webhook_list' %}">Webhooks</a>
+  {% endif %}
+  {% if perms.crm.role_developer %}
+  <a href="{% url 'api_tokens' %}">API e tokens</a>
+  <a href="{% url 'ai_settings' %}">IA</a>
+  {% endif %}
 </nav>

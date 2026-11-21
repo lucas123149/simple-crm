@@ -113,3 +113,4 @@ input[type=color] { padding: 2px; width: 44px; height: 32px; }
 .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .profile-photo { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
 .stack .helptext ul { display: block; padding-left: 16px; }
+.token { word-break: break-all; background: #f1f5f9; padding: 4px 8px; border-radius: 4px; }

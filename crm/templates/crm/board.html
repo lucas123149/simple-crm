@@ -12,16 +12,16 @@
     </select>
     <input type="search" name="q" value="{{ q }}" placeholder="Buscar negócio, contato ou telefone">
   </form>
-  {% if pipeline and perms.crm.change_pipeline %}<a href="{% url 'pipeline_edit' pipeline.id %}">Editar funil</a>{% endif %}
-  {% if pipeline %}
+  {% if pipeline and perms.crm.role_configurator %}<a href="{% url 'pipeline_edit' pipeline.id %}">Editar funil</a>{% endif %}
+  {% if pipeline and perms.crm.role_seller %}
   <button hx-get="{% url 'deal_new' %}?pipeline={{ pipeline.id }}" hx-target="#modal">+ Novo negócio</button>
   {% endif %}
 </div>
 
 {% if not pipeline %}
-<p class="empty">Nenhum funil cadastrado.{% if perms.crm.change_pipeline %} Crie um em <a href="{% url 'config' %}">Configurações</a>{% else %} Peça a um gestor para criar um{% endif %} ou rode <code>python manage.py seed_demo</code>.</p>
+<p class="empty">Nenhum funil cadastrado.{% if perms.crm.role_configurator %} Crie um em <a href="{% url 'config' %}">Configurações</a>{% else %} Peça a um gestor para criar um{% endif %} ou rode <code>python manage.py seed_demo</code>.</p>
 {% else %}
-<div id="board" class="board" data-move-url="{% url 'deal_move' %}"
+<div id="board" class="board" data-move-url="{% url 'deal_move' %}" data-can-move="{{ perms.crm.role_seller|yesno:'1,' }}"
      hx-get="{{ request.get_full_path }}" hx-trigger="dealsChanged from:body" hx-select="#board" hx-swap="outerHTML"
      hx-disinherit="*">
   {% for col in columns %}
@@ -57,7 +57,7 @@
   }
   function initBoard() {
     const board = document.getElementById("board");
-    if (!board || !window.Sortable) return;
+    if (!board || !window.Sortable || !board.dataset.canMove) return;
     board.querySelectorAll(".cards").forEach((el) => {
       if (el._sortable) return;
       el._sortable = new Sortable(el, {
