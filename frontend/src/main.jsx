@@ -37,7 +37,7 @@ createRoot(document.getElementById("root")).render(
                 </AuthProvider>
               </BrowserRouter>
               <Suspense fallback={null}>
-                <Toaster position="top-center" />
+                <Toaster />
               </Suspense>
             </TooltipProvider>
           </LazyMotion>
