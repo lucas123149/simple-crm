@@ -1,26 +1,44 @@
 # simple-crm
 
-CRM simples e open source feito em Django, rodando em Docker. Tem funil de etapas
-(kanban com arrastar e soltar), tags, contatos com linha do tempo de atividades,
-API REST com token, webhooks de saída assinados e um endpoint de entrada de
-mensagens pensado para integrar com o [simple-whatsapp-api](#contrato-com-o-simple-whatsapp-api)
-(projeto separado).
+CRM simples e open source feito em Django, rodando em Docker. Funil de vendas em
+kanban, negócios com origem, valores e formulário personalizado por funil, ganho/perda
+com motivo, relatórios com exportação CSV, API REST com token e webhooks assinados com
+fila e nova tentativa automática. Tudo é configurado pela própria interface, sem
+precisar do admin do Django.
+
+Também tem um endpoint de entrada de mensagens pensado para integrar com o
+[simple-whatsapp-api](#contrato-com-o-simple-whatsapp-api) (projeto separado, ainda
+não integrado).
 
 **Stack:** Python 3.12 · Django 5.2 · Django REST Framework · drf-spectacular ·
-Postgres 16 · gunicorn · HTMX + SortableJS · Docker Compose.
+Postgres 16 · gunicorn · HTMX + SortableJS (servidos pelo próprio app) · Docker Compose.
 
-## Funcionalidades (v0.1)
+## Recursos
 
-- **Funil (kanban):** etapas ordenáveis por funil, arrastar e soltar negócios entre
-  etapas, filtro por tag e busca. Etapas podem ser marcadas como *ganho* ou *perdido*.
-- **Contatos:** nome, telefone em E.164 (único quando preenchido), e-mail, empresa,
-  notas e tags. Detalhe com linha do tempo e campo para adicionar nota.
-- **Negócios:** título, contato, funil/etapa, valor, responsável e tags.
-- **Atividades:** nota, mudança de etapa (gerada automaticamente), mensagem de
-  entrada e mensagem de saída.
-- **Multiusuário** com o login do Django e **admin** em `/admin/`.
+- **Kanban por funil:** arraste os negócios entre etapas, filtre por tag e busque por
+  negócio, contato ou telefone. O kanban mostra os negócios em andamento.
+- **Negócio em modal:** clicar num card abre um modal com todos os detalhes, sem sair do
+  kanban: edição dos campos, formulário do funil, tags, linha do tempo com notas e as
+  ações de ganho/perda. Fechar (✕, Esc ou clique fora) volta ao kanban, que se atualiza
+  sozinho. O link `/negocios/<id>/` continua abrindo a página do negócio.
+- **Campos do negócio:** título, contato, etapa, **origem** (Instagram, indicação...),
+  **telefone principal**, **e-mail principal**, **valor da venda**, **valor recorrente
+  (mensal)**, responsável, tags e as respostas do formulário do funil.
+- **Ganho e perda são ações, não etapas:** cada etapa diz se *permite ganho* e/ou
+  *permite perda*. Os botões **Ganhar**/**Perder** só aparecem quando a etapa atual
+  permite; a perda pede motivo. O negócio guarda status (em andamento, ganho, perdido),
+  data de fechamento e motivo, e pode ser reaberto.
+- **Formulário padrão por funil:** campos de texto, número, data, seleção ou sim/não,
+  obrigatórios ou não. Os obrigatórios precisam estar preenchidos para salvar, mover ou
+  ganhar o negócio, na tela e na API.
+- **Configurações pela interface** (para quem tem permissão): funis, etapas (criar,
+  renomear, reordenar, excluir), formulário do funil, tags, origens e webhooks.
+- **Relatórios:** filtros por status, funil, etapa, tag, origem e período, totais e
+  exportação completa em CSV.
+- **Contatos** com telefone E.164, tags e linha do tempo.
 - **API REST** em `/api/v1/` com token; OpenAPI em `/api/schema/` e Swagger em `/api/docs/`.
-- **Webhooks de saída** com assinatura HMAC-SHA256 e registro de entregas.
+- **Webhooks de saída** com assinatura HMAC-SHA256, fila no banco, nova tentativa com
+  intervalo crescente e reenvio manual.
 - **Entrada de mensagens** idempotente em `/api/v1/inbound/messages/`.
 
 ## Subindo com Docker
@@ -28,17 +46,22 @@ Postgres 16 · gunicorn · HTMX + SortableJS · Docker Compose.
 Pré-requisito: Docker com Compose v2.24 ou mais novo.
 
 ```bash
-git clone https://github.com/lucas123149/simple-crm.git
+git clone <url-do-repositório> simple-crm
 cd simple-crm
 cp .env.example .env        # edite DJANGO_SECRET_KEY e POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
 Acesse <http://localhost:8100> (a porta vem de `WEB_PORT` no `.env`). As migrações
-rodam sozinhas quando o container `web` sobe.
+rodam sozinhas quando o container `web` sobe. O compose sobe três serviços:
 
-Para acessar por IP da rede ou por domínio, inclua o host em `DJANGO_ALLOWED_HOSTS`
-e a origem (ex.: `http://192.168.0.10:8100`) em `DJANGO_CSRF_TRUSTED_ORIGINS`.
+| Serviço | O que faz |
+|---|---|
+| `db` | Postgres 16 (volume `pgdata`; a porta não é publicada no host) |
+| `web` | app Django com gunicorn |
+| `worker` | envia a fila de webhooks (`python manage.py webhook_worker`) |
+
+A imagem de produção (`target: prod`) não leva as dependências de teste.
 
 ### Criar usuário administrador
 
@@ -52,8 +75,8 @@ docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py seed_demo
 ```
 
-Cria o funil **Vendas** (Novo, Contato, Proposta, Ganho, Perdido), algumas tags e
-contatos/negócios **fictícios**. Se o funil já existir, o comando não faz nada.
+Cria o funil **Vendas** (Novo, Contato, Proposta; ganho só em Proposta, perda em todas),
+tags, origens e contatos/negócios **fictícios**. Se o funil já existir, não faz nada.
 
 ### Gerar token da API
 
@@ -61,19 +84,108 @@ contatos/negócios **fictícios**. Se o funil já existir, o comando não faz na
 docker compose exec web python manage.py drf_create_token <usuario>
 ```
 
-Também dá para criar e revogar tokens no admin, em **Auth Token › Tokens**.
+### Acesso pela rede ou por domínio
 
-## Testes
+Inclua o host em `DJANGO_ALLOWED_HOSTS` e a origem completa (esquema + host + porta) em
+`DJANGO_CSRF_TRUSTED_ORIGINS`, por exemplo:
 
-Os testes rodam dentro do container, contra o Postgres do compose (nada é
-instalado na sua máquina):
-
-```bash
-docker compose run --rm web pytest -q
+```env
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,192.168.0.10
+DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8100,http://192.168.0.10:8100
 ```
 
-O GitHub Actions (`.github/workflows/ci.yml`) roda os mesmos testes com um
-serviço Postgres a cada push e pull request.
+Depois rode `docker compose up -d` de novo para aplicar.
+
+## Configuração (.env)
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | — | obrigatória |
+| `DJANGO_DEBUG` | `0` | `1` só em desenvolvimento |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | hosts aceitos, separados por vírgula |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | vazio | origens para login/formulários fora de localhost |
+| `WEB_PORT` | `8100` | porta publicada no host |
+| `POSTGRES_DB`/`POSTGRES_USER`/`POSTGRES_PASSWORD` | `simplecrm` | banco |
+| `WEBHOOK_TIMEOUT` | `5` | timeout por tentativa de entrega, em segundos |
+| `WEBHOOK_MAX_ATTEMPTS` | `6` | tentativas no total antes de desistir |
+| `WEBHOOK_RETRY_BASE_SECONDS` | `30` | intervalo base do backoff (30 s, 1 min, 2 min, 4 min...) |
+| `WEBHOOKS_SYNC` | `0` | `1` faz a primeira tentativa na própria requisição (testes/depuração) |
+
+## Permissões
+
+O login é o do Django. Qualquer usuário autenticado usa o kanban, os negócios, os
+contatos e os relatórios. As telas de **Configurações** exigem permissão:
+
+| Tela | Permissão do Django |
+|---|---|
+| Funis, etapas e formulário do funil | `crm.change_pipeline` |
+| Tags | `crm.change_tag` |
+| Origens | `crm.change_source` |
+| Webhooks (cadastro) | `crm.change_webhookendpoint` |
+| Reenviar entrega de webhook | `crm.change_webhookdelivery` |
+
+O grupo **Gestores** é criado automaticamente (a cada `migrate`) com todas essas
+permissões. Para dar acesso a alguém, coloque o usuário nesse grupo (pelo
+`/admin/` › Usuários, ou `docker compose exec web python manage.py shell`). Superusuário
+sempre pode tudo. Sem permissão, as telas respondem **403** e os links/botões não aparecem.
+
+Na API vale a mesma regra: qualquer token lê funis, etapas, tags e origens, mas criar,
+alterar ou excluir exige as permissões `add_`/`change_`/`delete_` do modelo. Tags e
+origens enviadas por nome num negócio ou contato continuam sendo criadas na hora.
+
+## Funis, etapas, ganho e perda
+
+Em **Configurações › Funis e etapas**:
+
+- crie funis e adicione etapas (nome, cor, *permite ganho*, *permite perda*);
+- reordene com ↑/↓, edite ou exclua. Uma etapa só é excluída se não tiver negócios
+  (de qualquer status); um funil, só se não tiver negócios.
+
+No negócio, **Ganhar** e **Perder** aparecem conforme a etapa atual. Ganhar exige o
+formulário do funil completo; perder exige motivo (o formulário não é cobrado na
+perda). Negócios ganhos ou perdidos saem do kanban e continuam nos relatórios; dá para
+reabri-los no modal.
+
+Bancos criados antes desta versão tinham etapas "Ganho"/"Perdido". A migração
+`0003_outcome_stages_to_status` converte os negócios dessas etapas para o status
+correspondente (com data de fechamento), move-os para a última etapa em andamento do
+funil, apaga as etapas de resultado, marca a última etapa com *permite ganho* e todas
+com *permite perda*.
+
+## Formulário do funil
+
+Na tela do funil, em **Formulário do funil**, adicione campos com rótulo, tipo
+(texto, número, data, seleção com uma opção por linha, sim/não) e se é obrigatório.
+Cada campo ganha uma **chave** gerada a partir do rótulo (ex.: `plano_de_interesse`),
+que não muda ao renomear.
+
+- **Na tela:** os campos aparecem no modal do negócio; faltando um obrigatório, o
+  negócio não é salvo e o campo fica destacado. Arrastar no kanban um negócio com
+  formulário incompleto é recusado com a mensagem do que falta.
+- **Na API:** as respostas vão em `form_data` como `{"chave": valor}`. Datas em
+  `AAAA-MM-DD`, sim/não como `true`/`false`, números como número ou texto. Um `PATCH`
+  com `form_data` mescla com as respostas existentes. Erros voltam como
+  `{"form_data": {"chave": ["mensagem"]}}` (HTTP 400). O schema de cada funil aparece
+  em `GET /api/v1/pipelines/{id}/` no campo `form_fields`.
+
+Respostas de campos removidos continuam guardadas no negócio, mas saem do CSV.
+
+## Relatórios e CSV
+
+**Relatórios** (menu superior) lista os negócios com filtros por status (em andamento,
+ganhos, perdidos), funil, etapa, tag, origem e período (por data de criação ou de
+fechamento), com totais de valor da venda e recorrente. Clicar num negócio abre o modal.
+
+**Exportar CSV** baixa todos os negócios do filtro (sem limite de linhas), em UTF-8 com
+BOM e separador `;` (abre direto no Excel em pt-BR), valores com vírgula decimal e
+cabeçalhos em português: ID, Título, Funil, Etapa, Status, Contato, Empresa, Telefone
+principal, E-mail principal, Origem, Tags, Valor da venda, Valor recorrente (mensal),
+Responsável, Criado em, Fechado em, Motivo da perda e uma coluna por campo do formulário
+do funil.
+
+O mesmo CSV sai pela API em `GET /api/v1/deals/export/`, com os parâmetros `status`
+(`open`/`won`/`lost`), `pipeline`, `stage`, `tag` (nome), `source` (id ou nome),
+`date_field` (`created`/`closed`), `date_from` e `date_to` (`AAAA-MM-DD`).
 
 ## API
 
@@ -83,56 +195,58 @@ A documentação interativa fica em `/api/docs/`.
 | Recurso | Rota | Filtros |
 |---|---|---|
 | Contatos | `/api/v1/contacts/` | `tag`, `phone`, `search` |
-| Negócios | `/api/v1/deals/` | `tag`, `pipeline`, `stage`, `contact`, `search` |
+| Negócios | `/api/v1/deals/` | `tag`, `pipeline`, `stage`, `contact`, `status`, `source`, `search` |
 | Mover negócio | `POST /api/v1/deals/{id}/move/` | |
-| Funis (com etapas) | `/api/v1/pipelines/` | |
+| Ganhar / perder / reabrir | `POST /api/v1/deals/{id}/win/`, `lose/` (`{"reason": "..."}`), `reopen/` | |
+| Exportar CSV | `GET /api/v1/deals/export/` | ver [Relatórios e CSV](#relatórios-e-csv) |
+| Funis (com etapas e formulário) | `/api/v1/pipelines/` | |
 | Etapas | `/api/v1/stages/` | `pipeline` |
 | Tags | `/api/v1/tags/` | |
+| Origens | `/api/v1/sources/` | |
 | Atividades | `/api/v1/activities/` (listar, ler, criar) | `contact`, `deal` |
 | Entrada de mensagens | `POST /api/v1/inbound/messages/` | |
 
-Tags são enviadas por nome; um nome que ainda não existe é criado na hora.
+Tags e origem são enviadas por nome; um nome que ainda não existe é criado na hora.
+`status`, `closed_at` e `lost_reason` são somente leitura: use `win/`, `lose/` e `reopen/`.
 
 ```bash
 export CRM=http://localhost:8100
 export TOKEN=seu-token
 
-# Criar contato (telefone é normalizado para E.164)
-curl -s -X POST $CRM/api/v1/contacts/ \
-  -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" \
-  -d '{"name": "Maria Exemplo", "phone": "+55 11 99999-0000", "tags": ["lead"]}'
-
-# Buscar contato pelo telefone
-curl -s "$CRM/api/v1/contacts/?phone=%2B5511999990000" -H "Authorization: Token $TOKEN"
-
-# Criar negócio na etapa 1
+# Criar negócio com origem, valores e formulário do funil
 curl -s -X POST $CRM/api/v1/deals/ \
   -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" \
-  -d '{"title": "Plano 500 mega", "contact": 1, "stage": 1, "value": "99.90", "tags": ["quente"]}'
+  -d '{"title": "Plano 500 mega", "stage": 1, "source": "Instagram",
+       "phone": "+5511999990000", "email": "maria@exemplo.com",
+       "value": "150.00", "recurring_value": "99.90", "tags": ["quente"],
+       "form_data": {"plano_de_interesse": "500 mega"}}'
 
 # Mover para outra etapa (gera atividade e webhook deal.stage_changed)
 curl -s -X POST $CRM/api/v1/deals/1/move/ \
-  -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" \
-  -d '{"stage": 3}'
+  -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" -d '{"stage": 3}'
 
-# Adicionar nota
-curl -s -X POST $CRM/api/v1/activities/ \
-  -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" \
-  -d '{"deal": 1, "kind": "note", "text": "Cliente pediu retorno amanhã"}'
+# Marcar como perdido
+curl -s -X POST $CRM/api/v1/deals/1/lose/ \
+  -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" -d '{"reason": "Sem cobertura"}'
+
+# Exportar ganhos de uma origem em CSV
+curl -s "$CRM/api/v1/deals/export/?status=won&source=Instagram" -H "Authorization: Token $TOKEN" -o ganhos.csv
 ```
 
 Um `PATCH` que muda `stage` tem o mesmo efeito do `move/`.
 
 ## Webhooks de saída
 
-Cadastre endpoints no admin, em **CRM › Webhooks**: URL, eventos assinados e
-segredo (gerado automaticamente). Eventos disponíveis:
+Cadastre endpoints em **Configurações › Webhooks** (ou no admin): URL, eventos
+assinados e segredo (gerado automaticamente). Eventos disponíveis:
 
 | Evento | Quando |
 |---|---|
-| `contact.created` | contato criado (API, admin, UI ou entrada de mensagem) |
+| `contact.created` | contato criado (API, tela, admin ou entrada de mensagem) |
 | `deal.created` | negócio criado |
 | `deal.stage_changed` | negócio mudou de etapa |
+| `deal.won` | negócio marcado como ganho |
+| `deal.lost` | negócio marcado como perdido |
 | `tag.added` | tag adicionada a um contato ou negócio |
 
 Cada evento é um `POST` com JSON:
@@ -141,11 +255,13 @@ Cada evento é um `POST` com JSON:
 {
   "id": "6b1f0c1e-...",
   "event": "deal.stage_changed",
-  "created_at": "2026-11-17T22:50:00.000000+00:00",
+  "created_at": "2026-11-21T12:50:00.000000+00:00",
   "data": {
-    "deal": {"id": 1, "title": "Plano 500 mega", "value": "99.90", "stage": {"id": 3, "name": "Proposta", "outcome": ""}, "...": "..."},
-    "from_stage": {"id": 1, "name": "Novo", "outcome": ""},
-    "to_stage": {"id": 3, "name": "Proposta", "outcome": ""}
+    "deal": {"id": 1, "title": "Plano 500 mega", "status": "open", "value": "150.00",
+             "recurring_value": "99.90", "source": "Instagram", "phone": "+5511999990000",
+             "email": "maria@exemplo.com", "form_data": {"plano_de_interesse": "500 mega"}, "...": "..."},
+    "from_stage": {"id": 1, "name": "Novo", "allows_won": false, "allows_lost": true},
+    "to_stage": {"id": 3, "name": "Proposta", "allows_won": true, "allows_lost": true}
   }
 }
 ```
@@ -153,10 +269,24 @@ Cada evento é um `POST` com JSON:
 Headers enviados:
 
 - `X-SimpleCRM-Event`: nome do evento
+- `X-SimpleCRM-Delivery`: ID da entrega (o mesmo em todas as tentativas)
 - `X-SimpleCRM-Signature`: `sha256=<hex>`, o HMAC-SHA256 do corpo bruto com o segredo do endpoint
 
-Cada tentativa fica registrada em **CRM › Entregas de webhook** (status HTTP,
-resposta e sucesso). O timeout é `WEBHOOK_TIMEOUT` (padrão 5 s).
+O `id` do payload também se repete nas novas tentativas: use-o para ignorar duplicados.
+
+### Fila, nova tentativa e reenvio
+
+Depois do commit, cada evento vira uma **entrega** gravada no banco para cada endpoint
+assinante. O serviço `worker` do compose envia as entregas pendentes a cada 2 segundos.
+Qualquer resposta fora de 2xx (ou erro de rede/timeout) reagenda a entrega com
+intervalo crescente: 30 s, 1 min, 2 min, 4 min, 8 min… até `WEBHOOK_MAX_ATTEMPTS`
+tentativas no total; depois disso a entrega fica como **falhou**. Como a fila está no
+banco, nada se perde se o processo reiniciar.
+
+Em **Configurações › Webhooks** aparecem as últimas entregas (estado, tentativas,
+status HTTP, resposta e próxima tentativa) e o botão **Reenviar** para entregas que não
+deram certo (permissão `crm.change_webhookdelivery`). Para processar a fila uma vez, sem
+o worker: `docker compose exec web python manage.py webhook_worker --once`.
 
 ### Verificando a assinatura
 
@@ -241,38 +371,37 @@ não existe, outro sistema pode registrar mensagens enviadas via
 Também dá para reagir a eventos do CRM: por exemplo, assinar `deal.stage_changed`
 e mandar uma mensagem automática quando o negócio chega em *Proposta*.
 
-## Configuração
+## Testes
 
-Todas as opções ficam no `.env` (veja `.env.example`):
+Os testes rodam num container próprio (imagem `test`, com pytest), contra o Postgres do
+compose:
 
-| Variável | Padrão | Descrição |
-|---|---|---|
-| `DJANGO_SECRET_KEY` | — | obrigatória |
-| `DJANGO_DEBUG` | `0` | `1` só em desenvolvimento |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | hosts aceitos |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | vazio | origens para login/formulários fora de localhost |
-| `WEB_PORT` | `8100` | porta publicada no host |
-| `POSTGRES_DB`/`POSTGRES_USER`/`POSTGRES_PASSWORD` | `simplecrm` | banco |
-| `WEBHOOK_TIMEOUT` | `5` | timeout por entrega, em segundos |
-| `WEBHOOKS_SYNC` | `0` | `1` envia webhooks na própria requisição |
+```bash
+docker compose --profile test run --rm test
+```
 
-## Limitações conhecidas (v0.1)
+Cobrem API, permissões das telas, ganho/perda por etapa, migração das etapas antigas,
+formulário obrigatório, modal, relatórios/CSV com filtros e a fila de webhooks com retry.
+O GitHub Actions (`.github/workflows/ci.yml`) roda os mesmos testes com um serviço
+Postgres a cada push e pull request.
 
-- Webhooks são enviados numa thread depois do commit, **sem fila e sem nova tentativa**.
-  Se o processo reiniciar no meio, a entrega se perde; falhas ficam registradas em
-  *Entregas de webhook*.
-- Permissões simples: qualquer usuário autenticado vê e edita tudo.
-- Sem envio de mensagens (só o contrato documentado acima).
-- A imagem inclui as dependências de teste para facilitar o `pytest` no container.
-- HTMX e SortableJS vêm de CDN (a UI precisa de internet no navegador).
+## Limitações conhecidas
+
+- Todo usuário autenticado vê e edita todos os negócios e contatos (sem "cada vendedor
+  vê os seus" e sem escopo por token ainda).
+- Contatos ainda são criados/editados pelo admin ou pela API (a tela de contatos é só
+  leitura + notas).
+- Sem envio de mensagens pelo CRM (só o contrato documentado acima).
+- Cards não têm ordem manual dentro da etapa.
 
 ## Roadmap
 
-- Fila para webhooks (com nova tentativa e backoff) e botão de reenvio no admin.
-- Integração de envio com o simple-whatsapp-api.
-- Ordenação manual dos cards dentro da etapa.
-- Campos personalizados e importação de contatos por CSV.
-- Permissões por funil/equipe.
+- Permissões por usuário/equipe (cada vendedor vê os próprios negócios) e tokens com escopo.
+- Cadastro e edição de contatos pela interface; importação/exportação de contatos em CSV.
+- Integração de envio com o simple-whatsapp-api (responder de dentro do negócio, com status).
+- Tarefas com prazo e lembrete; ordenação manual dos cards.
+- Painel com conversão por etapa e valor no funil.
+- Imagem publicada, releases versionadas, guia de deploy com proxy reverso e HTTPS.
 
 ## Licença
 
