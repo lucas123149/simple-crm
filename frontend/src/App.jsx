@@ -1,107 +1,79 @@
-import { useEffect, useState } from "react";
-import { ensureCsrf, getMe, login, logout } from "./api.js";
+import { Suspense, lazy } from "react";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
+import { LogoMark } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth.jsx";
+import { roleFor } from "@/lib/nav.js";
+import {
+  ConfiguracoesPage,
+  ForbiddenPage,
+  FunilPage,
+  IaPage,
+  NotFoundPage,
+  PerfilPage,
+  RelatoriosPage,
+} from "@/pages/placeholders.jsx";
 
-// App mínimo de prova da integração (sessão + CSRF + /api/v1/me/ + /media).
-// As telas do CRM serão feitas pelo time de front; veja docs/frontend-contract.md.
+// Login e shell em chunks separados: quem abre o login não baixa a sidebar (e vice-versa).
+const LoginPage = lazy(() => import("@/pages/login.jsx").then((m) => ({ default: m.LoginPage })));
+const AppShell = lazy(() => import("@/components/app-shell.jsx").then((m) => ({ default: m.AppShell })));
 
-const ROLE_LABELS = {
-  seller: "Vendedor",
-  supervisor: "Supervisor",
-  configurator: "Configurador",
-  developer: "Desenvolvedor",
-};
-
-function Login({ onLogin }) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function submit(event) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      onLogin(await login(username, password));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
+function Splash({ children }) {
   return (
-    <form className="card" onSubmit={submit}>
-      <h1>Entrar</h1>
-      <label>
-        Usuário
-        <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
-      </label>
-      <label>
-        Senha
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
-      </label>
-      {error && <p className="error">{error}</p>}
-      <button disabled={busy}>{busy ? "Entrando..." : "Entrar"}</button>
-    </form>
-  );
-}
-
-function Me({ me, onLogout }) {
-  const initial = (me.name || me.username).slice(0, 1).toUpperCase();
-  return (
-    <div className="card">
-      <div className="me">
-        {me.avatar ? <img className="avatar" src={me.avatar} alt="" /> : <span className="avatar">{initial}</span>}
-        <div>
-          <h1>{me.name}</h1>
-          <p className="muted">
-            @{me.username}
-            {me.email && ` · ${me.email}`}
-          </p>
-        </div>
+    <div className="grid min-h-svh place-items-center">
+      <div className="flex flex-col items-center gap-4">
+        <LogoMark className="size-12 animate-pulse" />
+        {children}
       </div>
-      <h2>Papéis</h2>
-      <ul className="roles">
-        {Object.entries(ROLE_LABELS).map(([key, label]) => (
-          <li key={key} className={me.roles[key] ? "on" : "off"}>
-            {me.roles[key] ? "✓" : "—"} {label}
-          </li>
-        ))}
-      </ul>
-      {me.is_superuser && <p className="muted">Superusuário</p>}
-      <button onClick={onLogout}>Sair</button>
     </div>
   );
 }
 
-export default function App() {
-  const [me, setMe] = useState(undefined); // undefined = carregando, null = deslogado
-
-  useEffect(() => {
-    ensureCsrf()
-      .then(getMe)
-      .then(setMe)
-      .catch(() => setMe(null));
-  }, []);
-
-  async function handleLogout() {
-    await logout();
-    setMe(null);
+/** Só entra quem tem sessão; sem ela, vai ao login e volta para onde estava. */
+function RequireAuth() {
+  const { status, retry } = useAuth();
+  const location = useLocation();
+  if (status === "loading") return <Splash><span className="sr-only" role="status">Carregando</span></Splash>;
+  if (status === "error") {
+    return (
+      <Splash>
+        <p className="text-sm text-muted-foreground">Não foi possível falar com o servidor.</p>
+        <Button onClick={() => retry()}>Tentar de novo</Button>
+      </Splash>
+    );
   }
+  if (status === "anon") {
+    const from = location.pathname + location.search;
+    return <Navigate to="/login" replace state={from === "/" ? undefined : { from }} />;
+  }
+  return <AppShell />;
+}
 
+/** O backend já barra; aqui só evitamos mostrar uma tela que daria 403. */
+function RequireRole() {
+  const { me } = useAuth();
+  const { pathname } = useLocation();
+  const role = roleFor(pathname);
+  return role && !me.roles[role] ? <ForbiddenPage /> : <Outlet />;
+}
+
+export default function App() {
   return (
-    <main>
-      <header>simple-crm · front React (prova de integração)</header>
-      {me === undefined && <p className="muted">Carregando...</p>}
-      {me === null && <Login onLogin={setMe} />}
-      {me && <Me me={me} onLogout={handleLogout} />}
-    </main>
+    <Suspense fallback={<Splash />}>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route index element={<Navigate to="/funil" replace />} />
+        <Route path="perfil" element={<PerfilPage />} />
+        <Route element={<RequireRole />}>
+          <Route path="funil/*" element={<FunilPage />} />
+          <Route path="relatorios/*" element={<RelatoriosPage />} />
+          <Route path="configuracoes/*" element={<ConfiguracoesPage />} />
+          <Route path="ia/*" element={<IaPage />} />
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+    </Suspense>
   );
 }
