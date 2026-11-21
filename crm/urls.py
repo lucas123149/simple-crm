@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import config_views, views
+from . import config_views, profile_views, views
 
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="board", permanent=False)),
@@ -13,6 +13,7 @@ urlpatterns = [
     path("negocios/<int:pk>/ganhar/", views.deal_status, {"action": "ganhar"}, name="deal_win"),
     path("negocios/<int:pk>/perder/", views.deal_status, {"action": "perder"}, name="deal_lose"),
     path("negocios/<int:pk>/reabrir/", views.deal_status, {"action": "reabrir"}, name="deal_reopen"),
+    path("perfil/", profile_views.profile, name="profile"),
     path("relatorios/", views.report, name="report"),
     path("relatorios/csv/", views.report_csv, name="report_csv"),
     path("contatos/", views.contact_list, name="contact_list"),

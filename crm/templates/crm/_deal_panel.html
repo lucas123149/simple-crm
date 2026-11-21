@@ -3,7 +3,7 @@
     <div>
       <h1>{% if deal.pk %}{{ deal.title }}{% else %}Novo negócio{% endif %}</h1>
       <div class="muted">
-        {{ form.pipeline.name }}{% if deal.pk %} · {{ deal.stage.name }}{% if deal.contact %} · <a href="{% url 'contact_detail' deal.contact.id %}">{{ deal.contact.name }}</a>{% endif %}{% endif %}
+        {{ form.pipeline.name }}{% if deal.pk %} · {{ deal.stage.name }}{% if deal.owner %} · {% include "crm/_avatar.html" with u=deal.owner %} {{ deal.owner.get_full_name|default:deal.owner.get_username }}{% endif %}{% if deal.contact %} · <a href="{% url 'contact_detail' deal.contact.id %}">{{ deal.contact.name }}</a>{% endif %}{% endif %}
       </div>
     </div>
     <button type="button" class="link close" onclick="closeModal()" title="Fechar (Esc)">✕</button>

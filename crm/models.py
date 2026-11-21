@@ -2,6 +2,7 @@ import secrets
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -344,6 +345,38 @@ class Activity(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()}: {self.text[:50]}"
+
+
+AVATAR_TYPES = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+
+
+def validate_avatar(file):
+    """Foto de perfil: só JPEG/PNG/WebP e até AVATAR_MAX_MB."""
+    max_mb = settings.AVATAR_MAX_MB
+    if file.size > max_mb * 1024 * 1024:
+        raise ValidationError(f"A foto pode ter no máximo {max_mb} MB.")
+    image = getattr(file, "image", None)  # preenchido pelo ImageField (Pillow) no upload
+    if image is not None and image.format not in AVATAR_TYPES:
+        raise ValidationError("Use uma imagem JPEG, PNG ou WebP.")
+
+
+def avatar_path(instance, filename):
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "jpg"
+    return f"avatars/{instance.user_id}-{secrets.token_hex(4)}.{ext}"
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
+    avatar = models.ImageField(
+        "foto", upload_to=avatar_path, blank=True,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"]), validate_avatar],
+    )
+
+    class Meta:
+        verbose_name = "perfil"
+
+    def __str__(self):
+        return f"Perfil de {self.user}"
 
 
 def new_secret():

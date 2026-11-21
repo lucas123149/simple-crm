@@ -33,7 +33,7 @@ def board(request):
     if pipeline:
         deals = (
             Deal.objects.filter(pipeline=pipeline, status=Deal.Status.OPEN)
-            .select_related("contact", "source")
+            .select_related("contact", "source", "owner__profile")
             .prefetch_related("tags")
         )
         if tag:

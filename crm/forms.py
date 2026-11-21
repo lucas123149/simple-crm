@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Contact, Deal, FormField, Pipeline, Source, Stage, Tag, WebhookEndpoint
+from .models import Contact, Deal, FormField, Pipeline, Profile, Source, Stage, Tag, WebhookEndpoint
 from .pipeline_form import add_fields, collect
 from .webhooks import EVENTS
 
@@ -89,3 +89,39 @@ class DealForm(forms.ModelForm):
     def save(self, commit=True):
         self.instance.form_data = collect(self.pipeline_pairs, self.cleaned_data, previous=self.instance.form_data)
         return super().save(commit=commit)
+
+
+class ProfileForm(forms.Form):
+    first_name = forms.CharField(label="Nome", max_length=150, required=False)
+    last_name = forms.CharField(label="Sobrenome", max_length=150, required=False)
+    avatar = forms.ImageField(
+        label="Foto", required=False, help_text="JPEG, PNG ou WebP.",
+        widget=forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+    )
+    remove_avatar = forms.BooleanField(label="Remover foto atual", required=False)
+
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get("avatar")
+        if avatar:
+            for validator in Profile._meta.get_field("avatar").validators:
+                validator(avatar)
+        return avatar
+
+
+class CurrentPasswordMixin:
+    """Alterações críticas pedem a senha atual (conferida com check_password)."""
+
+    def clean_current_password(self):
+        password = self.cleaned_data.get("current_password", "")
+        if not self.user.check_password(password):
+            raise forms.ValidationError("Senha atual incorreta.")
+        return password
+
+
+class EmailChangeForm(CurrentPasswordMixin, forms.Form):
+    email = forms.EmailField(label="Novo e-mail")
+    current_password = forms.CharField(label="Senha atual", widget=forms.PasswordInput)
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)

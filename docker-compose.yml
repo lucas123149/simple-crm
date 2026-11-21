@@ -34,6 +34,8 @@ services:
     environment: *app-env
     ports:
       - "${WEB_PORT:-8100}:8000"
+    volumes:
+      - media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -77,3 +79,4 @@ services:
 
 volumes:
   pgdata:
+  media:

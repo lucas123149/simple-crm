@@ -1,0 +1,37 @@
+{% extends "crm/base.html" %}
+{% block title %}Meu perfil · simple-crm{% endblock %}
+{% block content %}
+<h1>Meu perfil</h1>
+<div class="detail">
+  <section class="panel">
+    <h2>Dados e foto</h2>
+    <div class="profile-photo">
+      {% if profile.avatar %}<img class="avatar avatar-lg" src="{{ profile.avatar.url }}" alt="Foto de perfil">
+      {% else %}<span class="avatar avatar-initials avatar-lg">{{ user.first_name|default:user.get_username|slice:":1"|upper }}</span>{% endif %}
+      <div><strong>{{ user.get_full_name|default:user.get_username }}</strong><div class="muted">usuário: {{ user.get_username }}</div></div>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="stack">
+      {% csrf_token %}<input type="hidden" name="action" value="profile">
+      {{ profile_form.as_div }}
+      <button>Salvar dados</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>E-mail</h2>
+    <p class="muted">Atual: {{ user.email|default:"—" }}</p>
+    <form method="post" class="stack">
+      {% csrf_token %}<input type="hidden" name="action" value="email">
+      {{ email_form.as_div }}
+      <button>Alterar e-mail</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Senha</h2>
+    <form method="post" class="stack">
+      {% csrf_token %}<input type="hidden" name="action" value="password">
+      {{ password_form.as_div }}
+      <button>Alterar senha</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

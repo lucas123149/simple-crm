@@ -106,3 +106,10 @@ input[type=color] { padding: 2px; width: 44px; height: 32px; }
 .delivery-entregue { background: #dcfce7; color: #166534; }
 .delivery-pendente { background: #fef9c3; color: #854d0e; }
 .delivery-falhou { background: #fee2e2; color: #991b1b; }
+.avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; display: inline-flex; align-items: center; justify-content: center; }
+.avatar-initials { background: #6366f1; color: #fff; font-size: 11px; font-weight: 700; }
+.avatar-lg { width: 64px; height: 64px; font-size: 26px; }
+.nav a.me { display: inline-flex; gap: 6px; align-items: center; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.profile-photo { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.stack .helptext ul { display: block; padding-left: 16px; }

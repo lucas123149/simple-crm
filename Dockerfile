@@ -13,6 +13,7 @@ RUN pip install -r requirements.txt
 COPY . .
 RUN sed -i 's/\r$//' entrypoint.sh && chmod +x entrypoint.sh \
     && DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput \
+    && mkdir -p /app/media \
     && useradd --create-home --uid 1000 app && chown -R app /app
 
 EXPOSE 8000

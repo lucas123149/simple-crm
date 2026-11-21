@@ -36,7 +36,10 @@
         <a href="{% url 'deal_detail' deal.id %}" hx-get="{% url 'deal_detail' deal.id %}" hx-target="#modal">{{ deal.title }}</a>
         <div class="muted">{{ deal.contact.name|default:"sem contato" }}{% if deal.source %} · {{ deal.source.name }}{% endif %}</div>
         <div>R$ {{ deal.value }}{% if deal.recurring_value %} <span class="muted">+ R$ {{ deal.recurring_value }}/mês</span>{% endif %}</div>
-        <div class="tags">{% include "crm/_tags.html" with tags=deal.tags.all %}</div>
+        <div class="card-foot">
+          <div class="tags">{% include "crm/_tags.html" with tags=deal.tags.all %}</div>
+          {% if deal.owner %}<span title="Responsável: {{ deal.owner.get_full_name|default:deal.owner.get_username }}">{% include "crm/_avatar.html" with u=deal.owner %}</span>{% endif %}
+        </div>
       </article>
       {% endfor %}
     </div>
