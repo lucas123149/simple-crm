@@ -10,6 +10,8 @@
  */
 :root {
   --radius: 0.75rem;
+  /* Cor de marca. Pode ser trocada em runtime (VITE_BRAND_COLOR -> applyBrand). */
+  --brand: #4f46e5;
 
   --background: #f8fafc;
   --foreground: #0f172a;
@@ -18,14 +20,14 @@
   --popover: #ffffff;
   --popover-foreground: #0f172a;
 
-  --primary: #4f46e5;
+  --primary: var(--brand);
   --primary-foreground: #ffffff;
-  --secondary: #eef2ff;
-  --secondary-foreground: #3730a3;
+  --secondary: color-mix(in oklab, var(--brand) 9%, white);
+  --secondary-foreground: color-mix(in oklab, var(--brand) 62%, black);
   --muted: #f1f5f9;
   --muted-foreground: #526077;
-  --accent: #eef2ff;
-  --accent-foreground: #3730a3;
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
 
   --destructive: #c81e1e;
   --destructive-foreground: #ffffff;
@@ -38,19 +40,21 @@
 
   --border: #e2e8f0;
   --input: #cbd5e1;
-  --ring: #6366f1;
+  --ring: color-mix(in oklab, var(--brand) 80%, white);
 
-  --brand-from: #4338ca;
-  --brand-to: #7c3aed;
+  --brand-from: color-mix(in oklab, var(--brand) 78%, black);
+  --brand-to: color-mix(in oklab, var(--brand) 70%, #7c3aed);
+  --brand-logo-from: color-mix(in oklab, var(--brand) 85%, white);
+  --brand-logo-to: color-mix(in oklab, var(--brand) 75%, #7c3aed);
 
   --sidebar: #ffffff;
   --sidebar-foreground: #334155;
-  --sidebar-primary: #4f46e5;
+  --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef2ff;
-  --sidebar-accent-foreground: #3730a3;
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
   --sidebar-border: #e2e8f0;
-  --sidebar-ring: #6366f1;
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
@@ -61,14 +65,14 @@
   --popover: #111827;
   --popover-foreground: #e2e8f0;
 
-  --primary: #818cf8;
+  --primary: color-mix(in oklab, var(--brand) 55%, white);
   --primary-foreground: #0b1020;
-  --secondary: #1e1b4b;
-  --secondary-foreground: #c7d2fe;
+  --secondary: color-mix(in oklab, var(--brand) 22%, #0b1020);
+  --secondary-foreground: color-mix(in oklab, var(--brand) 25%, white);
   --muted: #162033;
   --muted-foreground: #9aa8bd;
-  --accent: #1e2547;
-  --accent-foreground: #c7d2fe;
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
 
   --destructive: #f87171;
   --destructive-foreground: #0b1020;
@@ -81,19 +85,19 @@
 
   --border: #1f2a40;
   --input: #2b3853;
-  --ring: #818cf8;
+  --ring: var(--primary);
 
-  --brand-from: #312e81;
-  --brand-to: #5b21b6;
+  --brand-from: color-mix(in oklab, var(--brand) 55%, black);
+  --brand-to: color-mix(in oklab, var(--brand) 55%, #5b21b6);
 
   --sidebar: #0e1527;
   --sidebar-foreground: #cbd5e1;
-  --sidebar-primary: #818cf8;
+  --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: #0b1020;
-  --sidebar-accent: #1e2547;
-  --sidebar-accent-foreground: #c7d2fe;
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
   --sidebar-border: #1f2a40;
-  --sidebar-ring: #818cf8;
+  --sidebar-ring: var(--primary);
 }
 
 @theme inline {

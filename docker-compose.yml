@@ -66,6 +66,12 @@ services:
     build:
       context: ./frontend
       target: prod
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-}
+        VITE_APP_LOGO_URL: ${VITE_APP_LOGO_URL:-}
+        VITE_BRAND_COLOR: ${VITE_BRAND_COLOR:-}
+        VITE_LOGIN_FOOTER: ${VITE_LOGIN_FOOTER:-}
+        VITE_CURRENCY: ${VITE_CURRENCY:-}
     image: simple-crm-frontend:prod
     restart: unless-stopped
     environment:

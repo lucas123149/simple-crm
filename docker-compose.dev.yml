@@ -11,6 +11,11 @@ services:
       API_PROXY_TARGET: http://web:8000
       FRONTEND_ALLOWED_HOSTS: ${FRONTEND_ALLOWED_HOSTS:-localhost,127.0.0.1}
       CHOKIDAR_USEPOLLING: "true"
+      VITE_APP_NAME: ${VITE_APP_NAME:-}
+      VITE_APP_LOGO_URL: ${VITE_APP_LOGO_URL:-}
+      VITE_BRAND_COLOR: ${VITE_BRAND_COLOR:-}
+      VITE_LOGIN_FOOTER: ${VITE_LOGIN_FOOTER:-}
+      VITE_CURRENCY: ${VITE_CURRENCY:-}
     volumes:
       - ./frontend:/front
       - /front/node_modules
