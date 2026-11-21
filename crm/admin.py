@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin
 
-from .models import Activity, Contact, Deal, Pipeline, Stage, Tag, WebhookDelivery, WebhookEndpoint
+from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
 from .webhooks import EVENTS
 
 admin.site.site_header = "simple-crm"
@@ -11,6 +11,11 @@ admin.site.site_title = "simple-crm"
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
     list_display = ["name", "color"]
+    search_fields = ["name"]
+
+
+@admin.register(Source)
+class SourceAdmin(admin.ModelAdmin):
     search_fields = ["name"]
 
 
@@ -36,7 +41,7 @@ class PipelineAdmin(admin.ModelAdmin):
 @admin.register(Deal)
 class DealAdmin(admin.ModelAdmin):
     list_display = ["title", "contact", "pipeline", "stage", "status", "value", "owner", "updated_at"]
-    list_filter = ["status", "pipeline", "stage", "tags"]
+    list_filter = ["status", "pipeline", "stage", "source", "tags"]
     search_fields = ["title", "contact__name"]
     filter_horizontal = ["tags"]
     autocomplete_fields = ["contact"]

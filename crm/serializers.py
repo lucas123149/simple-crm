@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Activity, Contact, Deal, Pipeline, Stage, Tag
+from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 from .phone import is_e164, normalize_phone
 
 
@@ -15,6 +15,25 @@ class TagNamesField(serializers.SlugRelatedField):
         if not name:
             raise serializers.ValidationError("Nome de tag vazio.")
         return Tag.objects.get_or_create(name=name[:50])[0]
+
+
+class SourceNameField(serializers.SlugRelatedField):
+    """Origem por nome; um nome novo é criado na hora, como as tags."""
+
+    def __init__(self, **kwargs):
+        super().__init__(slug_field="name", queryset=Source.objects.all(), **kwargs)
+
+    def to_internal_value(self, data):
+        name = str(data).strip()
+        if not name:
+            raise serializers.ValidationError("Nome de origem vazio.")
+        return Source.objects.get_or_create(name=name[:80])[0]
+
+
+class SourceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Source
+        fields = ["id", "name"]
 
 
 class TagSerializer(serializers.ModelSerializer):
@@ -62,14 +81,21 @@ class PipelineSerializer(serializers.ModelSerializer):
 
 class DealSerializer(serializers.ModelSerializer):
     tags = TagNamesField(many=True, required=False)
+    source = SourceNameField(required=False, allow_null=True, help_text="Nome da origem; criada se não existir")
 
     class Meta:
         model = Deal
         fields = [
             "id", "title", "contact", "pipeline", "stage", "status", "closed_at", "lost_reason",
-            "value", "owner", "tags", "created_at", "updated_at",
+            "source", "phone", "email", "value", "recurring_value", "owner", "tags", "created_at", "updated_at",
         ]
         read_only_fields = ["pipeline", "status", "closed_at", "lost_reason", "created_at", "updated_at"]
+
+    def validate_phone(self, value):
+        phone = normalize_phone(value)
+        if phone and not is_e164(phone):
+            raise serializers.ValidationError("Use o formato E.164, ex.: +5511999990000.")
+        return phone
 
 
 class MoveDealSerializer(serializers.Serializer):

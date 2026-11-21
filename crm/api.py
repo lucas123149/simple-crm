@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .inbound import ingest_message
-from .models import Activity, Contact, Deal, Pipeline, Stage, Tag
+from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 from .phone import normalize_phone
 from .serializers import (
     ActivitySerializer,
@@ -18,6 +18,7 @@ from .serializers import (
     LoseDealSerializer,
     MoveDealSerializer,
     PipelineSerializer,
+    SourceSerializer,
     StageSerializer,
     TagSerializer,
 )
@@ -29,6 +30,11 @@ SEARCH_PARAM = OpenApiParameter("search", str, description="Busca por texto")
 class TagViewSet(viewsets.ModelViewSet):
     queryset = Tag.objects.all()
     serializer_class = TagSerializer
+
+
+class SourceViewSet(viewsets.ModelViewSet):
+    queryset = Source.objects.all()
+    serializer_class = SourceSerializer
 
 
 class PipelineViewSet(viewsets.ModelViewSet):
@@ -83,19 +89,22 @@ class DealViewSet(viewsets.ModelViewSet):
             OpenApiParameter("stage", int),
             OpenApiParameter("contact", int),
             OpenApiParameter("status", str, enum=["open", "won", "lost"]),
+            OpenApiParameter("source", str, description="Nome da origem"),
         ]
     )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
     def get_queryset(self):
-        qs = Deal.objects.select_related("stage", "contact").prefetch_related("tags")
+        qs = Deal.objects.select_related("stage", "contact", "source").prefetch_related("tags")
         params = self.request.query_params
         for field in ("pipeline", "stage", "contact"):
             if value := params.get(field):
                 qs = qs.filter(**{f"{field}_id": value})
         if tag := params.get("tag"):
             qs = qs.filter(tags__name=tag)
+        if source := params.get("source"):
+            qs = qs.filter(source__name=source)
         if deal_status := params.get("status"):
             qs = qs.filter(status=deal_status)
         if search := params.get("search"):

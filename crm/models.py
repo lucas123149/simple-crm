@@ -25,6 +25,20 @@ class Tag(models.Model):
         return {"id": self.id, "name": self.name, "color": self.color}
 
 
+class Source(models.Model):
+    """Origem do lead (Instagram, indicação, site...)."""
+
+    name = models.CharField("nome", max_length=80, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "origem"
+        verbose_name_plural = "origens"
+
+    def __str__(self):
+        return self.name
+
+
 class Contact(models.Model):
     name = models.CharField("nome", max_length=200)
     phone = models.CharField("telefone (E.164)", max_length=20, blank=True, default="")
@@ -115,7 +129,15 @@ class Deal(models.Model):
         Pipeline, on_delete=models.CASCADE, related_name="deals", editable=False, verbose_name="funil"
     )
     stage = models.ForeignKey(Stage, on_delete=models.PROTECT, related_name="deals", verbose_name="etapa")
-    value = models.DecimalField("valor", max_digits=12, decimal_places=2, default=0)
+    source = models.ForeignKey(
+        Source, on_delete=models.SET_NULL, null=True, blank=True, related_name="deals", verbose_name="origem"
+    )
+    phone = models.CharField("telefone principal (E.164)", max_length=20, blank=True, default="")
+    email = models.EmailField("e-mail principal", blank=True, default="")
+    value = models.DecimalField("valor da venda", max_digits=12, decimal_places=2, default=0, blank=True)
+    recurring_value = models.DecimalField(
+        "valor recorrente (mensal)", max_digits=12, decimal_places=2, default=0, blank=True
+    )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="responsável"
     )
@@ -133,6 +155,11 @@ class Deal(models.Model):
     def __str__(self):
         return self.title
 
+    def clean(self):
+        self.phone = normalize_phone(self.phone)
+        if self.phone and not is_e164(self.phone):
+            raise ValidationError({"phone": "Use o formato E.164, ex.: +5511999990000."})
+
     @classmethod
     def from_db(cls, db, field_names, values):
         instance = super().from_db(db, field_names, values)
@@ -145,6 +172,7 @@ class Deal(models.Model):
         Quem moveu pode ser informado em `deal._actor` antes de salvar.
         """
         adding = self._state.adding
+        self.phone = normalize_phone(self.phone)
         self.pipeline_id = self.stage.pipeline_id
         old_stage_id = getattr(self, "_loaded_stage_id", None)
         changed = not adding and old_stage_id is not None and old_stage_id != self.stage_id
@@ -217,6 +245,10 @@ class Deal(models.Model):
             "closed_at": self.closed_at.isoformat() if self.closed_at else None,
             "lost_reason": self.lost_reason,
             "value": str(self.value),
+            "recurring_value": str(self.recurring_value),
+            "source": self.source.name if self.source else None,
+            "phone": self.phone,
+            "email": self.email,
             "pipeline": {"id": self.pipeline_id, "name": self.pipeline.name},
             "stage": self.stage.event_data(),
             "contact": self.contact.event_data() if self.contact else None,

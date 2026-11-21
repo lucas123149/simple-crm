@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from crm.models import Activity, Contact, Deal, Pipeline, Stage, Tag
+from crm.models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 
 # (nome, cor, permite ganho, permite perda)
 STAGES = [
@@ -22,11 +22,14 @@ CONTACTS = [
     ("Diego Fictício", "+5511900000004", "", "Mercado Fictício", []),
 ]
 
+SOURCES = ["Instagram", "Indicação", "Site"]
+
+# (título, contato, etapa, valor da venda, valor recorrente, origem, tags)
 DEALS = [
-    ("Plano empresarial - Padaria Exemplo", 0, "Novo", "349.90", ["quente"]),
-    ("Upgrade de plano - Bruno", 1, "Contato", "99.90", ["whatsapp"]),
-    ("Link dedicado - Oficina Demo", 2, "Proposta", "1200.00", ["indicação"]),
-    ("Instalação - Mercado Fictício", 3, "Proposta", "150.00", []),
+    ("Plano empresarial - Padaria Exemplo", 0, "Novo", "0", "349.90", "Instagram", ["quente"]),
+    ("Upgrade de plano - Bruno", 1, "Contato", "0", "99.90", "Site", ["whatsapp"]),
+    ("Link dedicado - Oficina Demo", 2, "Proposta", "1200.00", "890.00", "Indicação", ["indicação"]),
+    ("Instalação - Mercado Fictício", 3, "Proposta", "150.00", "0", "Indicação", []),
 ]
 
 
@@ -54,9 +57,19 @@ class Command(BaseCommand):
             contact.tags.add(*[tags[t] for t in tag_names])
             contacts.append(contact)
 
-        for title, contact_idx, stage_name, value, tag_names in DEALS:
+        sources = {name: Source.objects.get_or_create(name=name)[0] for name in SOURCES}
+
+        for title, contact_idx, stage_name, value, recurring, source, tag_names in DEALS:
+            contact = contacts[contact_idx]
             deal = Deal.objects.create(
-                title=title, contact=contacts[contact_idx], stage=stages[stage_name], value=Decimal(value)
+                title=title,
+                contact=contact,
+                stage=stages[stage_name],
+                value=Decimal(value),
+                recurring_value=Decimal(recurring),
+                source=sources[source],
+                phone=contact.phone,
+                email=contact.email,
             )
             deal.tags.add(*[tags[t] for t in tag_names])
             Activity.objects.create(deal=deal, contact=deal.contact, text="Negócio criado pelo seed_demo.")
