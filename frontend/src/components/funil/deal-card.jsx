@@ -6,10 +6,12 @@ import { UserAvatar } from "@/components/user-avatar";
 import { formatMoney } from "@/lib/format.js";
 import { cn } from "@/lib/utils";
 
+/** Tag: borda e ponto na cor da tag, nome em texto neutro (contraste AA em qualquer cor). */
 export function TagChip({ name, color, className }) {
+  const accent = color || "var(--muted-foreground)";
   return (
-    <span className={cn("inline-flex max-w-full items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs font-medium text-foreground", className)}>
-      <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: color || "var(--muted-foreground)" }} aria-hidden="true" />
+    <span className={cn("inline-flex max-w-full items-center gap-1 rounded-full border-2 bg-background px-2 py-px text-xs font-medium text-foreground", className)} style={{ borderColor: accent }}>
+      <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} aria-hidden="true" />
       <span className="truncate">{name}</span>
     </span>
   );
