@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Q, Sum
+from django.db.models import Count, OuterRef, Q, Subquery, Sum
+from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, permissions, serializers, status, viewsets
@@ -9,7 +10,21 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .inbound import ingest_message
-from .models import Activity, Contact, Deal, FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
+from .models import (
+    PUBLIC_LEAD_CHANNEL,
+    Activity,
+    Campaign,
+    CampaignVisit,
+    Contact,
+    Deal,
+    FormField,
+    Pipeline,
+    Source,
+    Stage,
+    Tag,
+    WebhookDelivery,
+    WebhookEndpoint,
+)
 from .phone import normalize_phone
 from .permissions import BASE, ConfiguratorWrites, IsConfigurator, IsDeveloper, IsSupervisor, SellerWrites
 from .pipeline_form import error_message
@@ -25,6 +40,7 @@ from .reports import (
 from .webhooks import schedule_resend
 from .serializers import (
     ActivitySerializer,
+    CampaignSerializer,
     ContactSerializer,
     DealSerializer,
     FormFieldSerializer,
@@ -60,6 +76,7 @@ FILTER_PARAMETERS = [
     OpenApiParameter("date_from", str, description="AAAA-MM-DD"),
     OpenApiParameter("date_to", str, description="AAAA-MM-DD"),
     OpenApiParameter("team", int, description="ID do supervisor: negócios dele e da equipe direta"),
+    OpenApiParameter("campaign", str, description="Código da campanha"),
 ]
 ORDERING_PARAMETER = OpenApiParameter(
     "ordering", str, enum=[*ORDERING_FIELDS, *(f"-{f}" for f in ORDERING_FIELDS)],
@@ -96,6 +113,25 @@ class SourceViewSet(viewsets.ModelViewSet):
     permission_classes = CONFIG_PERMISSIONS
     queryset = Source.objects.all()
     serializer_class = SourceSerializer
+
+
+def _count(qs):
+    return Coalesce(Subquery(qs.order_by().values("campaign").annotate(n=Count("pk", distinct=True)).values("n")), 0)
+
+
+class CampaignViewSet(viewsets.ModelViewSet):
+    """Campanhas: leitura para qualquer usuário logado (modal do negócio); escrita, Configurador."""
+
+    permission_classes = CONFIG_PERMISSIONS
+    serializer_class = CampaignSerializer
+
+    def get_queryset(self):
+        campaign = OuterRef("pk")
+        return Campaign.objects.annotate(
+            visits=_count(CampaignVisit.objects.filter(campaign=campaign)),
+            leads=_count(Deal.objects.filter(campaign=campaign, activities__channel=PUBLIC_LEAD_CHANNEL)),
+            won=_count(Deal.objects.filter(campaign=campaign, status=Deal.Status.WON)),
+        )
 
 
 class PipelineViewSet(viewsets.ModelViewSet):
@@ -188,13 +224,16 @@ class DealViewSet(viewsets.ModelViewSet):
             OpenApiParameter("contact", int),
             OpenApiParameter("status", str, enum=["open", "won", "lost"]),
             OpenApiParameter("source", str, description="Nome da origem"),
+            OpenApiParameter("campaign", str, description="Código da campanha"),
         ]
     )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
     def get_queryset(self):
-        qs = Deal.objects.select_related("stage", "contact", "source", "owner__profile").prefetch_related("tags")
+        qs = Deal.objects.select_related("stage", "contact", "source", "owner__profile", "campaign").prefetch_related(
+            "tags"
+        )
         params = self.request.query_params
         for field in ("pipeline", "stage", "contact"):
             if value := params.get(field):
@@ -203,6 +242,8 @@ class DealViewSet(viewsets.ModelViewSet):
             qs = qs.filter(tags__name=tag)
         if source := params.get("source"):
             qs = qs.filter(source__name=source)
+        if campaign := params.get("campaign"):
+            qs = qs.filter(campaign__code=campaign.strip().lower())
         if deal_status := params.get("status"):
             qs = qs.filter(status=deal_status)
         if search := params.get("search"):

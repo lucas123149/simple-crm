@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 19:39-0300\n"
+"POT-Creation-Date: 2026-11-21 19:42-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -30,6 +30,38 @@ msgstr "Invalid username or password."
 
 msgid "Informe uma porta entre 1 e 65535."
 msgstr "Enter a port between 1 and 65535."
+
+msgid "A captura pública de leads está desativada."
+msgstr "Public lead capture is disabled."
+
+msgid "Esta campanha não está ativa."
+msgstr "This campaign is not active."
+
+msgid "Esta campanha ainda não começou."
+msgstr "This campaign has not started yet."
+
+msgid "Esta campanha expirou."
+msgstr "This campaign has expired."
+
+msgid "Campanha não encontrada ou fora do período."
+msgstr "Campaign not found or outside its period."
+
+msgid "Use o formato E.164, ex.: +5511999990000."
+msgstr "Use the E.164 format, e.g. +5511999990000."
+
+#| msgid "Usuário ou senha inválidos."
+msgid "Código de campanha inválido."
+msgstr "Invalid campaign code."
+
+#| msgid "Informe contact ou deal."
+msgid "Informe um telefone ou um e-mail."
+msgstr "Enter a phone number or an email."
+
+msgid "Nenhum funil configurado para receber leads."
+msgstr "No pipeline is set up to receive leads."
+
+msgid "Esta campanha atingiu o limite de leads."
+msgstr "This campaign has reached its lead limit."
 
 msgid "Falha na verificação CSRF. Recarregue a página e tente de novo."
 msgstr "CSRF verification failed. Reload the page and try again."
@@ -78,9 +110,6 @@ msgstr "The SMTP server refused the message (%(code)s): %(error)s"
 #, python-format
 msgid "Falha ao enviar o e-mail: %(error)s"
 msgstr "Failed to send the email: %(error)s"
-
-msgid "Use o formato E.164, ex.: +5511999990000."
-msgstr "Use the E.164 format, e.g. +5511999990000."
 
 msgid "Informe ao menos uma opção (uma por linha)."
 msgstr "Provide at least one option (one per line)."
@@ -150,6 +179,16 @@ msgstr "Empty tag name."
 
 msgid "Nome de origem vazio."
 msgstr "Empty source name."
+
+msgid "Use letras, números ou hífens no código."
+msgstr "Use letters, numbers or hyphens in the code."
+
+#| msgid "Já existe um contato com este telefone."
+msgid "Já existe uma campanha com este código."
+msgstr "A campaign with this code already exists."
+
+msgid "A data final não pode ser antes da inicial."
+msgstr "The end date cannot be before the start date."
 
 msgid "Já existe um contato com este telefone."
 msgstr "A contact with this phone already exists."

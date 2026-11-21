@@ -128,6 +128,11 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Só os endpoints públicos (/api/v1/public/...) usam AnonRateThrottle.
+    "DEFAULT_THROTTLE_RATES": {"anon": os.environ.get("PUBLIC_THROTTLE_RATE", "20/min")},
+    # Proxies na frente do Django que acrescentam X-Forwarded-For (o nginx do front: 1).
+    # 0 = usa o IP da conexão (não dá para falsificar pelo cabeçalho).
+    "NUM_PROXIES": int(os.environ.get("API_NUM_PROXIES", "0")),
 }
 
 SPECTACULAR_SETTINGS = {
@@ -151,6 +156,12 @@ BRAND = {
 
 WEBHOOK_TIMEOUT = float(os.environ.get("WEBHOOK_TIMEOUT", "5"))
 WEBHOOKS_SYNC = env_bool("WEBHOOKS_SYNC")
+
+# Captura pública de leads e rastreio de visitas de campanha (/api/v1/public/...).
+# Desligado por padrão: ligue só quando houver um formulário/landing page usando.
+PUBLIC_LEADS_ENABLED = env_bool("PUBLIC_LEADS_ENABLED")
+# Salt do hash das visitas (IP + dia); vazio = derivado do SECRET_KEY.
+CAMPAIGN_VISIT_SALT = os.environ.get("CAMPAIGN_VISIT_SALT", "")
 
 # E-mail. A configuração feita em Configurações › E-mail (banco) tem prioridade; sem ela,
 # valem estas variáveis; sem EMAIL_HOST, os e-mails só aparecem no log (console).

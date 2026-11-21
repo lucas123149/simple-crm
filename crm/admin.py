@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
+from .models import Activity, Campaign, Contact, Deal, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
 from .forms import WebhookEndpointForm
 
 admin.site.site_header = "simple-crm"
@@ -16,6 +16,12 @@ class TagAdmin(admin.ModelAdmin):
 @admin.register(Source)
 class SourceAdmin(admin.ModelAdmin):
     search_fields = ["name"]
+
+
+@admin.register(Campaign)
+class CampaignAdmin(admin.ModelAdmin):
+    list_display = ["code", "name", "active", "valid_from", "valid_until", "max_uses", "owner", "source"]
+    search_fields = ["code", "name"]
 
 
 @admin.register(Contact)

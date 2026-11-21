@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 
 from .models import Deal, FormField
 
-FILTER_PARAMS = ["status", "pipeline", "stage", "tag", "source", "date_field", "date_from", "date_to", "team"]
+FILTER_PARAMS = ["status", "pipeline", "stage", "tag", "source", "date_field", "date_from", "date_to", "team", "campaign"]
 ORDERING_FIELDS = ["title", "value", "recurring_value", "created_at", "closed_at", "status", "updated_at"]
 DEFAULT_ORDERING = "-created_at"
 
@@ -37,9 +37,11 @@ def filter_deals(params):
 
     status: open|won|lost · pipeline/stage: id · tag: nome · source: id ou nome ·
     date_field: created (padrão) ou closed · date_from/date_to: AAAA-MM-DD (inclusive) ·
-    team: id do supervisor (negócios dele e de quem tem ele como supervisor direto).
+    campaign: código da campanha · team: id do supervisor (negócios dele e de quem tem ele como supervisor direto).
     """
-    qs = Deal.objects.select_related("pipeline", "stage", "contact", "source", "owner").prefetch_related("tags")
+    qs = Deal.objects.select_related("pipeline", "stage", "contact", "source", "owner", "campaign").prefetch_related(
+        "tags"
+    )
     if params.get("status") in Deal.Status.values:
         qs = qs.filter(status=params["status"])
     for name in ("pipeline", "stage"):
@@ -49,6 +51,8 @@ def filter_deals(params):
         qs = qs.filter(tags__name=tag)
     if source := params.get("source"):
         qs = qs.filter(source_id=source) if str(source).isdigit() else qs.filter(source__name=source)
+    if campaign := params.get("campaign"):
+        qs = qs.filter(campaign__code=str(campaign).strip().lower())
     if str(params.get("team", "")).isdigit():
         qs = qs.filter(team_filter(params["team"]))
     field = "closed_at" if params.get("date_field") == "closed" else "created_at"

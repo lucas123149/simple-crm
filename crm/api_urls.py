@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from . import api, api_account, api_email
+from . import api, api_account, api_email, api_public
 
 router = DefaultRouter()
 router.register("contacts", api.ContactViewSet, basename="contact")
@@ -11,6 +11,7 @@ router.register("stages", api.StageViewSet, basename="stage")
 router.register("form-fields", api.FormFieldViewSet, basename="formfield")
 router.register("tags", api.TagViewSet, basename="tag")
 router.register("sources", api.SourceViewSet, basename="source")
+router.register("campaigns", api.CampaignViewSet, basename="campaign")
 router.register("activities", api.ActivityViewSet, basename="activity")
 router.register("webhooks", api.WebhookEndpointViewSet, basename="webhook")
 router.register("webhook-deliveries", api.WebhookDeliveryViewSet, basename="webhookdelivery")
@@ -29,6 +30,8 @@ urlpatterns = [
     path("settings/email/", api_email.EmailSettingsView.as_view(), name="settings-email"),
     path("settings/email/test/", api_email.EmailTestView.as_view(), name="settings-email-test"),
     path("reports/deals/", api.ReportView.as_view(), name="report-deals"),
+    path("public/campaigns/<slug:code>/visit/", api_public.CampaignVisitView.as_view(), name="public-campaign-visit"),
+    path("public/leads/", api_public.PublicLeadView.as_view(), name="public-leads"),
     path("inbound/messages/", api.InboundMessageView.as_view(), name="inbound-messages"),
     *router.urls,
 ]

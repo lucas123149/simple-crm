@@ -54,6 +54,69 @@ class Source(models.Model):
         return self.name
 
 
+class Campaign(models.Model):
+    """Código de campanha para atribuição (sem desconto nem checkout).
+
+    Lead = negócio criado pela captura pública com este código; max_uses limita esses leads.
+    """
+
+    code = models.SlugField("código", max_length=50, unique=True)
+    name = models.CharField("nome", max_length=120)
+    description = models.TextField("descrição", blank=True, default="")
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="campaigns", verbose_name="responsável pelos leads",
+    )
+    source = models.ForeignKey(
+        Source, on_delete=models.SET_NULL, null=True, blank=True, related_name="campaigns", verbose_name="origem"
+    )
+    valid_from = models.DateField("válida a partir de", null=True, blank=True)
+    valid_until = models.DateField("válida até", null=True, blank=True)
+    max_uses = models.PositiveIntegerField("máximo de leads", null=True, blank=True)
+    active = models.BooleanField("ativa", default=True)
+    created_at = models.DateTimeField("criada em", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "campanha"
+
+    def __str__(self):
+        return self.code
+
+    def save(self, *args, **kwargs):
+        self.code = slugify(self.code)
+        super().save(*args, **kwargs)
+
+    def is_open(self, today=None):
+        """Ativa e dentro do período (datas inclusivas, no fuso do servidor)."""
+        today = today or timezone.localdate()
+        return (
+            self.active
+            and (self.valid_from is None or self.valid_from <= today)
+            and (self.valid_until is None or today <= self.valid_until)
+        )
+
+    def public_leads(self):
+        return Deal.objects.filter(campaign=self, activities__channel=PUBLIC_LEAD_CHANNEL).distinct()
+
+
+PUBLIC_LEAD_CHANNEL = "public_form"
+
+
+class CampaignVisit(models.Model):
+    """Visita única por dia: guarda só o hash SHA-256 (com salt) do IP + dia, nunca o IP."""
+
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="page_visits")
+    day = models.DateField("dia")
+    visitor_hash = models.CharField("hash do visitante", max_length=64)
+
+    class Meta:
+        verbose_name = "visita de campanha"
+        constraints = [
+            models.UniqueConstraint(fields=["campaign", "day", "visitor_hash"], name="uniq_campaign_visit_per_day"),
+        ]
+
+
 class Contact(models.Model):
     name = models.CharField("nome", max_length=200)
     phone = models.CharField("telefone (E.164)", max_length=20, blank=True, default="")
@@ -206,6 +269,9 @@ class Deal(models.Model):
     closed_at = models.DateTimeField("fechado em", null=True, blank=True)
     lost_reason = models.CharField("motivo da perda", max_length=255, blank=True, default="")
     form_data = models.JSONField("formulário do funil", default=dict, blank=True)
+    campaign = models.ForeignKey(
+        Campaign, on_delete=models.SET_NULL, null=True, blank=True, related_name="deals", verbose_name="campanha"
+    )
     created_at = models.DateTimeField("criado em", auto_now_add=True)
     updated_at = models.DateTimeField("atualizado em", auto_now=True)
 
@@ -320,6 +386,7 @@ class Deal(models.Model):
             "owner": self.owner.get_username() if self.owner else None,
             "tags": [t.name for t in self.tags.all()],
             "form_data": self.form_data,
+            "campaign": self.campaign.code if self.campaign_id else None,
         }
 
 

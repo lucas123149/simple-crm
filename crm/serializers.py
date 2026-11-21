@@ -2,7 +2,21 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
-from .models import Activity, Contact, Deal, FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
+from django.utils.text import slugify
+
+from .models import (
+    Activity,
+    Campaign,
+    Contact,
+    Deal,
+    FormField,
+    Pipeline,
+    Source,
+    Stage,
+    Tag,
+    WebhookDelivery,
+    WebhookEndpoint,
+)
 from .phone import is_e164, normalize_phone
 from .pipeline_form import validate_form_data
 
@@ -31,6 +45,62 @@ class SourceNameField(serializers.SlugRelatedField):
         if not name:
             raise serializers.ValidationError(_("Nome de origem vazio."))
         return Source.objects.get_or_create(name=name[:80])[0]
+
+
+class CampaignField(serializers.SlugRelatedField):
+    """Campanha do negócio: escreve o código (ou null), lê {id, code, name}."""
+
+    def __init__(self, **kwargs):
+        super().__init__(slug_field="code", queryset=Campaign.objects.all(), **kwargs)
+
+    def to_internal_value(self, data):
+        return super().to_internal_value(slugify(str(data)))
+
+    def to_representation(self, campaign):
+        return {"id": campaign.id, "code": campaign.code, "name": campaign.name}
+
+
+class CampaignSerializer(serializers.ModelSerializer):
+    code = serializers.CharField(max_length=50, help_text="Normalizado: minúsculas, números e hífens")
+    visits = serializers.SerializerMethodField(help_text="Visitas únicas por dia (IP)")
+    leads = serializers.SerializerMethodField(help_text="Negócios criados pela captura pública")
+    won = serializers.SerializerMethodField(help_text="Negócios ganhos com esta campanha")
+
+    class Meta:
+        model = Campaign
+        fields = [
+            "id", "code", "name", "description", "owner", "source", "valid_from", "valid_until", "max_uses",
+            "active", "created_at", "visits", "leads", "won",
+        ]
+        read_only_fields = ["created_at"]
+
+    def validate_code(self, value):
+        code = slugify(value)
+        if not code:
+            raise serializers.ValidationError(_("Use letras, números ou hífens no código."))
+        qs = Campaign.objects.filter(code=code)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError(_("Já existe uma campanha com este código."))
+        return code
+
+    def validate(self, attrs):
+        start = attrs.get("valid_from", getattr(self.instance, "valid_from", None))
+        end = attrs.get("valid_until", getattr(self.instance, "valid_until", None))
+        if start and end and end < start:
+            raise serializers.ValidationError({"valid_until": [_("A data final não pode ser antes da inicial.")]})
+        return attrs
+
+    # Anotados no queryset do CampaignViewSet (sem N+1); recém-criada = 0.
+    def get_visits(self, campaign) -> int:
+        return getattr(campaign, "visits", 0)
+
+    def get_leads(self, campaign) -> int:
+        return getattr(campaign, "leads", 0)
+
+    def get_won(self, campaign) -> int:
+        return getattr(campaign, "won", 0)
 
 
 class SourceSerializer(serializers.ModelSerializer):
@@ -122,6 +192,7 @@ def user_ref(user):
 
 class DealSerializer(serializers.ModelSerializer):
     tags = TagNamesField(many=True, required=False)
+    campaign = CampaignField(required=False, allow_null=True, help_text="Código da campanha; lido como {id, code, name}")
     source = SourceNameField(required=False, allow_null=True, help_text="Nome da origem; criada se não existir")
     contact_name = serializers.CharField(source="contact.name", read_only=True, default=None)
     owner_name = serializers.SerializerMethodField()
@@ -132,7 +203,7 @@ class DealSerializer(serializers.ModelSerializer):
         fields = [
             "id", "title", "contact", "contact_name", "pipeline", "stage", "status", "closed_at", "lost_reason",
             "source", "phone", "email", "value", "recurring_value", "owner", "owner_name", "owner_avatar",
-            "tags", "form_data", "created_at", "updated_at",
+            "tags", "form_data", "campaign", "created_at", "updated_at",
         ]
         read_only_fields = ["pipeline", "status", "closed_at", "lost_reason", "created_at", "updated_at"]
 

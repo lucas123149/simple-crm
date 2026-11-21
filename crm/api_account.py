@@ -4,6 +4,7 @@ O frontend usa sessão + CSRF (cookies `sessionid` e `csrftoken`, header `X-CSRF
 Tokens ficam para integrações e exigem o papel Desenvolvedor (crm/permissions.py).
 """
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout, password_validation, update_session_auth_hash
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.middleware.csrf import get_token
@@ -153,11 +154,12 @@ class ConfigView(APIView):
                 "currency": serializers.CharField(help_text="ISO 4217"),
                 "default_locale": serializers.CharField(help_text="ex.: pt-BR"),
                 "login_footer": serializers.CharField(),
+                "public_leads_enabled": serializers.BooleanField(help_text="POST /public/leads/ e visitas ligados"),
             },
         )
     )
     def get(self, request):
-        return Response(get_brand(request))
+        return Response({**get_brand(request), "public_leads_enabled": settings.PUBLIC_LEADS_ENABLED})
 
 
 @method_decorator(ensure_csrf_cookie, name="get")

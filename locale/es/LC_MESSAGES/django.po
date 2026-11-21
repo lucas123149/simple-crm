@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 19:39-0300\n"
+"POT-Creation-Date: 2026-11-21 19:42-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -32,6 +32,38 @@ msgstr "Usuario o contraseña no válidos."
 
 msgid "Informe uma porta entre 1 e 65535."
 msgstr "Introduce un puerto entre 1 y 65535."
+
+msgid "A captura pública de leads está desativada."
+msgstr "La captura pública de leads está desactivada."
+
+msgid "Esta campanha não está ativa."
+msgstr "Esta campaña no está activa."
+
+msgid "Esta campanha ainda não começou."
+msgstr "Esta campaña aún no ha comenzado."
+
+msgid "Esta campanha expirou."
+msgstr "Esta campaña ha expirado."
+
+msgid "Campanha não encontrada ou fora do período."
+msgstr "Campaña no encontrada o fuera de su período."
+
+msgid "Use o formato E.164, ex.: +5511999990000."
+msgstr "Use el formato E.164, p. ej.: +5511999990000."
+
+#| msgid "Usuário ou senha inválidos."
+msgid "Código de campanha inválido."
+msgstr "Código de campaña no válido."
+
+#| msgid "Informe contact ou deal."
+msgid "Informe um telefone ou um e-mail."
+msgstr "Indica un teléfono o un correo."
+
+msgid "Nenhum funil configurado para receber leads."
+msgstr "No hay ningún embudo configurado para recibir leads."
+
+msgid "Esta campanha atingiu o limite de leads."
+msgstr "Esta campaña alcanzó su límite de leads."
 
 msgid "Falha na verificação CSRF. Recarregue a página e tente de novo."
 msgstr "Falló la verificación CSRF. Recargue la página e inténtelo de nuevo."
@@ -83,9 +115,6 @@ msgstr "El servidor SMTP rechazó el envío (%(code)s): %(error)s"
 #, python-format
 msgid "Falha ao enviar o e-mail: %(error)s"
 msgstr "No se pudo enviar el correo: %(error)s"
-
-msgid "Use o formato E.164, ex.: +5511999990000."
-msgstr "Use el formato E.164, p. ej.: +5511999990000."
 
 msgid "Informe ao menos uma opção (uma por linha)."
 msgstr "Indique al menos una opción (una por línea)."
@@ -156,6 +185,16 @@ msgstr "Nombre de etiqueta vacío."
 
 msgid "Nome de origem vazio."
 msgstr "Nombre de origen vacío."
+
+msgid "Use letras, números ou hífens no código."
+msgstr "Usa letras, números o guiones en el código."
+
+#| msgid "Já existe um contato com este telefone."
+msgid "Já existe uma campanha com este código."
+msgstr "Ya existe una campaña con este código."
+
+msgid "A data final não pode ser antes da inicial."
+msgstr "La fecha final no puede ser anterior a la inicial."
 
 msgid "Já existe um contato com este telefone."
 msgstr "Ya existe un contacto con este teléfono."
