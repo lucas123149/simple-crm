@@ -2,10 +2,10 @@ import { Suspense, lazy } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { LogoMark } from "@/components/logo";
+import { BoardSkeleton } from "@/components/funil/board-skeleton";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth.jsx";
 import { roleFor } from "@/lib/nav.js";
-import { FunilPage } from "@/pages/funil.jsx";
 import {
   ConfiguracoesPage,
   ForbiddenPage,
@@ -17,6 +17,9 @@ import {
 
 // Login e shell em chunks separados: quem abre o login não baixa a sidebar (e vice-versa).
 const LoginPage = lazy(() => import("@/pages/login.jsx").then((m) => ({ default: m.LoginPage })));
+const FunilPage = lazy(() => import("@/pages/funil.jsx").then((m) => ({ default: m.FunilPage })));
+const FunilIndex = lazy(() => import("@/pages/funil.jsx").then((m) => ({ default: m.FunilIndex })));
+const DealSheet = lazy(() => import("@/components/funil/deal-sheet.jsx"));
 const AppShell = lazy(() => import("@/components/app-shell.jsx").then((m) => ({ default: m.AppShell })));
 
 function Splash({ children }) {
@@ -56,7 +59,13 @@ function RequireRole() {
   const { me } = useAuth();
   const { pathname } = useLocation();
   const role = roleFor(pathname);
-  return role && !me.roles[role] ? <ForbiddenPage /> : <Outlet />;
+  return role && !me.roles[role] ? (
+    <ForbiddenPage />
+  ) : (
+    <Suspense fallback={<BoardSkeleton />}>
+      <Outlet />
+    </Suspense>
+  );
 }
 
 export default function App() {
@@ -68,7 +77,17 @@ export default function App() {
         <Route index element={<Navigate to="/funil" replace />} />
         <Route path="perfil" element={<PerfilPage />} />
         <Route element={<RequireRole />}>
-          <Route path="funil/*" element={<FunilPage />} />
+          <Route path="funil" element={<FunilIndex />} />
+          <Route path="funil/:pipelineId" element={<FunilPage />}>
+            <Route
+              path="negocios/:dealId"
+              element={
+                <Suspense fallback={null}>
+                  <DealSheet />
+                </Suspense>
+              }
+            />
+          </Route>
           <Route path="relatorios/*" element={<RelatoriosPage />} />
           <Route path="configuracoes/*" element={<ConfiguracoesPage />} />
           <Route path="ia/*" element={<IaPage />} />

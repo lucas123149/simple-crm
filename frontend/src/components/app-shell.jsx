@@ -42,7 +42,7 @@ export function AppShell() {
         </header>
         <main id="conteudo" tabIndex={-1} className="flex flex-1 flex-col p-4 outline-none md:p-6">
           <m.div
-            key={pathname}
+            key={pathname.split("/")[1]}
             className="flex flex-1 flex-col"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
