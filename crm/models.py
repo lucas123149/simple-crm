@@ -479,6 +479,29 @@ class Profile(models.Model):
         return None
 
 
+class SavedView(models.Model):
+    """Filtro salvo do usuário (kanban ou relatório): a querystring como o front montou."""
+
+    class Scope(models.TextChoices):
+        BOARD = "board", "kanban"
+        REPORT = "report", "relatório"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_views")
+    name = models.CharField("nome", max_length=80)
+    scope = models.CharField("tela", max_length=10, choices=Scope.choices)
+    query = models.CharField("querystring", max_length=2000, blank=True, default="")
+    position = models.PositiveIntegerField("posição", default=0)
+    created_at = models.DateTimeField("criado em", auto_now_add=True)
+
+    class Meta:
+        ordering = ["scope", "position", "id"]
+        verbose_name = "filtro salvo"
+        verbose_name_plural = "filtros salvos"
+
+    def __str__(self):
+        return self.name
+
+
 class EmailSettings(models.Model):
     """Conexão de e-mail da instalação (linha única, pk=1). A senha fica criptografada."""
 

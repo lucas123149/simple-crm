@@ -12,7 +12,7 @@ from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.utils import extend_schema, inline_serializer
-from rest_framework import permissions, serializers, status, viewsets
+from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.authtoken.models import Token
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
@@ -20,7 +20,7 @@ from rest_framework.views import APIView
 
 from .authentication import SessionAuthentication
 from .branding import get_brand
-from .models import Profile
+from .models import Profile, SavedView
 from .permissions import BASE, IsConfigurator, IsDeveloper
 from .roles import CONFIGURATOR, DEVELOPER, SELLER, SUPERVISOR
 from .serializers import avatar_url, user_ref
@@ -356,3 +356,35 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         serializer.is_valid(raise_exception=True)
         Profile.objects.update_or_create(user=user, defaults={"supervisor": serializer.validated_data["supervisor"]})
         return Response(UserSerializer(self.get_queryset().get(pk=user.pk)).data)
+
+
+class SavedViewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SavedView
+        fields = ["id", "name", "scope", "query", "position"]
+
+    def validate_query(self, value):
+        return value.strip().lstrip("?")
+
+
+class SavedViewViewSet(
+    mixins.ListModelMixin, mixins.CreateModelMixin, mixins.UpdateModelMixin, mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Filtros salvos do próprio usuário (nunca enxerga os de outra pessoa). ?scope=board|report."""
+
+    permission_classes = BASE
+    serializer_class = SavedViewSerializer
+    queryset = SavedView.objects.none()  # só para o schema; o real vem de get_queryset
+    pagination_class = None
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        qs = SavedView.objects.filter(user=self.request.user)
+        if scope := self.request.query_params.get("scope"):
+            qs = qs.filter(scope=scope)
+        return qs
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+

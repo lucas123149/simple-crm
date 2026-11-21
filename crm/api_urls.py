@@ -16,6 +16,7 @@ router.register("activities", api.ActivityViewSet, basename="activity")
 router.register("webhooks", api.WebhookEndpointViewSet, basename="webhook")
 router.register("webhook-deliveries", api.WebhookDeliveryViewSet, basename="webhookdelivery")
 router.register("users", api_account.UserViewSet, basename="user")
+router.register("me/saved-views", api_account.SavedViewViewSet, basename="saved-view")
 
 urlpatterns = [
     path("config/", api_account.ConfigView.as_view(), name="app-config"),
