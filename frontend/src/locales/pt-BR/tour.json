@@ -1,0 +1,23 @@
+{
+  "label": "Tour guiado",
+  "progress": "{{current}} de {{total}}",
+  "next": "Próximo",
+  "prev": "Voltar",
+  "done": "Concluir",
+  "skip": "Pular tour",
+  "steps": {
+    "menu": { "title": "Seu menu", "text": "Aqui ficam as telas que o seu perfil acessa. Use o botão ao lado para recolher a barra e ganhar espaço." },
+    "menuMobile": { "title": "Seu menu", "text": "Toque aqui para abrir a gaveta com as suas telas. No fim dela ficam o seu perfil, o idioma e este tour." },
+    "pipeline": { "title": "Escolha o funil", "text": "Cada funil é um processo de venda. Troque aqui e o quadro muda na hora." },
+    "search": { "title": "Ache um negócio", "text": "Busque pelo título ou pelo contato. O quadro filtra enquanto você digita." },
+    "drag": { "title": "Arraste os cards", "text": "Pegue um card e solte em outra etapa para avançar a venda. No teclado: foque o card, aperte Espaço e use as setas." },
+    "dragMobile": { "title": "Arraste os cards", "text": "Segure um card por um instante e arraste para outra etapa. Deslize o quadro de lado para ver as demais etapas." },
+    "open": { "title": "Abra um negócio", "text": "Clique no card para ver os detalhes, editar os dados e acompanhar o histórico." },
+    "newDeal": { "title": "Novo negócio", "text": "Comece uma venda por aqui. Só precisa do título; o resto você completa depois." },
+    "relatorios": { "title": "Relatórios", "text": "Filtre os negócios por período, etapa ou tag, veja os totais e exporte tudo em CSV." },
+    "configuracoes": { "title": "Configurações", "text": "Monte funis e etapas, o formulário dos negócios, tags, origens, webhooks e o e-mail." },
+    "ia": { "title": "IA e API", "text": "Gere o token da API para integrar outros sistemas. O assistente de IA chega em breve." },
+    "profile": { "title": "Você e o idioma", "text": "Abra seu nome para editar o perfil, trocar de idioma ou rever este tour quando quiser." },
+    "theme": { "title": "Claro ou escuro", "text": "Troque o tema aqui. Sem escolha, ele acompanha o seu sistema." }
+  }
+}

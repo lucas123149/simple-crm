@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const root = path.resolve(import.meta.dirname, "..");
 const LANGS = ["pt-BR", "en", "es"];
-const NAMESPACES = ["common", "auth", "funil", "perfil", "config", "relatorios", "ia"];
+const NAMESPACES = ["common", "auth", "funil", "perfil", "config", "relatorios", "ia", "tour"];
 const load = (lang, ns) => JSON.parse(fs.readFileSync(path.join(root, "locales", lang, `${ns}.json`), "utf8"));
 
 function flatten(obj, prefix = "") {

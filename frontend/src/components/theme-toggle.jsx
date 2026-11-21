@@ -13,7 +13,7 @@ export function ThemeToggle({ className }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" className={className} aria-label={label} onClick={() => setTheme(dark ? "light" : "dark")}>
+        <Button variant="ghost" size="icon" className={className} aria-label={label} data-tour="theme" onClick={() => setTheme(dark ? "light" : "dark")}>
           {dark ? <Sun /> : <Moon />}
         </Button>
       </TooltipTrigger>

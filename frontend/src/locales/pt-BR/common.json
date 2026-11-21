@@ -35,7 +35,8 @@
     "themeLight": "Tema claro",
     "themeDark": "Tema escuro",
     "signOut": "Sair",
-    "signedOut": "Você saiu da sua conta."
+    "signedOut": "Você saiu da sua conta.",
+    "tour": "Ver tour de novo"
   },
   "theme": {
     "toLight": "Mudar para o tema claro",

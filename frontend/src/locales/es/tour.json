@@ -1,0 +1,23 @@
+{
+  "label": "Tour guiado",
+  "progress": "{{current}} de {{total}}",
+  "next": "Siguiente",
+  "prev": "Atrás",
+  "done": "Terminar",
+  "skip": "Saltar tour",
+  "steps": {
+    "menu": { "title": "Tu menú", "text": "Aquí están las pantallas a las que tu perfil tiene acceso. Usa el botón de al lado para contraer la barra y ganar espacio." },
+    "menuMobile": { "title": "Tu menú", "text": "Toca aquí para abrir el cajón con tus pantallas. Al final están tu perfil, el idioma y este tour." },
+    "pipeline": { "title": "Elige el embudo", "text": "Cada embudo es un proceso de venta. Cámbialo aquí y el tablero se actualiza al instante." },
+    "search": { "title": "Encuentra un negocio", "text": "Busca por título o contacto. El tablero filtra mientras escribes." },
+    "drag": { "title": "Arrastra las tarjetas", "text": "Toma una tarjeta y suéltala en otra etapa para avanzar la venta. Con teclado: enfoca la tarjeta, pulsa Espacio y usa las flechas." },
+    "dragMobile": { "title": "Arrastra las tarjetas", "text": "Mantén pulsada una tarjeta un momento y arrástrala a otra etapa. Desliza el tablero hacia los lados para ver las demás etapas." },
+    "open": { "title": "Abre un negocio", "text": "Haz clic en la tarjeta para ver los detalles, editar los datos y seguir el historial." },
+    "newDeal": { "title": "Nuevo negocio", "text": "Empieza una venta desde aquí. Solo hace falta el título; el resto lo completas después." },
+    "relatorios": { "title": "Informes", "text": "Filtra los negocios por período, etapa o etiqueta, mira los totales y exporta todo en CSV." },
+    "configuracoes": { "title": "Configuración", "text": "Arma embudos y etapas, el formulario de los negocios, etiquetas, orígenes, webhooks y el correo." },
+    "ia": { "title": "IA y API", "text": "Genera el token de la API para integrar otros sistemas. El asistente de IA llegará pronto." },
+    "profile": { "title": "Tú y el idioma", "text": "Abre tu nombre para editar el perfil, cambiar de idioma o repetir este tour cuando quieras." },
+    "theme": { "title": "Claro u oscuro", "text": "Cambia el tema aquí. Si no eliges, sigue a tu sistema." }
+  }
+}

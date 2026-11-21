@@ -87,7 +87,7 @@ export function FunilPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Select value={pipelineId} onValueChange={(id) => navigate(`/funil/${id}`)}>
-          <SelectTrigger className="w-44" aria-label={t("toolbar.pipeline")}>
+          <SelectTrigger className="w-44" aria-label={t("toolbar.pipeline")} data-tour="pipeline">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -101,7 +101,7 @@ export function FunilPage() {
           </SelectContent>
         </Select>
 
-        <InputGroup className="w-full sm:w-72">
+        <InputGroup className="w-full sm:w-72" data-tour="search">
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>
@@ -134,7 +134,7 @@ export function FunilPage() {
         )}
 
         {canEdit && (
-          <Button className="ml-auto" onClick={() => createDeal()}>
+          <Button className="ml-auto" onClick={() => createDeal()} data-tour="new-deal">
             <Plus data-icon="inline-start" />
             {t("toolbar.newDeal")}
           </Button>

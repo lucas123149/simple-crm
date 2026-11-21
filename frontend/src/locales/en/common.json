@@ -35,7 +35,8 @@
     "themeLight": "Light theme",
     "themeDark": "Dark theme",
     "signOut": "Sign out",
-    "signedOut": "You have signed out."
+    "signedOut": "You have signed out.",
+    "tour": "Replay the tour"
   },
   "theme": {
     "toLight": "Switch to the light theme",

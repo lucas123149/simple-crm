@@ -1,4 +1,4 @@
-import { ChevronsUpDown, Globe, LogOut, Moon, Sun, UserRound } from "lucide-react";
+import { ChevronsUpDown, Compass, Globe, LogOut, Moon, Sun, UserRound } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -31,6 +31,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useTour } from "@/components/tour-provider.jsx";
 import { useAuth } from "@/lib/auth.jsx";
 import { brand } from "@/config/brand.js";
 import { ROLES, visibleNav } from "@/lib/nav.js";
@@ -46,6 +47,7 @@ function UserMenu() {
   const { t } = useTranslation();
   const { me, signOut } = useAuth();
   const { isMobile, setOpenMobile } = useSidebar();
+  const { start: startTour } = useTour();
   const { resolvedTheme, setTheme } = useTheme();
   const navigate = useNavigate();
   const dark = resolvedTheme === "dark";
@@ -62,7 +64,7 @@ function UserMenu() {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton size="lg" tooltip={me.name} className="data-[state=open]:bg-sidebar-accent">
+            <SidebarMenuButton size="lg" data-tour="user-menu" tooltip={me.name} className="data-[state=open]:bg-sidebar-accent">
               <UserAvatar me={me} className="size-8 rounded-lg" />
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{me.name}</span>
@@ -95,6 +97,10 @@ function UserMenu() {
               <DropdownMenuItem onSelect={() => setTheme(dark ? "light" : "dark")}>
                 {dark ? <Sun /> : <Moon />}
                 {dark ? t("user.themeLight") : t("user.themeDark")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => startTour({ manual: true })}>
+                <Compass />
+                {t("user.tour")}
               </DropdownMenuItem>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
@@ -132,13 +138,13 @@ export function AppSidebar() {
         </Link>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup data-tour="nav">
           <SidebarGroupLabel>{t("menuLabel")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {visibleNav(me.roles).map((item) => (
                 <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton asChild tooltip={t(item.labelKey)} isActive={pathname === item.to || pathname.startsWith(`${item.to}/`)}>
+                  <SidebarMenuButton asChild data-tour={`nav-${item.to.slice(1)}`} tooltip={t(item.labelKey)} isActive={pathname === item.to || pathname.startsWith(`${item.to}/`)}>
                     <Link to={item.to} onClick={() => setOpenMobile(false)}>
                       <item.icon />
                       <span>{t(item.labelKey)}</span>

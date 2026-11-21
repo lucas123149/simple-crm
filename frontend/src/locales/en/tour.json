@@ -1,0 +1,23 @@
+{
+  "label": "Guided tour",
+  "progress": "{{current}} of {{total}}",
+  "next": "Next",
+  "prev": "Back",
+  "done": "Done",
+  "skip": "Skip tour",
+  "steps": {
+    "menu": { "title": "Your menu", "text": "These are the screens your role can open. Use the button beside it to collapse the bar and gain room." },
+    "menuMobile": { "title": "Your menu", "text": "Tap here to open the drawer with your screens. At its bottom you'll find your profile, language and this tour." },
+    "pipeline": { "title": "Pick a pipeline", "text": "Each pipeline is a sales process. Switch here and the board updates instantly." },
+    "search": { "title": "Find a deal", "text": "Search by title or contact. The board filters as you type." },
+    "drag": { "title": "Drag the cards", "text": "Pick up a card and drop it on another stage to move the sale forward. With the keyboard: focus the card, press Space and use the arrows." },
+    "dragMobile": { "title": "Drag the cards", "text": "Press and hold a card for a moment, then drag it to another stage. Swipe the board sideways to see the other stages." },
+    "open": { "title": "Open a deal", "text": "Click a card to see the details, edit the data and follow the history." },
+    "newDeal": { "title": "New deal", "text": "Start a sale from here. Only the title is needed; fill in the rest later." },
+    "relatorios": { "title": "Reports", "text": "Filter deals by period, stage or tag, see the totals and export everything as CSV." },
+    "configuracoes": { "title": "Settings", "text": "Set up pipelines and stages, the deal form, tags, sources, webhooks and email." },
+    "ia": { "title": "AI and API", "text": "Generate the API token to connect other systems. The AI assistant is coming soon." },
+    "profile": { "title": "You and language", "text": "Open your name to edit your profile, switch language or replay this tour any time." },
+    "theme": { "title": "Light or dark", "text": "Switch the theme here. If you don't choose, it follows your system." }
+  }
+}

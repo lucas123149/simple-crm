@@ -69,6 +69,7 @@ export function DraggableDealCard({ deal, index, tagColors, canMove, onOpen, fla
       initial={{ opacity: 0, y: 8 }}
       animate={flash ? { opacity: 1, y: 0, x: [0, -7, 7, -4, 4, 0] } : { opacity: 1, y: 0, x: 0 }}
       transition={flash ? { duration: 0.45 } : { duration: 0.2, delay: Math.min(index, 8) * 0.025 }}
+      data-tour="card"
       className={cn("touch-manipulation outline-none", isDragging && "opacity-30")}
       {...(canMove ? attributes : { role: "button", tabIndex: 0 })}
       {...(canMove ? listeners : {})}
