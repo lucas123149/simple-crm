@@ -36,3 +36,8 @@ export function formatRelative(iso, now = Date.now()) {
   }
   return rtf.format(seconds, "second");
 }
+
+/** Símbolo da moeda configurada no idioma ativo (ex.: "R$", "$", "€"). */
+export function currencySymbol(currency = app.currency) {
+  return new Intl.NumberFormat(locale(), { style: "currency", currency }).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
+}
