@@ -1,6 +1,8 @@
 from decimal import Decimal, InvalidOperation
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -25,7 +27,11 @@ def board(request):
 
     columns = []
     if pipeline:
-        deals = Deal.objects.filter(pipeline=pipeline).select_related("contact").prefetch_related("tags")
+        deals = (
+            Deal.objects.filter(pipeline=pipeline, status=Deal.Status.OPEN)
+            .select_related("contact")
+            .prefetch_related("tags")
+        )
         if tag:
             deals = deals.filter(tags__name=tag)
         if q:
@@ -86,6 +92,22 @@ def deal_detail(request, pk):
             "note_url": f"/negocios/{deal.id}/nota/",
         },
     )
+
+
+@login_required
+@require_POST
+def deal_status(request, pk, action):
+    deal = get_object_or_404(Deal.objects.select_related("stage"), pk=pk)
+    try:
+        if action == "ganhar":
+            deal.mark_won(actor=request.user)
+        elif action == "perder":
+            deal.mark_lost(request.POST.get("reason", ""), actor=request.user)
+        else:
+            deal.reopen(actor=request.user)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    return redirect("deal_detail", pk=deal.pk)
 
 
 @login_required

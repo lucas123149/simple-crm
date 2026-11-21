@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Q
+from django.utils import timezone
 
 from .phone import is_e164, normalize_phone
 from .webhooks import EVENTS, emit
@@ -81,13 +82,12 @@ class Pipeline(models.Model):
 
 
 class Stage(models.Model):
-    OUTCOME_CHOICES = [("", "em andamento"), ("won", "ganho"), ("lost", "perdido")]
-
     pipeline = models.ForeignKey(Pipeline, on_delete=models.CASCADE, related_name="stages", verbose_name="funil")
     name = models.CharField("nome", max_length=100)
     order = models.PositiveIntegerField("ordem", default=0)
     color = models.CharField("cor", max_length=7, default="#94a3b8")
-    outcome = models.CharField("resultado", max_length=4, choices=OUTCOME_CHOICES, blank=True, default="")
+    allows_won = models.BooleanField("permite ganho", default=False)
+    allows_lost = models.BooleanField("permite perda", default=False)
 
     class Meta:
         ordering = ["pipeline_id", "order", "id"]
@@ -97,10 +97,15 @@ class Stage(models.Model):
         return f"{self.pipeline.name} / {self.name}"
 
     def event_data(self):
-        return {"id": self.id, "name": self.name, "outcome": self.outcome}
+        return {"id": self.id, "name": self.name, "allows_won": self.allows_won, "allows_lost": self.allows_lost}
 
 
 class Deal(models.Model):
+    class Status(models.TextChoices):
+        OPEN = "open", "em andamento"
+        WON = "won", "ganho"
+        LOST = "lost", "perdido"
+
     title = models.CharField("título", max_length=200)
     contact = models.ForeignKey(
         Contact, on_delete=models.SET_NULL, null=True, blank=True, related_name="deals", verbose_name="contato"
@@ -115,6 +120,9 @@ class Deal(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="responsável"
     )
     tags = models.ManyToManyField(Tag, blank=True, related_name="deals")
+    status = models.CharField("status", max_length=4, choices=Status.choices, default=Status.OPEN)
+    closed_at = models.DateTimeField("fechado em", null=True, blank=True)
+    lost_reason = models.CharField("motivo da perda", max_length=255, blank=True, default="")
     created_at = models.DateTimeField("criado em", auto_now_add=True)
     updated_at = models.DateTimeField("atualizado em", auto_now=True)
 
@@ -166,10 +174,48 @@ class Deal(models.Model):
                 },
             )
 
+    def _set_status(self, status, actor, text, reason=""):
+        self.status = status
+        self.lost_reason = reason
+        self.closed_at = None if status == self.Status.OPEN else timezone.now()
+        with transaction.atomic():
+            self.save(update_fields=["status", "lost_reason", "closed_at", "updated_at"])
+            Activity.objects.create(
+                deal=self, contact=self.contact, kind=Activity.Kind.STATUS_CHANGE, text=text, author=actor,
+                payload={"status": status, "lost_reason": reason},
+            )
+        if status != self.Status.OPEN:
+            emit(f"deal.{status}", self.event_data)
+
+    def mark_won(self, actor=None):
+        if self.status != self.Status.OPEN:
+            raise ValidationError("O negócio já está fechado.")
+        if not self.stage.allows_won:
+            raise ValidationError(f"A etapa \"{self.stage.name}\" não permite marcar ganho.")
+        self._set_status(self.Status.WON, actor, "Marcado como ganho")
+
+    def mark_lost(self, reason, actor=None):
+        reason = (reason or "").strip()
+        if self.status != self.Status.OPEN:
+            raise ValidationError("O negócio já está fechado.")
+        if not self.stage.allows_lost:
+            raise ValidationError(f"A etapa \"{self.stage.name}\" não permite marcar perda.")
+        if not reason:
+            raise ValidationError("Informe o motivo da perda.")
+        self._set_status(self.Status.LOST, actor, f"Marcado como perdido: {reason}", reason[:255])
+
+    def reopen(self, actor=None):
+        if self.status == self.Status.OPEN:
+            raise ValidationError("O negócio já está em andamento.")
+        self._set_status(self.Status.OPEN, actor, "Negócio reaberto")
+
     def event_data(self):
         return {
             "id": self.id,
             "title": self.title,
+            "status": self.status,
+            "closed_at": self.closed_at.isoformat() if self.closed_at else None,
+            "lost_reason": self.lost_reason,
             "value": str(self.value),
             "pipeline": {"id": self.pipeline_id, "name": self.pipeline.name},
             "stage": self.stage.event_data(),
@@ -183,6 +229,7 @@ class Activity(models.Model):
     class Kind(models.TextChoices):
         NOTE = "note", "nota"
         STAGE_CHANGE = "stage_change", "mudança de etapa"
+        STATUS_CHANGE = "status_change", "ganho/perda"
         MESSAGE_IN = "message_in", "mensagem de entrada"
         MESSAGE_OUT = "message_out", "mensagem de saída"
 

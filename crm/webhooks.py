@@ -19,7 +19,7 @@ from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
-EVENTS = ["contact.created", "deal.created", "deal.stage_changed", "tag.added"]
+EVENTS = ["contact.created", "deal.created", "deal.stage_changed", "deal.won", "deal.lost", "tag.added"]
 SIGNATURE_HEADER = "X-SimpleCRM-Signature"
 
 

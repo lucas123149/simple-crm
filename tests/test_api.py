@@ -66,10 +66,10 @@ def test_deal_crud(api, user, stages):
 
 def test_pipeline_and_stage_endpoints(api, pipeline):
     data = api.get(f"/api/v1/pipelines/{pipeline.id}/").json()
-    assert [s["name"] for s in data["stages"]] == ["Novo", "Contato", "Proposta", "Ganho", "Perdido"]
+    assert [s["name"] for s in data["stages"]] == ["Novo", "Contato", "Proposta", "Fechamento"]
     resp = api.post("/api/v1/stages/", {"pipeline": pipeline.id, "name": "Negociação", "order": 3}, format="json")
     assert resp.status_code == 201
-    assert api.get(f"/api/v1/stages/?pipeline={pipeline.id}").json()["count"] == 6
+    assert api.get(f"/api/v1/stages/?pipeline={pipeline.id}").json()["count"] == 5
 
 
 def test_move_deal_creates_activity(api, user, stages):

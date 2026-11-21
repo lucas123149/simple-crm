@@ -35,8 +35,8 @@ class PipelineAdmin(admin.ModelAdmin):
 
 @admin.register(Deal)
 class DealAdmin(admin.ModelAdmin):
-    list_display = ["title", "contact", "pipeline", "stage", "value", "owner", "updated_at"]
-    list_filter = ["pipeline", "stage", "tags"]
+    list_display = ["title", "contact", "pipeline", "stage", "status", "value", "owner", "updated_at"]
+    list_filter = ["status", "pipeline", "stage", "tags"]
     search_fields = ["title", "contact__name"]
     filter_horizontal = ["tags"]
     autocomplete_fields = ["contact"]

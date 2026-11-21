@@ -5,12 +5,11 @@ from django.db import transaction
 
 from crm.models import Activity, Contact, Deal, Pipeline, Stage, Tag
 
+# (nome, cor, permite ganho, permite perda)
 STAGES = [
-    ("Novo", "#94a3b8", ""),
-    ("Contato", "#3b82f6", ""),
-    ("Proposta", "#f59e0b", ""),
-    ("Ganho", "#22c55e", "won"),
-    ("Perdido", "#ef4444", "lost"),
+    ("Novo", "#94a3b8", False, True),
+    ("Contato", "#3b82f6", False, True),
+    ("Proposta", "#f59e0b", True, True),
 ]
 
 TAGS = [("quente", "#ef4444"), ("indicação", "#8b5cf6"), ("whatsapp", "#16a34a")]
@@ -27,7 +26,7 @@ DEALS = [
     ("Plano empresarial - Padaria Exemplo", 0, "Novo", "349.90", ["quente"]),
     ("Upgrade de plano - Bruno", 1, "Contato", "99.90", ["whatsapp"]),
     ("Link dedicado - Oficina Demo", 2, "Proposta", "1200.00", ["indicação"]),
-    ("Instalação - Mercado Fictício", 3, "Ganho", "150.00", []),
+    ("Instalação - Mercado Fictício", 3, "Proposta", "150.00", []),
 ]
 
 
@@ -41,8 +40,10 @@ class Command(BaseCommand):
             self.stdout.write("Funil 'Vendas' já existe; nada a fazer.")
             return
         stages = {}
-        for order, (name, color, outcome) in enumerate(STAGES):
-            stages[name] = Stage.objects.create(pipeline=pipeline, name=name, order=order, color=color, outcome=outcome)
+        for order, (name, color, allows_won, allows_lost) in enumerate(STAGES):
+            stages[name] = Stage.objects.create(
+                pipeline=pipeline, name=name, order=order, color=color, allows_won=allows_won, allows_lost=allows_lost
+            )
         tags = {name: Tag.objects.get_or_create(name=name, defaults={"color": color})[0] for name, color in TAGS}
 
         contacts = []
@@ -59,5 +60,6 @@ class Command(BaseCommand):
             )
             deal.tags.add(*[tags[t] for t in tag_names])
             Activity.objects.create(deal=deal, contact=deal.contact, text="Negócio criado pelo seed_demo.")
+        Deal.objects.get(title="Instalação - Mercado Fictício").mark_won()
 
         self.stdout.write(self.style.SUCCESS(f"Funil 'Vendas' criado com {len(DEALS)} negócios de exemplo."))

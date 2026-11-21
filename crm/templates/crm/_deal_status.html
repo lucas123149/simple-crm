@@ -1,0 +1,22 @@
+<div class="deal-status">
+  <span class="status status-{{ deal.status }}">{{ deal.get_status_display }}</span>
+  {% if deal.status == "open" %}
+    {% if deal.stage.allows_won %}
+    <form method="post" action="{% url 'deal_win' deal.id %}" hx-post="{% url 'deal_win' deal.id %}" hx-target="#modal">
+      {% csrf_token %}<button class="win">Ganhar</button>
+    </form>
+    {% endif %}
+    {% if deal.stage.allows_lost %}
+    <form method="post" action="{% url 'deal_lose' deal.id %}" hx-post="{% url 'deal_lose' deal.id %}" hx-target="#modal" class="inline">
+      {% csrf_token %}
+      <input name="reason" placeholder="Motivo da perda" required maxlength="255">
+      <button class="lose">Perder</button>
+    </form>
+    {% endif %}
+  {% else %}
+    <span class="muted">em {{ deal.closed_at|date:"d/m/Y H:i" }}{% if deal.lost_reason %} · motivo: {{ deal.lost_reason }}{% endif %}</span>
+    <form method="post" action="{% url 'deal_reopen' deal.id %}" hx-post="{% url 'deal_reopen' deal.id %}" hx-target="#modal">
+      {% csrf_token %}<button class="secondary">Reabrir</button>
+    </form>
+  {% endif %}
+</div>

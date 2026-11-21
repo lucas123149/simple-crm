@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
@@ -14,6 +15,7 @@ from .serializers import (
     DealSerializer,
     InboundMessageSerializer,
     InboundResultSerializer,
+    LoseDealSerializer,
     MoveDealSerializer,
     PipelineSerializer,
     StageSerializer,
@@ -80,6 +82,7 @@ class DealViewSet(viewsets.ModelViewSet):
             OpenApiParameter("pipeline", int),
             OpenApiParameter("stage", int),
             OpenApiParameter("contact", int),
+            OpenApiParameter("status", str, enum=["open", "won", "lost"]),
         ]
     )
     def list(self, request, *args, **kwargs):
@@ -93,6 +96,8 @@ class DealViewSet(viewsets.ModelViewSet):
                 qs = qs.filter(**{f"{field}_id": value})
         if tag := params.get("tag"):
             qs = qs.filter(tags__name=tag)
+        if deal_status := params.get("status"):
+            qs = qs.filter(status=deal_status)
         if search := params.get("search"):
             qs = qs.filter(Q(title__icontains=search) | Q(contact__name__icontains=search))
         return qs.distinct()
@@ -115,6 +120,34 @@ class DealViewSet(viewsets.ModelViewSet):
         deal.stage = serializer.validated_data["stage"]
         deal.save()
         return Response(DealSerializer(deal, context=self.get_serializer_context()).data)
+
+    def _change_status(self, request, method, *args):
+        deal = self.get_object()
+        try:
+            getattr(deal, method)(*args, actor=request.user)
+        except DjangoValidationError as exc:
+            return Response({"detail": " ".join(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(DealSerializer(deal, context=self.get_serializer_context()).data)
+
+    @extend_schema(request=None, responses=DealSerializer)
+    @action(detail=True, methods=["post"])
+    def win(self, request, pk=None):
+        """Marca como ganho (a etapa atual precisa permitir ganho). Gera o webhook deal.won."""
+        return self._change_status(request, "mark_won")
+
+    @extend_schema(request=LoseDealSerializer, responses=DealSerializer)
+    @action(detail=True, methods=["post"])
+    def lose(self, request, pk=None):
+        """Marca como perdido com motivo (a etapa atual precisa permitir perda). Gera o webhook deal.lost."""
+        serializer = LoseDealSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._change_status(request, "mark_lost", serializer.validated_data["reason"])
+
+    @extend_schema(request=None, responses=DealSerializer)
+    @action(detail=True, methods=["post"])
+    def reopen(self, request, pk=None):
+        """Volta um negócio ganho/perdido para em andamento."""
+        return self._change_status(request, "reopen")
 
 
 class ActivityViewSet(

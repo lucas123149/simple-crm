@@ -48,7 +48,7 @@ class ContactSerializer(serializers.ModelSerializer):
 class StageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Stage
-        fields = ["id", "pipeline", "name", "order", "color", "outcome"]
+        fields = ["id", "pipeline", "name", "order", "color", "allows_won", "allows_lost"]
 
 
 class PipelineSerializer(serializers.ModelSerializer):
@@ -65,12 +65,19 @@ class DealSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Deal
-        fields = ["id", "title", "contact", "pipeline", "stage", "value", "owner", "tags", "created_at", "updated_at"]
-        read_only_fields = ["pipeline", "created_at", "updated_at"]
+        fields = [
+            "id", "title", "contact", "pipeline", "stage", "status", "closed_at", "lost_reason",
+            "value", "owner", "tags", "created_at", "updated_at",
+        ]
+        read_only_fields = ["pipeline", "status", "closed_at", "lost_reason", "created_at", "updated_at"]
 
 
 class MoveDealSerializer(serializers.Serializer):
     stage = serializers.PrimaryKeyRelatedField(queryset=Stage.objects.all())
+
+
+class LoseDealSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=255, help_text="Motivo da perda (obrigatório)")
 
 
 class ActivitySerializer(serializers.ModelSerializer):

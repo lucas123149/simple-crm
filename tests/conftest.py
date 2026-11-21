@@ -31,8 +31,8 @@ def api(token):
 @pytest.fixture
 def pipeline(db):
     p = Pipeline.objects.create(name="Vendas")
-    for i, name in enumerate(["Novo", "Contato", "Proposta", "Ganho", "Perdido"]):
-        Stage.objects.create(pipeline=p, name=name, order=i, outcome={"Ganho": "won", "Perdido": "lost"}.get(name, ""))
+    for i, name in enumerate(["Novo", "Contato", "Proposta", "Fechamento"]):
+        Stage.objects.create(pipeline=p, name=name, order=i, allows_won=name == "Fechamento", allows_lost=name != "Novo")
     return p
 
 

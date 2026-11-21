@@ -5,6 +5,7 @@
 <div class="detail">
   <section class="panel">
     <h1>{{ deal.title }}</h1>
+    {% include "crm/_deal_status.html" %}
     <dl>
       <dt>Valor</dt><dd>R$ {{ deal.value }}</dd>
       <dt>Funil</dt><dd>{{ deal.pipeline.name }}</dd>

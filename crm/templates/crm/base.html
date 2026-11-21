@@ -21,7 +21,10 @@
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
   </nav>
   {% endif %}
-  <main>{% block content %}{% endblock %}</main>
+  <main>
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
   {% block scripts %}{% endblock %}
 </body>
 </html>
