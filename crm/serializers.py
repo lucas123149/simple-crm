@@ -130,13 +130,13 @@ class DealSerializer(serializers.ModelSerializer):
             "source", "phone", "email", "value", "recurring_value", "owner", "owner_name", "owner_avatar",
             "tags", "form_data", "created_at", "updated_at",
         ]
+        read_only_fields = ["pipeline", "status", "closed_at", "lost_reason", "created_at", "updated_at"]
 
     def get_owner_name(self, deal) -> str | None:
         return (deal.owner.get_full_name() or deal.owner.get_username()) if deal.owner else None
 
     def get_owner_avatar(self, deal) -> str | None:
         return avatar_url(deal.owner)
-        read_only_fields = ["pipeline", "status", "closed_at", "lost_reason", "created_at", "updated_at"]
 
     def validate_phone(self, value):
         phone = normalize_phone(value)

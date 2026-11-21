@@ -191,3 +191,13 @@ def test_token_get_never_returns_the_key():
     assert developer.delete("/api/v1/me/token/").status_code == 204
     assert developer.get("/api/v1/me/token/").json()["exists"] is False
 
+
+
+def test_deal_status_fields_are_read_only(user, stages):
+    """status/fechamento só mudam por /win, /lose e /reopen (que geram atividade e webhook)."""
+    api = session(user)
+    deal = Deal.objects.create(title="RO", stage=stages[0])
+    resp = api.patch(f"/api/v1/deals/{deal.id}/", {"status": "won", "lost_reason": "x", "title": "RO2"}, format="json")
+    assert resp.status_code == 200
+    deal.refresh_from_db()
+    assert deal.title == "RO2" and deal.status == "open" and deal.lost_reason == ""
