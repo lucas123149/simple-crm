@@ -235,6 +235,7 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 
 // POST /api/v1/me/email/ {"email": "novo@exemplo.com", "current_password": "x"}  → 400
 {"current_password": ["Senha atual incorreta."]}
+// sucesso → 200 com o mesmo corpo de GET /me/ (já com o e-mail novo)
 
 // POST /api/v1/me/password/ {"current_password": "...", "new_password": "123"}  → 400
 {"new_password": ["Esta senha é muito curta. Ela precisa conter pelo menos 8 caracteres.", "Esta senha é muito comum.", "Esta senha é inteiramente numérica."]}
@@ -245,6 +246,9 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 // arquivo que não é imagem JPEG/PNG/WebP de verdade: {"avatar": ["Use uma imagem JPEG, PNG ou WebP."]}
 // acima de AVATAR_MAX_MB (padrão 2): {"avatar": ["A foto pode ter no máximo 2 MB."]}
 // sucesso → 200 com o mesmo corpo de GET /me/ (avatar = URL em /media/...)
+
+// DELETE /api/v1/me/avatar/  → 200 com o mesmo corpo de GET /me/, com "avatar": null
+// (também 200 se não havia foto)
 
 // GET /api/v1/users/  → 200
 {"count": 2, "next": null, "previous": null,
@@ -411,6 +415,59 @@ Eventos: `contact.created`, `deal.created`, `deal.stage_changed`, `deal.won`, `d
 // state: entregue | pendente (vai tentar de novo) | falhou (esgotou as tentativas)
 ```
 
+### E-mail (Configurador)
+
+Todas as rotas: **C**. Conexão SMTP de saída e envio de teste (mesma coisa que a tela
+`/config/email/`). Resend, Amazon SES, Mailgun, Brevo etc. entram pelo SMTP deles.
+
+| Método | Rota | Uso |
+|---|---|---|
+| GET | `/settings/email/` | configuração atual (sem a senha) |
+| PUT/PATCH | `/settings/email/` | salva; `password` é **só de escrita** |
+| POST | `/settings/email/test/` | `{"to"}` envia um e-mail de teste com a configuração ativa |
+
+Campos: `enabled` (bool), `backend` (`smtp` \| `console`), `host`, `port` (1–65535),
+`username`, `password` (só escrita), `has_password` (só leitura), `security`
+(`none` \| `tls` = STARTTLS, normalmente 587 \| `ssl` = SSL direto, normalmente 465),
+`from_email`, `from_name`, `active_source` (só leitura: `database` = esta configuração,
+`env` = variáveis `EMAIL_*` do `.env`, `console` = só log), `updated_at`.
+
+`password`: omitido ou `null` mantém a atual; `""` apaga; qualquer outro valor substitui.
+Ela é cifrada no banco e nunca volta na resposta. Mostre só "definida / não definida"
+(`has_password`) e deixe o campo vazio.
+
+```jsonc
+// GET /api/v1/settings/email/  → 200
+{
+  "enabled": true, "backend": "smtp", "host": "smtp.resend.com", "port": 587,
+  "username": "resend", "has_password": true, "security": "tls",
+  "from_email": "crm@exemplo.com", "from_name": "Simple CRM",
+  "active_source": "database", "updated_at": "2026-11-21T19:10:00Z"
+}
+
+// PUT /api/v1/settings/email/
+{"enabled": true, "backend": "smtp", "host": "smtp.resend.com", "port": 587, "username": "resend",
+ "password": "<api key>", "security": "tls", "from_email": "crm@exemplo.com", "from_name": "Simple CRM"}
+// → 200 com o mesmo corpo do GET (sem "password", "has_password": true)
+
+// PATCH /api/v1/settings/email/ {"enabled": true, "host": "", "from_email": ""}  → 400
+{"host": ["Informe o servidor SMTP para habilitar o envio."],
+ "from_email": ["Informe o e-mail do remetente para habilitar o envio."]}
+// en: "Enter the SMTP server to enable sending." · es: "Introduce el servidor SMTP para habilitar el envío."
+
+// POST /api/v1/settings/email/test/ {"to": "eu@exemplo.com"}  → 200
+{"ok": true, "source": "database", "to": "eu@exemplo.com"}
+
+// mesmo POST com erro no servidor  → 400 (detail no idioma do Accept-Language, sem a senha)
+{"ok": false, "source": "database", "code": "smtp_auth", "detail": "O servidor SMTP recusou o usuário ou a senha."}
+// code: smtp_auth | smtp_connect | smtp_timeout | smtp_tls | smtp_unsupported |
+//       smtp_sender | smtp_recipient | smtp_error
+// ex. smtp_connect: "Não foi possível conectar ao servidor SMTP smtp.exemplo.com:587."
+// {"to": "x"} inválido → 400 {"to": ["Insira um endereço de email válido."]}
+```
+
+O teste usa a configuração **ativa** (o que já está salvo): salve antes de testar.
+
 ### Configurações avançadas (Desenvolvedor)
 
 `/config/ia/` existe só como página "em breve" nas telas Django; não há API ainda.
@@ -430,6 +487,7 @@ Prints das telas atuais em `D:\Projetos\simple-crm-prints\` (fora do repositóri
 | `06-tags.png` | `/config/tags/` (origens usam a mesma tela) | C | `/tags/`, `/sources/` |
 | `07-webhooks.png` | `/config/webhooks/` cadastro, segredo, entregas e "Reenviar" | C | `/webhooks/`, `/webhook-deliveries/` |
 | `08-perfil.png` | `/perfil/` nome, foto, e-mail e senha (com senha atual) | logado | `/me/`, `/me/avatar/`, `/me/email/`, `/me/password/` |
+| — | `/config/email/` servidor SMTP, senha (só "definida"), remetente e "Enviar e-mail de teste" | C | `/settings/email/`, `/settings/email/test/` |
 
 Prints do app React de prova: `D:\Projetos\simple-crm-prints\react\`.
 

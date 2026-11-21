@@ -49,7 +49,7 @@ navegador ─► web      :8100  (Django: telas atuais em templates, API /api/v1
   obrigatórios ou não. Os obrigatórios precisam estar preenchidos para salvar, mover ou
   ganhar o negócio, na tela e na API.
 - **Configurações pela interface** (papel Configurador): funis, etapas (criar,
-  renomear, reordenar, excluir), formulário do funil, tags, origens e webhooks.
+  renomear, reordenar, excluir), formulário do funil, tags, origens, webhooks e e-mail (SMTP).
 - **Relatórios:** filtros por status, funil, etapa, tag, origem e período, totais e
   exportação completa em CSV.
 - **Meu perfil:** cada usuário edita o próprio nome, foto, e-mail e senha em `/perfil/`
@@ -162,6 +162,43 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `BRAND_CURRENCY` | `BRL` | moeda ISO 4217 |
 | `BRAND_DEFAULT_LOCALE` | `pt-BR` | idioma sugerido ao front (`pt-BR`, `en`, `es`) |
 | `BRAND_LOGIN_FOOTER` | vazio | texto no rodapé da tela de login |
+| `EMAIL_HOST`/`EMAIL_PORT` | vazio / `587` | SMTP de reserva, usado enquanto Configurações › E-mail não estiver habilitada (vazio = console) |
+| `EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` | vazio | usuário e senha do SMTP de reserva |
+| `EMAIL_USE_TLS`/`EMAIL_USE_SSL` | `1` / `0` | STARTTLS (587) ou SSL direto (465) |
+| `EMAIL_TIMEOUT` | `10` | timeout do SMTP, em segundos |
+| `DEFAULT_FROM_EMAIL` | `simple-crm <no-reply@localhost>` | remetente do SMTP de reserva |
+| `EMAIL_ENCRYPTION_KEY` | vazio | chave para cifrar a senha SMTP salva no banco (vazio = derivada do `DJANGO_SECRET_KEY`) |
+| `MAILPIT_UI_PORT` | `8025` | porta da interface do mailpit (profile `mail`) |
+
+## E-mail
+
+A conexão de saída é configurada em **Configurações › E-mail** (`/config/email/`, papel
+Configurador) ou pela API (`GET/PUT /api/v1/settings/email/`): servidor, porta, segurança
+(nenhuma, STARTTLS ou SSL), usuário, senha, remetente e nome do remetente, mais um botão
+"Enviar e-mail de teste" (`POST /api/v1/settings/email/test/`) que mostra o erro do servidor
+traduzido, se houver.
+
+- A senha é cifrada no banco (Fernet, chave de `EMAIL_ENCRYPTION_KEY` ou do
+  `DJANGO_SECRET_KEY`) e nunca volta pela API nem pela tela: só aparece se ela está
+  definida. Em branco mantém a atual. Se trocar a chave, digite a senha de novo.
+- Ordem de uso: configuração da tela (se **Habilitado**) → variáveis `EMAIL_*` do `.env` →
+  console (os e-mails só aparecem no log do `web`).
+- Resend, Amazon SES, Mailgun, Brevo e similares funcionam pelo SMTP deles, com o host,
+  a porta e a credencial (normalmente uma API key) que o provedor mostra.
+- No código, todo envio passa por `crm.mailer.send_mail(subject, message, to, html_message=None)`.
+  Avisos automáticos (troca de e-mail/senha etc.) ainda não estão ligados.
+
+### Testando com o mailpit
+
+O compose tem um SMTP de teste com caixa de entrada web, num profile opcional:
+
+```bash
+docker compose --profile mail up -d mailpit
+```
+
+Em Configurações › E-mail: **Habilitado**, servidor `mailpit`, porta `1025`, segurança
+**Nenhuma**, qualquer usuário/senha (o mailpit aceita qualquer um) e um remetente. Envie o
+e-mail de teste e veja em http://localhost:8025 (porta em `MAILPIT_UI_PORT`).
 
 ## Permissões (papéis)
 
@@ -172,7 +209,7 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 |---|---|---|
 | **Vendedor** | `crm.role_seller` | criar, editar e mover negócios, ganhar/perder, reabrir e notas |
 | **Supervisor** | `crm.role_supervisor` | relatórios (`/relatorios/`), CSV e `GET /api/v1/deals/export/` |
-| **Configurador** | `crm.role_configurator` | funis, etapas, formulário do funil, tags, origens e webhooks (`/config/...`) |
+| **Configurador** | `crm.role_configurator` | funis, etapas, formulário do funil, tags, origens, webhooks e e-mail (`/config/...`) |
 | **Desenvolvedor** | `crm.role_developer` | uso da API por **token** (integrações, inclusive o inbound), tokens em `/config/api/` e configurações de IA (`/config/ia/`, por enquanto só uma página "em breve") |
 
 | Grupo | Papéis |
@@ -202,7 +239,7 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 
 Em ambos: ler negócios e cadastros exige só estar logado; escritas em negócios, contatos e
 atividades exigem Vendedor; escritas em funis/etapas/formulário/tags/origens e tudo de
-webhooks exigem Configurador; relatório e CSV exigem Supervisor; o token próprio
+webhooks e da configuração de e-mail exigem Configurador; relatório e CSV exigem Supervisor; o token próprio
 (`/api/v1/me/token/`) exige Desenvolvedor. O `POST /api/v1/inbound/messages/` exige
 Desenvolvedor sempre. Cada desenvolvedor também gera ou revoga o próprio token em
 **Desenvolvedor › API e tokens** (`/config/api/`). As telas em templates não usam a API.
@@ -488,7 +525,8 @@ Os testes do front (vitest) rodam no build da imagem `frontend` e com `npm test`
 Cobrem os 4 papéis (permitido e negado, default de Vendedor), API por token e por sessão
 (login com CSRF, `/me`, perfil, configurações, relatório), perfil (senha atual certa/errada para e-mail e senha, upload de foto),
 permissões das telas, ganho/perda por etapa, migração das etapas antigas,
-formulário obrigatório, modal, relatórios/CSV com filtros e a fila de webhooks com retry.
+formulário obrigatório, modal, relatórios/CSV com filtros, a fila de webhooks com retry e a
+configuração de e-mail (senha cifrada e só de escrita, fallback para o `.env`, erros SMTP traduzidos).
 O GitHub Actions (`.github/workflows/ci.yml`) roda os mesmos testes com um serviço
 Postgres a cada push e pull request.
 
@@ -499,6 +537,7 @@ Postgres a cada push e pull request.
 - Contatos ainda são criados/editados pelo admin ou pela API (a tela de contatos é só
   leitura + notas).
 - Sem envio de mensagens pelo CRM (só o contrato documentado acima).
+- E-mail: só a conexão e o envio de teste; nenhum aviso automático é enviado ainda.
 - Cards não têm ordem manual dentro da etapa.
 - O front React ainda é só a prova de integração; as telas de uso são as do Django.
 
