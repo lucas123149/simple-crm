@@ -21,8 +21,10 @@ export function AuthProvider({ children }) {
   const meQuery = useQuery({ queryKey: ME_KEY, queryFn: loadMe, staleTime: Infinity, retry: 1 });
 
   const endSession = useCallback(() => {
-    queryClient.clear();
+    // Não usar clear(): ele troca o objeto da query "me" e, por um render, a tela ainda vê a sessão antiga
+    // (o /login redirecionava de volta ao /funil e ficava no esqueleto).
     queryClient.setQueryData(ME_KEY, null);
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_KEY[0] });
   }, [queryClient]);
 
   // Qualquer 401 da API derruba a sessão local e o roteador leva ao login.
