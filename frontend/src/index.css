@@ -180,7 +180,7 @@
  */
 @layer components {
   @media (pointer: coarse) {
-    :where(button, [role="button"], [role="combobox"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], summary, select, textarea, a[data-size],
+    :where(button, [role="button"]:not([aria-roledescription]), [role="combobox"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], summary, select, textarea, a[data-size],
       input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="tel"], input[type="url"], input[type="number"], input[type="date"]) {
       min-height: 44px;
     }
