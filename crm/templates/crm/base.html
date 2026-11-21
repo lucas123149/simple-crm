@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}simple-crm{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'crm/style.css' %}">
-  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js" defer></script>
+  <script src="{% static 'crm/vendor/htmx-2.0.4.min.js' %}" defer></script>
+  <script src="{% static 'crm/vendor/Sortable-1.15.6.min.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   {% if user.is_authenticated %}
