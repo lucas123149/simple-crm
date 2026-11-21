@@ -1,5 +1,11 @@
 name: simple-crm
 
+x-app-env: &app-env
+  POSTGRES_HOST: db
+  POSTGRES_DB: ${POSTGRES_DB:-simplecrm}
+  POSTGRES_USER: ${POSTGRES_USER:-simplecrm}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-simplecrm}
+
 services:
   db:
     image: postgres:16-alpine
@@ -17,18 +23,34 @@ services:
       retries: 20
 
   web:
-    build: .
+    build:
+      context: .
+      target: prod
+    image: simple-crm:prod
     restart: unless-stopped
     env_file:
       - path: .env
         required: false
-    environment:
-      POSTGRES_HOST: db
-      POSTGRES_DB: ${POSTGRES_DB:-simplecrm}
-      POSTGRES_USER: ${POSTGRES_USER:-simplecrm}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-simplecrm}
+    environment: *app-env
     ports:
       - "${WEB_PORT:-8100}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Testes: docker compose --profile test run --rm test
+  test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    image: simple-crm:test
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *app-env
+      SKIP_MIGRATE: "1"
     depends_on:
       db:
         condition: service_healthy
