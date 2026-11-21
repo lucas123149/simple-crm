@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activePeriod, countActive, exportUrl, parseReport, periodRange, reportQuery } from "./reports.js";
+import { DEFAULT_ORDERING, activePeriod, countActive, exportUrl, orderingParam, parseReport, periodRange, reportQuery } from "./reports.js";
 
 const parse = (qs) => parseReport(new URLSearchParams(qs));
 
@@ -50,5 +50,26 @@ describe("períodos", () => {
   it("reconhece o atalho ativo", () => {
     expect(activePeriod({ date_from: "2026-11-01", date_to: "2026-11-30" }, today)).toBe("thisMonth");
     expect(activePeriod({ date_from: "2026-11-02", date_to: "2026-11-30" }, today)).toBeNull();
+  });
+});
+
+describe("ordering", () => {
+  it("aceita só os campos da API (com ou sem -) e ignora o resto", () => {
+    expect(parse("ordering=-value").ordering).toBe("-value");
+    expect(parse("ordering=closed_at").ordering).toBe("closed_at");
+    expect(parse("ordering=Value").ordering).toBe("");
+    expect(parse("ordering=pipeline").ordering).toBe("");
+    expect(parse("").ordering).toBe("");
+  });
+  it("o padrão é -created_at e não vai para a URL da API nem do CSV", () => {
+    expect(DEFAULT_ORDERING).toBe("-created_at");
+    expect(orderingParam("-created_at")).toBe("");
+    expect(reportQuery({}, 1, 50, "-created_at")).toBe("");
+    expect(exportUrl({}, "-created_at")).toBe("/api/v1/deals/export/");
+  });
+  it("manda o mesmo ordering para a API e para o CSV, junto dos filtros", () => {
+    expect(reportQuery({ status: "won" }, 2, 25, "-value")).toBe("status=won&ordering=-value&page=2&page_size=25");
+    expect(exportUrl({ tag: "quente" }, "title")).toBe("/api/v1/deals/export/?tag=quente&ordering=title");
+    expect(exportUrl({ status: "won" })).toBe("/api/v1/deals/export/?status=won");
   });
 });

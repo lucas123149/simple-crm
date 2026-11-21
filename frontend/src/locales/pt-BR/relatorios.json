@@ -19,7 +19,14 @@
     "from": "De",
     "to": "Até",
     "shortcuts": "Atalhos de período",
-    "clear": "Limpar filtros"
+    "clear": "Limpar filtros",
+    "pickDate": "dd/mm/aaaa",
+    "clearDate": "Limpar data",
+    "chooseDate": "Escolher data",
+    "dateFromLabel": "Data inicial",
+    "dateToLabel": "Data final",
+    "prevMonth": "Mês anterior",
+    "nextMonth": "Próximo mês"
   },
   "status": {
     "open": "Em andamento",
@@ -64,7 +71,8 @@
   "table": {
     "label": "Negócios do relatório",
     "sortBy": "Ordenar por {{column}}",
-    "sortNote": "A ordenação vale para os negócios desta página."
+    "sortField": "Ordenar por",
+    "reverse": "Inverter a ordem"
   },
   "pagination": {
     "range": "{{from}}–{{to}} de {{total}}",

@@ -19,7 +19,14 @@
     "from": "From",
     "to": "To",
     "shortcuts": "Period shortcuts",
-    "clear": "Clear filters"
+    "clear": "Clear filters",
+    "pickDate": "mm/dd/yyyy",
+    "clearDate": "Clear date",
+    "chooseDate": "Pick a date",
+    "dateFromLabel": "Start date",
+    "dateToLabel": "End date",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "status": {
     "open": "In progress",
@@ -64,7 +71,8 @@
   "table": {
     "label": "Report deals",
     "sortBy": "Sort by {{column}}",
-    "sortNote": "Sorting applies to the deals on this page."
+    "sortField": "Sort by",
+    "reverse": "Reverse order"
   },
   "pagination": {
     "range": "{{from}}–{{to}} of {{total}}",

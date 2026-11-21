@@ -3,6 +3,7 @@ import i18n from "i18next";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
+import { toast } from "sonner";
 import { ReportFilters } from "@/components/relatorios/filters";
 import { ReportTable } from "@/components/relatorios/report-table";
 import { StatusBreakdown } from "@/components/relatorios/status-breakdown";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useReport } from "@/lib/report-queries.js";
-import { DEFAULT_PAGE_SIZE, FILTER_KEYS, countActive, filterQuery, parseReport } from "@/lib/reports.js";
+import { DEFAULT_PAGE_SIZE, FILTER_KEYS, DEFAULT_ORDERING, countActive, filterQuery, orderingParam, parseReport } from "@/lib/reports.js";
 import { usePipelines, useSources, useTags } from "@/lib/queries.js";
 
 await i18n.loadNamespaces("relatorios"); // chunk de traduções só baixa com esta tela
@@ -34,34 +35,39 @@ function Notice({ icon: Icon, title, text, action }) {
 export default function RelatoriosPage() {
   const { t } = useTranslation("relatorios");
   const [params, setParams] = useSearchParams();
-  const { filters, page, pageSize } = useMemo(() => parseReport(params), [params]);
+  const { filters, ordering, page, pageSize } = useMemo(() => parseReport(params), [params]);
   const pipelines = usePipelines().data ?? [];
   const tags = useTags().data ?? [];
   const sources = useSources().data ?? [];
   const tagColors = useMemo(() => Object.fromEntries(tags.map((x) => [x.name, x.color])), [tags]);
-  const report = useReport(filters, page, pageSize);
+  const report = useReport(filters, page, pageSize, ordering);
 
-  const write = (nextFilters, nextPage = 1, nextSize = pageSize) =>
+  const write = (nextFilters, nextPage = 1, nextSize = pageSize, nextOrdering = ordering) =>
     setParams(
-      new URLSearchParams(filterQuery(nextFilters, { page: nextPage > 1 ? nextPage : "", page_size: nextSize === DEFAULT_PAGE_SIZE ? "" : nextSize })),
+      new URLSearchParams(filterQuery(nextFilters, { ordering: orderingParam(nextOrdering), page: nextPage > 1 ? nextPage : "", page_size: nextSize === DEFAULT_PAGE_SIZE ? "" : nextSize })),
       { replace: true },
     );
   const change = (patch) => write({ ...filters, ...patch });
   const clear = () => write(Object.fromEntries(FILTER_KEYS.map((k) => [k, ""])));
   const data = report.data;
   useEffect(() => {
-    if (report.isError && page > 1) write(filters); // página que deixou de existir: volta à primeira
+    if (!report.isError) return;
+    const apiMessage = report.error?.status === 400 ? report.error.data?.ordering?.[0] : null;
+    if (apiMessage) {
+      toast.error(apiMessage); // ordenação recusada pela API: volta à padrão
+      write(filters, 1, pageSize, "");
+    } else if (page > 1) write(filters); // página que deixou de existir: volta à primeira
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [report.isError]);
   const hasFilters = countActive(filters) > 0 || !!filters.date_field;
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
+    <div className="@container mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-4">
       <div>
         <h2 className="text-xl font-semibold tracking-tight">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
-      <ReportFilters filters={filters} pipelines={pipelines} tags={tags} sources={sources} onChange={change} onClear={clear} />
+      <ReportFilters filters={filters} ordering={ordering} pipelines={pipelines} tags={tags} sources={sources} onChange={change} onClear={clear} />
 
       {report.isError && !data ? (
         <Notice icon={AlertCircle} title={t("states.errorTitle")} text={t("states.errorText")} action={<Button variant="outline" onClick={() => report.refetch()}>{t("states.retry")}</Button>} />
@@ -85,6 +91,8 @@ export default function RelatoriosPage() {
               pageSize={pageSize}
               onPage={(p) => write(filters, p)}
               onPageSize={(s) => write(filters, 1, s)}
+              ordering={ordering || DEFAULT_ORDERING}
+              onOrdering={(o) => write(filters, 1, pageSize, o)}
               pipelines={pipelines}
               tagColors={tagColors}
               fetching={report.isFetching}

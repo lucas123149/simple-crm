@@ -5,8 +5,8 @@ import { STATUSES, filterQuery, reportQuery } from "@/lib/reports.js";
 const fetchReport = (qs) => api(`/reports/deals/${qs ? `?${qs}` : ""}`);
 
 /** Página do relatório + totais. Mantém a página anterior na tela enquanto a próxima carrega. */
-export const useReport = (filters, page, pageSize) => {
-  const qs = reportQuery(filters, page, pageSize);
+export const useReport = (filters, page, pageSize, ordering) => {
+  const qs = reportQuery(filters, page, pageSize, ordering);
   return useQuery({ queryKey: ["report", qs], queryFn: () => fetchReport(qs), placeholderData: keepPreviousData });
 };
 

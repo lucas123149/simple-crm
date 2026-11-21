@@ -1,6 +1,6 @@
-import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { TagChip } from "@/components/funil/deal-card";
@@ -8,10 +8,31 @@ import { StatusBadge } from "@/components/relatorios/status-badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format.js";
-import { PAGE_SIZES } from "@/lib/reports.js";
+import { DEFAULT_ORDERING, PAGE_SIZES } from "@/lib/reports.js";
 import { cn } from "@/lib/utils";
 
 const shortDate = (iso) => (iso ? new Intl.DateTimeFormat(undefined, { dateStyle: "short" }).format(new Date(iso)) : "—");
+/** Coluna -> campo de `ordering` da API, e o sentido do primeiro clique. */
+const ORDER = {
+  title: { field: "title", first: "asc" },
+  status: { field: "status", first: "asc" },
+  value: { field: "value", first: "-" },
+  recurring: { field: "recurring_value", first: "-" },
+  created: { field: "created_at", first: "-" },
+  closed: { field: "closed_at", first: "-" },
+};
+const columnOf = (ordering) => Object.keys(ORDER).find((id) => ORDER[id].field === ordering.replace(/^-/, ""));
+/** asc -> desc -> (volta ao padrão); coluna nova começa pelo sentido natural dela. */
+function nextOrdering(id, ordering) {
+  const { field, first } = ORDER[id];
+  const asc = field;
+  const desc = `-${field}`;
+  const firstValue = first === "-" ? desc : asc;
+  const secondValue = first === "-" ? asc : desc;
+  if (columnOf(ordering) !== id) return firstValue;
+  if (ordering === firstValue) return secondValue;
+  return DEFAULT_ORDERING;
+}
 const dealPath = (d) => `/funil/${d.pipeline}/negocios/${d.id}`;
 
 function Tags({ names, colors, max = 2 }) {
@@ -27,12 +48,11 @@ function Tags({ names, colors, max = 2 }) {
 }
 
 /**
- * Tabela com TanStack Table. A paginação é do servidor; a ordenação vale para a página exibida
- * (a API ainda não tem `ordering`). Em telas estreitas, vira lista de cartões.
+ * Tabela com TanStack Table. Paginação e ordenação são do servidor (`ordering` vale em todas as
+ * páginas e também no CSV). Em telas estreitas, vira lista de cartões com um seletor de ordem.
  */
-export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, pipelines, tagColors, fetching }) {
+export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, ordering, onOrdering, pipelines, tagColors, fetching }) {
   const { t } = useTranslation("relatorios");
-  const [sorting, setSorting] = useState([]);
   const stageLabel = useMemo(() => {
     const map = new Map();
     for (const p of pipelines) for (const s of p.stages) map.set(s.id, `${p.name} / ${s.name}`);
@@ -41,15 +61,15 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, p
 
   const columns = useMemo(
     () => [
-      { id: "title", header: t("columns.deal"), accessorFn: (d) => d.title.toLowerCase(), cell: ({ row: { original: d } }) => (
+      { id: "title", header: t("columns.deal"), accessorFn: (d) => d.title, cell: ({ row: { original: d } }) => (
         <div className="min-w-0 max-w-xs">
           <Link to={dealPath(d)} className="block truncate font-medium text-primary underline-offset-4 hover:underline" title={d.title}>{d.title}</Link>
           {d.contact_name && <span className="block truncate text-xs text-muted-foreground" title={d.contact_name}>{d.contact_name}</span>}
         </div>
       ) },
-      { id: "stage", header: t("columns.stage"), accessorFn: (d) => stageLabel(d), cell: ({ getValue }) => <span className="block max-w-44 truncate" title={getValue()}>{getValue()}</span> },
+      { id: "stage", header: t("columns.stage"), enableSorting: false, accessorFn: (d) => stageLabel(d), cell: ({ getValue }) => <span className="block max-w-44 truncate" title={getValue()}>{getValue()}</span> },
       { id: "status", header: t("columns.status"), accessorKey: "status", cell: ({ getValue }) => <StatusBadge status={getValue()} /> },
-      { id: "source", header: t("columns.source"), accessorFn: (d) => d.source || "", cell: ({ getValue }) => <span className="block max-w-32 truncate" title={getValue()}>{getValue() || "—"}</span> },
+      { id: "source", header: t("columns.source"), enableSorting: false, accessorFn: (d) => d.source || "", cell: ({ getValue }) => <span className="block max-w-32 truncate" title={getValue()}>{getValue() || "—"}</span> },
       { id: "tags", header: t("columns.tags"), accessorFn: (d) => d.tags, enableSorting: false, cell: ({ getValue }) => <Tags names={getValue()} colors={tagColors} /> },
       { id: "value", header: t("columns.value"), accessorFn: (d) => Number(d.value), meta: { align: "right" }, cell: ({ getValue }) => formatMoney(getValue()) },
       { id: "recurring", header: t("columns.recurring"), accessorFn: (d) => Number(d.recurring_value), meta: { align: "right" }, cell: ({ getValue }) => formatMoney(getValue()) },
@@ -59,7 +79,8 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, p
     [t, stageLabel, tagColors],
   );
 
-  const table = useReactTable({ data: rows, columns, state: { sorting }, onSortingChange: setSorting, getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(), enableSortingRemoval: true });
+  const activeId = columnOf(ordering);
+  const table = useReactTable({ data: rows, columns, state: { sorting: activeId ? [{ id: activeId, desc: ordering.startsWith("-") }] : [] }, manualSorting: true, getCoreRowModel: getCoreRowModel() });
   const pages = Math.max(1, Math.ceil(count / pageSize));
   const from = count === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(count, page * pageSize);
@@ -67,6 +88,22 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, p
 
   return (
     <div className={cn("flex flex-col gap-3 transition-opacity", fetching && "opacity-70")} aria-busy={fetching}>
+      <div className="flex items-center gap-2 md:hidden">
+        <label htmlFor="r-sort" className="text-sm text-muted-foreground">{t("table.sortField")}</label>
+        <Select value={activeId ?? "created"} onValueChange={(id) => onOrdering(ORDER[id].first === "-" ? `-${ORDER[id].field}` : ORDER[id].field)}>
+          <SelectTrigger id="r-sort" size="sm" className="min-w-0 flex-1">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.keys(ORDER).map((id) => (
+              <SelectItem key={id} value={id}>{t(`columns.${id === "title" ? "deal" : id}`)}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button type="button" variant="outline" size="icon" className="size-8" aria-label={t("table.reverse")} onClick={() => onOrdering(ordering.startsWith("-") ? ordering.slice(1) : `-${ordering}`)}>
+          {ordering.startsWith("-") ? <ArrowDown /> : <ArrowUp />}
+        </Button>
+      </div>
       <ul className="flex flex-col gap-2 md:hidden" aria-label={t("table.label")}>
         {sortedRows.map(({ original: d }) => (
           <li key={d.id} className="rounded-lg border bg-card p-3 text-sm">
@@ -98,7 +135,7 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, p
                   return (
                     <th key={h.id} scope="col" aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : h.column.getCanSort() ? "none" : undefined} className={cn("px-3 py-2 font-medium whitespace-nowrap", right && "text-right")}>
                       {h.column.getCanSort() ? (
-                        <button type="button" onClick={h.column.getToggleSortingHandler()} className={cn("inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring", right && "flex-row-reverse")} aria-label={t("table.sortBy", { column: h.column.columnDef.header })}>
+                        <button type="button" onClick={() => onOrdering(nextOrdering(h.column.id, ordering))} className={cn("inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring", right && "flex-row-reverse")} aria-label={t("table.sortBy", { column: h.column.columnDef.header })}>
                           {flexRender(h.column.columnDef.header, h.getContext())}
                           {dir === "asc" ? <ArrowUp className="size-3" aria-hidden="true" /> : dir === "desc" ? <ArrowDown className="size-3" aria-hidden="true" /> : <ArrowUpDown className="size-3 opacity-50" aria-hidden="true" />}
                         </button>
@@ -124,8 +161,6 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, p
           </tbody>
         </table>
       </div>
-
-      {sorting.length > 0 && <p className="text-xs text-muted-foreground">{t("table.sortNote")}</p>}
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="text-muted-foreground" aria-live="polite">{t("pagination.range", { from: formatNumber(from), to: formatNumber(to), total: formatNumber(count) })}</p>

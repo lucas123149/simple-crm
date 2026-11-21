@@ -19,7 +19,14 @@
     "from": "Desde",
     "to": "Hasta",
     "shortcuts": "Atajos de período",
-    "clear": "Limpiar filtros"
+    "clear": "Limpiar filtros",
+    "pickDate": "dd/mm/aaaa",
+    "clearDate": "Borrar fecha",
+    "chooseDate": "Elegir fecha",
+    "dateFromLabel": "Fecha inicial",
+    "dateToLabel": "Fecha final",
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente"
   },
   "status": {
     "open": "En curso",
@@ -64,7 +71,8 @@
   "table": {
     "label": "Negocios del informe",
     "sortBy": "Ordenar por {{column}}",
-    "sortNote": "El orden vale para los negocios de esta página."
+    "sortField": "Ordenar por",
+    "reverse": "Invertir el orden"
   },
   "pagination": {
     "range": "{{from}}–{{to}} de {{total}}",

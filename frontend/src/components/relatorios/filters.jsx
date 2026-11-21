@@ -1,7 +1,7 @@
 import { Download, FilterX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/date-picker.jsx";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DATE_FIELDS, PERIODS, STATUSES, activePeriod, countActive, exportUrl, periodRange } from "@/lib/reports.js";
@@ -29,7 +29,7 @@ function Filter({ id, label, value, onChange, options, disabled, placeholder }) 
 }
 
 /** Todos os filtros; cada mudança vai direto para a URL (sem botão "Filtrar"). */
-export function ReportFilters({ filters, pipelines, tags, sources, onChange, onClear }) {
+export function ReportFilters({ filters, ordering, pipelines, tags, sources, onChange, onClear }) {
   const { t } = useTranslation("relatorios");
   const pipeline = pipelines.find((p) => String(p.id) === filters.pipeline);
   const stages = pipeline ? [...pipeline.stages].sort((a, b) => a.order - b.order) : [];
@@ -38,7 +38,7 @@ export function ReportFilters({ filters, pipelines, tags, sources, onChange, onC
 
   return (
     <section aria-label={t("filters.title")} className="flex flex-col gap-4 rounded-xl border bg-card p-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-5">
         <Filter id="f-status" label={t("filters.status")} placeholder={t("filters.allStatus")} value={filters.status} onChange={(v) => onChange({ status: v })} options={STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))} />
         <Filter id="f-pipeline" label={t("filters.pipeline")} placeholder={t("filters.allPipelines")} value={filters.pipeline} onChange={(v) => onChange({ pipeline: v, stage: "" })} options={pipelines.map((p) => ({ value: String(p.id), label: p.name }))} />
         <Filter id="f-stage" label={t("filters.stage")} placeholder={pipeline ? t("filters.allStages") : t("filters.pickPipeline")} value={filters.stage} onChange={(v) => onChange({ stage: v })} disabled={!pipeline} options={stages.map((s) => ({ value: String(s.id), label: s.name }))} />
@@ -46,16 +46,16 @@ export function ReportFilters({ filters, pipelines, tags, sources, onChange, onC
         <Filter id="f-source" label={t("filters.source")} placeholder={t("filters.allSources")} value={filters.source} onChange={(v) => onChange({ source: v })} options={sources.map((x) => ({ value: x.name, label: x.name }))} />
       </div>
 
-      <div className="flex flex-col gap-3 border-t pt-4 lg:flex-row lg:flex-wrap lg:items-end">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:items-end">
+      <div className="flex flex-col gap-3 border-t pt-4 @3xl:flex-row @3xl:flex-wrap @3xl:items-end">
+        <div className="grid grid-cols-1 gap-3 @lg:grid-cols-3 @3xl:flex @3xl:items-end">
           <Filter id="f-datefield" label={t("filters.dateField")} placeholder={t("dateField.created")} value={filters.date_field === "closed" ? "closed" : ""} onChange={(v) => onChange({ date_field: v })} options={DATE_FIELDS.slice(1).map((d) => ({ value: d, label: t(`dateField.${d}`) }))} />
-          <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="f-from" className="text-xs text-muted-foreground">{t("filters.from")}</Label>
-            <Input id="f-from" type="date" className="h-8 w-full lg:w-40" value={filters.date_from} max={filters.date_to || undefined} onChange={(e) => onChange({ date_from: e.target.value })} />
+            <DatePicker id="f-from" label={t("filters.dateFromLabel")} className="w-full @3xl:w-44" value={filters.date_from} max={filters.date_to} onChange={(v) => onChange({ date_from: v })} />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="f-to" className="text-xs text-muted-foreground">{t("filters.to")}</Label>
-            <Input id="f-to" type="date" className="h-8 w-full lg:w-40" value={filters.date_to} min={filters.date_from || undefined} onChange={(e) => onChange({ date_to: e.target.value })} />
+            <DatePicker id="f-to" label={t("filters.dateToLabel")} className="w-full @3xl:w-44" value={filters.date_to} min={filters.date_from} onChange={(v) => onChange({ date_to: v })} />
           </div>
         </div>
         <div role="group" aria-label={t("filters.shortcuts")} className="flex flex-wrap gap-1.5">
@@ -65,13 +65,13 @@ export function ReportFilters({ filters, pipelines, tags, sources, onChange, onC
             </Button>
           ))}
         </div>
-        <div className={cn("flex flex-wrap items-center gap-2 lg:ml-auto")}>
+        <div className={cn("flex flex-wrap items-center gap-2 @3xl:ml-auto")}>
           <Button type="button" variant="ghost" size="sm" onClick={onClear} disabled={active === 0 && !filters.date_field}>
             <FilterX />
             {t("filters.clear")}
           </Button>
           <Button asChild size="sm">
-            <a href={exportUrl(filters)}>
+            <a href={exportUrl(filters, ordering)}>
               <Download />
               {t("export")}
             </a>

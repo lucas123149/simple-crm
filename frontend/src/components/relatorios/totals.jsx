@@ -12,7 +12,7 @@ function Card({ icon: Icon, label, children, busy }) {
         <Icon className="size-4" aria-hidden="true" />
         {label}
       </div>
-      <div className={cn("truncate text-2xl font-semibold tracking-tight transition-opacity", busy && "opacity-60")} style={{ fontVariantNumeric: "tabular-nums" }}>
+      <div className={cn("flex flex-wrap items-baseline gap-x-1 text-2xl font-semibold tracking-tight transition-opacity", busy && "opacity-60")} style={{ fontVariantNumeric: "tabular-nums" }}>
         {children}
       </div>
     </div>
@@ -32,7 +32,7 @@ export function ReportTotals({ data, loading, fetching }) {
   const { t } = useTranslation("relatorios");
   if (loading) {
     return (
-      <div className="grid gap-3 sm:grid-cols-3" role="status" aria-label={t("states.loading")}>
+      <div className="grid gap-3 @3xl:grid-cols-3" role="status" aria-label={t("states.loading")}>
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-[88px] rounded-xl" />
         ))}
@@ -42,7 +42,7 @@ export function ReportTotals({ data, loading, fetching }) {
   const value = Number(data.totals.value);
   const recurring = Number(data.totals.recurring_value);
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 @3xl:grid-cols-3">
       <Card icon={Layers} label={t("totals.deals")} busy={fetching}>
         <Count value={data.count} />
       </Card>
@@ -51,7 +51,7 @@ export function ReportTotals({ data, loading, fetching }) {
       </Card>
       <Card icon={Repeat} label={t("totals.recurring")} busy={fetching}>
         <Money value={recurring} />
-        <span className="ml-1 text-sm font-normal text-muted-foreground">{t("totals.perMonth")}</span>
+        <span className="text-sm font-normal text-muted-foreground">{t("totals.perMonth")}</span>
       </Card>
     </div>
   );

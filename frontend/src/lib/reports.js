@@ -4,6 +4,10 @@ export const STATUSES = ["open", "won", "lost"];
 export const DATE_FIELDS = ["created", "closed"];
 export const PAGE_SIZES = [25, 50, 100];
 export const DEFAULT_PAGE_SIZE = 50;
+/** Campos aceitos em `ordering` pela API (um por vez; "-" na frente = decrescente). */
+export const ORDER_FIELDS = ["title", "value", "recurring_value", "created_at", "closed_at", "status", "updated_at"];
+/** Sem `ordering` a API ordena assim (o `-updated_at` é só do kanban). */
+export const DEFAULT_ORDERING = "-created_at";
 export const PERIODS = ["thisMonth", "lastMonth", "last7", "last30", "thisYear"];
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -25,8 +29,10 @@ export function parseReport(params) {
     date_to: DATE.test(get("date_to")) ? get("date_to") : "",
   };
   if (!filters.pipeline) filters.stage = ""; // etapa só existe dentro de um funil
+  const rawOrdering = get("ordering");
+  const ordering = ORDER_FIELDS.includes(rawOrdering.replace(/^-/, "")) ? rawOrdering : "";
   const size = Number(get("page_size"));
-  return { filters, page: Number(positiveInt(get("page"))) || 1, pageSize: PAGE_SIZES.includes(size) ? size : DEFAULT_PAGE_SIZE };
+  return { filters, ordering, page: Number(positiveInt(get("page"))) || 1, pageSize: PAGE_SIZES.includes(size) ? size : DEFAULT_PAGE_SIZE };
 }
 
 /** Querystring para a API (e para o link de exportação): só o que tem valor. */
@@ -37,11 +43,15 @@ export function filterQuery(filters, extra = {}) {
   return q.toString();
 }
 
-export const reportQuery = (filters, page, pageSize) => filterQuery(filters, { page: page > 1 ? page : "", page_size: pageSize === DEFAULT_PAGE_SIZE ? "" : pageSize });
+/** `ordering` só entra na URL/API quando foge do padrão (-created_at). */
+export const orderingParam = (ordering) => (ordering && ordering !== DEFAULT_ORDERING ? ordering : "");
 
-/** Link normal para o CSV, com os mesmos filtros (sem paginação). */
-export function exportUrl(filters) {
-  const q = filterQuery(filters);
+export const reportQuery = (filters, page, pageSize, ordering = "") =>
+  filterQuery(filters, { ordering: orderingParam(ordering), page: page > 1 ? page : "", page_size: pageSize === DEFAULT_PAGE_SIZE ? "" : pageSize });
+
+/** Link normal para o CSV, com os mesmos filtros e a mesma ordem (sem paginação). */
+export function exportUrl(filters, ordering = "") {
+  const q = filterQuery(filters, { ordering: orderingParam(ordering) });
   return `/api/v1/deals/export/${q ? `?${q}` : ""}`;
 }
 
