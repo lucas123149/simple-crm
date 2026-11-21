@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useDeleteTag, useSaveTag } from "@/lib/config-queries.js";
-import { DEFAULT_COLOR, readableOn } from "@/lib/config.js";
+import { DEFAULT_COLOR } from "@/lib/config.js";
 import { useTags } from "@/lib/queries.js";
 
 export default function TagsSection() {
@@ -68,8 +68,9 @@ export default function TagsSection() {
           {tags.map((tag) => (
             <li key={tag.id} className="flex items-center gap-2 rounded-lg border bg-card p-3">
               <span className="min-w-0 flex-1">
-                <span className="inline-block max-w-full truncate rounded-full px-3 py-1 text-sm font-medium" style={{ backgroundColor: tag.color, color: readableOn(tag.color) }}>
-                  {tag.name}
+                <span className="inline-flex max-w-full items-center gap-2 rounded-full border-2 px-3 py-1 text-sm font-medium" style={{ borderColor: tag.color }}>
+                  <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tag.color }} aria-hidden="true" />
+                  <span className="truncate">{tag.name}</span>
                 </span>
               </span>
               <Button variant="ghost" size="icon" className="size-8" onClick={() => openSheet(tag)} aria-label={t("tags.edit", { name: tag.name })}>
