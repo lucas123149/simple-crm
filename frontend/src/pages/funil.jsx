@@ -66,7 +66,13 @@ export function FunilPage() {
   const tagColors = useMemo(() => Object.fromEntries((tagsQuery.data ?? []).map((x) => [x.name, x.color])), [tagsQuery.data]);
   const filtered = !!(search || tag);
 
-  const openDeal = (id, tab) => navigate(`/funil/${pipelineId}/negocios/${id}${tab ? `?tab=${tab}` : ""}`);
+  // `focus` = chave do campo do formulário a destacar ao abrir (ex.: o obrigatório que faltou).
+  const openDeal = (id, tab, focus) => {
+    const query = new URLSearchParams();
+    if (tab) query.set("tab", tab);
+    if (focus) query.set("focus", focus);
+    navigate(`/funil/${pipelineId}/negocios/${id}${query.size ? `?${query}` : ""}`);
+  };
   const createDeal = (stage) => navigate(`/funil/${pipelineId}/negocios/novo${stage ? `?stage=${stage}` : ""}`);
 
   if (pipelinesQuery.isPending) return <BoardSkeleton />;

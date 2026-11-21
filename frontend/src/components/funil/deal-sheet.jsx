@@ -115,6 +115,18 @@ export default function DealSheet() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [original]);
 
+  // Chegou do aviso de validação do kanban: marca os obrigatórios vazios e leva o foco ao primeiro.
+  const focusKey = search.get("focus");
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focusKey || focused.current || !draft || create) return;
+    focused.current = true;
+    const missing = missingRequired(pipeline.form_fields, draft.form_data);
+    setFormErrors(Object.fromEntries(missing.map((k) => [k, t("errors.required")])));
+    setTab("form");
+    setTimeout(() => document.getElementById(`ff-${focusKey}`)?.focus(), 350);
+  }, [focusKey, draft, create, pipeline.form_fields, t]);
+
   // Link com funil errado (ou negócio de outro funil): corrige a rota.
   useEffect(() => {
     if (deal && String(deal.pipeline) !== pipelineId) navigate(`/funil/${deal.pipeline}/negocios/${dealId}`, { replace: true });

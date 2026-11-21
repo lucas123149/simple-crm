@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { missingRequired } from "@/lib/deal-form.js";
 import { BoardColumn } from "@/components/funil/board-column";
 import { DealCardView } from "@/components/funil/deal-card";
 import { groupByStage, targetStage } from "@/lib/board.js";
@@ -67,7 +68,7 @@ export default function Board({ pipeline, deals, tagColors, canMove, onOpenDeal,
           setTimeout(() => setFlashId(null), 1200);
           toast.error(error.message, {
             duration: 9000,
-            action: error.status === 400 ? { label: t("dnd.openForm"), onClick: () => onOpenDeal(deal.id, "form") } : undefined,
+            action: error.status === 400 ? { label: t("dnd.openForm"), onClick: () => onOpenDeal(deal.id, "form", missingRequired(pipeline.form_fields, deal.form_data)[0]) } : undefined,
           });
         },
       },
