@@ -124,5 +124,37 @@
     "delete": "Eliminar {{name}}",
     "deleteTitle": "¿Eliminar el campo “{{name}}”?",
     "deleteText": "Los valores ya completados en los negocios dejan de mostrarse. Esta acción no se puede deshacer."
+  },
+  "tags": {
+    "title": "Etiquetas",
+    "description": "Etiquetas de colores para clasificar negocios y contactos. Eliminar una etiqueta la quita de todos los negocios.",
+    "new": "Nueva etiqueta",
+    "editTitle": "Editar etiqueta",
+    "nameRequired": "Indica el nombre de la etiqueta.",
+    "saved": "Etiqueta actualizada.",
+    "created": "Etiqueta creada.",
+    "deleted": "Etiqueta “{{name}}” eliminada.",
+    "emptyTitle": "Aún no hay etiquetas",
+    "emptyText": "Crea etiquetas como “caliente” o “referido” para filtrar el embudo.",
+    "edit": "Editar {{name}}",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "¿Eliminar la etiqueta “{{name}}”?",
+    "deleteText": "Se quita de todos los negocios y contactos. Esta acción no se puede deshacer."
+  },
+  "sources": {
+    "title": "Orígenes",
+    "description": "De dónde vienen los negocios (sitio, referido, anuncio...). Aparecen para elegir en el modal del negocio.",
+    "new": "Nuevo origen",
+    "editTitle": "Editar origen",
+    "nameRequired": "Indica el nombre del origen.",
+    "saved": "Origen actualizado.",
+    "created": "Origen creado.",
+    "deleted": "Origen “{{name}}” eliminado.",
+    "emptyTitle": "Aún no hay orígenes",
+    "emptyText": "Registra los orígenes para saber de dónde viene cada negocio.",
+    "edit": "Editar {{name}}",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "¿Eliminar el origen “{{name}}”?",
+    "deleteText": "Los negocios con este origen quedan sin origen. Esta acción no se puede deshacer."
   }
 }

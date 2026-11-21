@@ -124,5 +124,37 @@
     "delete": "Excluir {{name}}",
     "deleteTitle": "Excluir o campo “{{name}}”?",
     "deleteText": "Os valores já preenchidos nos negócios deixam de aparecer. Esta ação não pode ser desfeita."
+  },
+  "tags": {
+    "title": "Tags",
+    "description": "Etiquetas coloridas para classificar negócios e contatos. Excluir uma tag a tira de todos os negócios.",
+    "new": "Nova tag",
+    "editTitle": "Editar tag",
+    "nameRequired": "Informe o nome da tag.",
+    "saved": "Tag atualizada.",
+    "created": "Tag criada.",
+    "deleted": "Tag “{{name}}” excluída.",
+    "emptyTitle": "Nenhuma tag ainda",
+    "emptyText": "Crie tags como “quente” ou “indicação” para filtrar o funil.",
+    "edit": "Editar {{name}}",
+    "delete": "Excluir {{name}}",
+    "deleteTitle": "Excluir a tag “{{name}}”?",
+    "deleteText": "Ela será removida de todos os negócios e contatos. Esta ação não pode ser desfeita."
+  },
+  "sources": {
+    "title": "Origens",
+    "description": "De onde vêm os negócios (site, indicação, anúncio...). Aparecem para escolha no modal do negócio.",
+    "new": "Nova origem",
+    "editTitle": "Editar origem",
+    "nameRequired": "Informe o nome da origem.",
+    "saved": "Origem atualizada.",
+    "created": "Origem criada.",
+    "deleted": "Origem “{{name}}” excluída.",
+    "emptyTitle": "Nenhuma origem ainda",
+    "emptyText": "Cadastre as origens para saber de onde vem cada negócio.",
+    "edit": "Editar {{name}}",
+    "delete": "Excluir {{name}}",
+    "deleteTitle": "Excluir a origem “{{name}}”?",
+    "deleteText": "Os negócios com esta origem ficam sem origem. Esta ação não pode ser desfeita."
   }
 }

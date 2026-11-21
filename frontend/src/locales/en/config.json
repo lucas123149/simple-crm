@@ -124,5 +124,37 @@
     "delete": "Delete {{name}}",
     "deleteTitle": "Delete the field “{{name}}”?",
     "deleteText": "Values already filled in on deals stop showing. This can't be undone."
+  },
+  "tags": {
+    "title": "Tags",
+    "description": "Colored labels to classify deals and contacts. Deleting a tag removes it from every deal.",
+    "new": "New tag",
+    "editTitle": "Edit tag",
+    "nameRequired": "Enter the tag name.",
+    "saved": "Tag updated.",
+    "created": "Tag created.",
+    "deleted": "Tag “{{name}}” deleted.",
+    "emptyTitle": "No tags yet",
+    "emptyText": "Create tags like “hot” or “referral” to filter the pipeline.",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete the tag “{{name}}”?",
+    "deleteText": "It is removed from all deals and contacts. This can't be undone."
+  },
+  "sources": {
+    "title": "Sources",
+    "description": "Where deals come from (website, referral, ad...). They show up as choices in the deal modal.",
+    "new": "New source",
+    "editTitle": "Edit source",
+    "nameRequired": "Enter the source name.",
+    "saved": "Source updated.",
+    "created": "Source created.",
+    "deleted": "Source “{{name}}” deleted.",
+    "emptyTitle": "No sources yet",
+    "emptyText": "Add sources to know where each deal comes from.",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete the source “{{name}}”?",
+    "deleteText": "Deals with this source are left without one. This can't be undone."
   }
 }

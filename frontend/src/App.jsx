@@ -21,6 +21,8 @@ const PerfilPage = lazy(() => import("@/pages/perfil.jsx").then((m) => ({ defaul
 const ConfigLayout = lazy(() => import("@/components/config/config-layout.jsx").then((m) => ({ default: m.ConfigLayout })));
 const EtapasSection = lazy(() => import("@/pages/config/etapas.jsx"));
 const FormularioSection = lazy(() => import("@/pages/config/formulario.jsx"));
+const TagsSection = lazy(() => import("@/pages/config/tags.jsx"));
+const OrigensSection = lazy(() => import("@/pages/config/origens.jsx"));
 const FunisSection = lazy(() => import("@/pages/config/funis.jsx"));
 const DealSheet = lazy(() => import("@/components/funil/deal-sheet.jsx"));
 const AppShell = lazy(() => import("@/components/app-shell.jsx").then((m) => ({ default: m.AppShell })));
@@ -104,6 +106,8 @@ export default function App() {
             <Route path="funis" element={<FunisSection />} />
             <Route path="etapas" element={<EtapasSection />} />
             <Route path="formulario" element={<FormularioSection />} />
+            <Route path="tags" element={<TagsSection />} />
+            <Route path="origens" element={<OrigensSection />} />
             <Route path="*" element={<Navigate to="funis" replace />} />
           </Route>
           <Route path="ia/*" element={<IaPage />} />
