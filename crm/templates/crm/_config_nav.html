@@ -2,4 +2,5 @@
   {% if perms.crm.change_pipeline %}<a href="{% url 'config' %}">Funis e etapas</a>{% endif %}
   {% if perms.crm.change_tag %}<a href="{% url 'simple_list' 'tags' %}">Tags</a>{% endif %}
   {% if perms.crm.change_source %}<a href="{% url 'simple_list' 'origens' %}">Origens</a>{% endif %}
+  {% if perms.crm.change_webhookendpoint %}<a href="{% url 'webhook_list' %}">Webhooks</a>{% endif %}
 </nav>

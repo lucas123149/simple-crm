@@ -38,6 +38,26 @@ services:
       db:
         condition: service_healthy
 
+  # Envia a fila de webhooks (retry com backoff).
+  worker:
+    build:
+      context: .
+      target: prod
+    image: simple-crm:prod
+    restart: unless-stopped
+    command: ["python", "manage.py", "webhook_worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *app-env
+      SKIP_MIGRATE: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_started
+
   # Testes: docker compose --profile test run --rm test
   test:
     profiles: ["test"]

@@ -125,6 +125,8 @@ SPECTACULAR_SETTINGS = {
 
 WEBHOOK_TIMEOUT = float(os.environ.get("WEBHOOK_TIMEOUT", "5"))
 WEBHOOKS_SYNC = env_bool("WEBHOOKS_SYNC")
+WEBHOOK_MAX_ATTEMPTS = int(os.environ.get("WEBHOOK_MAX_ATTEMPTS", "6"))
+WEBHOOK_RETRY_BASE_SECONDS = float(os.environ.get("WEBHOOK_RETRY_BASE_SECONDS", "30"))
 
 LOGGING = {
     "version": 1,

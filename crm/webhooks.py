@@ -1,20 +1,22 @@
-"""Webhooks de saída: assinatura HMAC-SHA256 e envio após o commit.
+"""Webhooks de saída: fila persistida no banco, assinatura HMAC-SHA256 e retry com backoff.
 
-v0.1: sem fila. O envio roda numa thread simples (ou na mesma thread com
-WEBHOOKS_SYNC=1). Se o processo cair no meio, a entrega se perde.
+Cada evento vira uma linha em WebhookDelivery por endpoint (depois do commit). O worker
+(`python manage.py webhook_worker`) envia as entregas pendentes; falhas são reagendadas
+com intervalo crescente até WEBHOOK_MAX_ATTEMPTS. Com WEBHOOKS_SYNC=1 a primeira
+tentativa acontece na própria requisição (útil em testes/depuração).
 """
 
 import hashlib
 import hmac
 import json
 import logging
-import threading
 import uuid
+from datetime import timedelta
 
 import requests
 from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db import connection, transaction
+from django.db import transaction
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
@@ -33,10 +35,10 @@ def verify_signature(secret, body, header_value):
 
 
 def emit(event, data):
-    """Agenda o evento para depois do commit. `data` pode ser dict ou callable."""
+    """Enfileira o evento depois do commit. `data` pode ser dict ou callable."""
 
     def on_commit():
-        from .models import WebhookEndpoint
+        from .models import WebhookDelivery, WebhookEndpoint
 
         endpoints = [ep for ep in WebhookEndpoint.objects.filter(active=True) if event in (ep.events or [])]
         if not endpoints:
@@ -47,49 +49,84 @@ def emit(event, data):
             "created_at": timezone.now().isoformat(),
             "data": data() if callable(data) else data,
         }
-        body = json.dumps(payload, cls=DjangoJSONEncoder).encode()
+        body = json.dumps(payload, cls=DjangoJSONEncoder)
+        now = timezone.now()
+        deliveries = [
+            WebhookDelivery.objects.create(
+                endpoint=ep, event=event, payload=json.loads(body), body=body, next_attempt_at=now
+            )
+            for ep in endpoints
+        ]
         if settings.WEBHOOKS_SYNC:
-            _deliver_all(endpoints, event, body)
-        else:
-            threading.Thread(target=_deliver_all_in_thread, args=(endpoints, event, body), daemon=True).start()
+            for delivery in deliveries:
+                deliver(delivery)
 
     transaction.on_commit(on_commit)
 
 
-def _deliver_all_in_thread(endpoints, event, body):
-    try:
-        _deliver_all(endpoints, event, body)
-    finally:
-        connection.close()
+def retry_delay(attempts):
+    """Intervalo até a próxima tentativa: base, 2x, 4x, 8x... (padrão 30 s, 1 min, 2 min...)."""
+    return timedelta(seconds=settings.WEBHOOK_RETRY_BASE_SECONDS * 2 ** (attempts - 1))
 
 
-def _deliver_all(endpoints, event, body):
-    for endpoint in endpoints:
-        deliver(endpoint, event, body)
-
-
-def deliver(endpoint, event, body):
-    from .models import WebhookDelivery
-
+def deliver(delivery):
+    """Faz uma tentativa de entrega e reagenda se falhar."""
+    endpoint = delivery.endpoint
+    body = delivery.body.encode()
     headers = {
         "Content-Type": "application/json",
-        "User-Agent": "simple-crm/0.1",
-        "X-SimpleCRM-Event": event,
+        "User-Agent": "simple-crm/0.2",
+        "X-SimpleCRM-Event": delivery.event,
+        "X-SimpleCRM-Delivery": str(delivery.pk),
         SIGNATURE_HEADER: sign(endpoint.secret, body),
     }
-    status_code, response_text, success = None, "", False
+    now = timezone.now()
+    delivery.attempts += 1
+    delivery.last_attempt_at = now
+    delivery.status_code, delivery.response, delivery.success = None, "", False
     try:
         resp = requests.post(endpoint.url, data=body, headers=headers, timeout=settings.WEBHOOK_TIMEOUT)
-        status_code, response_text = resp.status_code, resp.text[:2000]
-        success = 200 <= resp.status_code < 300
+        delivery.status_code, delivery.response = resp.status_code, resp.text[:2000]
+        delivery.success = 200 <= resp.status_code < 300
     except requests.RequestException as exc:
-        response_text = str(exc)[:2000]
-        logger.warning("webhook %s para %s falhou: %s", event, endpoint.url, exc)
-    return WebhookDelivery.objects.create(
-        endpoint=endpoint,
-        event=event,
-        payload=json.loads(body),
-        status_code=status_code,
-        response=response_text,
-        success=success,
-    )
+        delivery.response = str(exc)[:2000]
+    if delivery.success:
+        delivery.next_attempt_at = None
+    elif delivery.attempts < settings.WEBHOOK_MAX_ATTEMPTS:
+        delivery.next_attempt_at = now + retry_delay(delivery.attempts)
+        logger.warning("webhook %s para %s falhou (tentativa %s); nova tentativa em %s",
+                       delivery.event, endpoint.url, delivery.attempts, delivery.next_attempt_at)
+    else:
+        delivery.next_attempt_at = None
+        logger.error("webhook %s para %s desistiu após %s tentativas", delivery.event, endpoint.url, delivery.attempts)
+    delivery.save()
+    return delivery
+
+
+def process_due(limit=50):
+    """Envia as entregas pendentes vencidas. Seguro com vários workers (SKIP LOCKED)."""
+    from .models import WebhookDelivery
+
+    sent = 0
+    while sent < limit:
+        with transaction.atomic():
+            delivery = (
+                WebhookDelivery.objects.select_for_update(skip_locked=True, of=("self",))
+                .select_related("endpoint")
+                .filter(success=False, next_attempt_at__lte=timezone.now(), endpoint__active=True)
+                .order_by("next_attempt_at")
+                .first()
+            )
+            if delivery is None:
+                break
+            deliver(delivery)
+        sent += 1
+    return sent
+
+
+def schedule_resend(delivery):
+    """Reenvio manual: agenda uma nova tentativa para agora (o worker envia em segundos)."""
+    delivery.next_attempt_at = timezone.now()
+    delivery.save(update_fields=["next_attempt_at"])
+    if settings.WEBHOOKS_SYNC:
+        deliver(delivery)

@@ -376,12 +376,23 @@ class WebhookDelivery(models.Model):
     )
     event = models.CharField("evento", max_length=50)
     payload = models.JSONField("payload")
+    # Corpo exato que é assinado e enviado (o JSONB do Postgres não preserva a ordem das chaves).
+    body = models.TextField("corpo", blank=True, default="")
     status_code = models.PositiveIntegerField("status HTTP", null=True, blank=True)
     response = models.TextField("resposta", blank=True, default="")
     success = models.BooleanField("sucesso", default=False)
+    attempts = models.PositiveIntegerField("tentativas", default=0)
+    next_attempt_at = models.DateTimeField("próxima tentativa", null=True, blank=True, db_index=True)
+    last_attempt_at = models.DateTimeField("última tentativa", null=True, blank=True)
     created_at = models.DateTimeField("criado em", auto_now_add=True)
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-created_at", "-id"]
         verbose_name = "entrega de webhook"
         verbose_name_plural = "entregas de webhook"
+
+    @property
+    def state(self):
+        if self.success:
+            return "entregue"
+        return "pendente" if self.next_attempt_at else "falhou"

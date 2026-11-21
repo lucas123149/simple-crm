@@ -1,0 +1,55 @@
+{% extends "crm/base.html" %}
+{% block title %}Webhooks · Configurações{% endblock %}
+{% block content %}
+<h1>Webhooks</h1>
+{% include "crm/_config_nav.html" %}
+<section class="panel">
+  <h2>Endpoints</h2>
+  <table class="table">
+    <thead><tr><th>URL</th><th>Descrição</th><th>Eventos</th><th>Ativo</th><th></th></tr></thead>
+    <tbody>
+      {% for e in endpoints %}
+      <tr>
+        <td>{{ e.url }}</td><td>{{ e.description|default:"—" }}</td><td>{{ e.events|join:", " }}</td><td>{{ e.active|yesno:"sim,não" }}</td>
+        <td class="nowrap">
+          <a href="{% url 'webhook_edit' e.id %}">Editar</a>
+          <form method="post" action="{% url 'webhook_delete' e.id %}" class="inline" onsubmit="return confirm('Excluir este webhook?')">{% csrf_token %}
+            <button class="link danger-link">Excluir</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="muted">Nenhum webhook cadastrado.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <h2>Novo webhook</h2>
+  <form method="post" class="stack narrow-form">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>Cadastrar</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Entregas recentes</h2>
+  <p class="muted">Falhas são reenviadas automaticamente pelo worker com intervalo crescente. <a href="?estado=falhas">Só falhas/pendentes</a> · <a href="?">Todas</a></p>
+  <table class="table">
+    <thead><tr><th>#</th><th>Criada</th><th>Evento</th><th>Endpoint</th><th>Estado</th><th>Tentativas</th><th>HTTP</th><th>Próxima tentativa</th><th></th></tr></thead>
+    <tbody>
+      {% for d in deliveries %}
+      <tr>
+        <td>{{ d.id }}</td>
+        <td class="nowrap">{{ d.created_at|date:"d/m/Y H:i:s" }}</td>
+        <td>{{ d.event }}</td>
+        <td>{{ d.endpoint.url|truncatechars:40 }}</td>
+        <td><span class="status delivery-{{ d.state }}">{{ d.state }}</span>{% if d.response and not d.success %}<div class="muted">{{ d.response|truncatechars:80 }}</div>{% endif %}</td>
+        <td>{{ d.attempts }}</td>
+        <td>{{ d.status_code|default:"—" }}</td>
+        <td class="nowrap">{{ d.next_attempt_at|date:"d/m/Y H:i:s"|default:"—" }}</td>
+        <td>{% if not d.success and perms.crm.change_webhookdelivery %}
+          <form method="post" action="{% url 'delivery_resend' d.id %}">{% csrf_token %}<button class="secondary small">Reenviar</button></form>
+        {% endif %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="9" class="muted">Nenhuma entrega ainda.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -11,11 +11,13 @@ from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import FormFieldForm, PipelineForm, SourceForm, StageForm, TagForm
-from .models import FormField, Pipeline, Source, Stage, Tag
+from .forms import FormFieldForm, PipelineForm, SourceForm, StageForm, TagForm, WebhookEndpointForm
+from .models import FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
+from .webhooks import schedule_resend
 
-CONFIG_PERMS = ["crm.change_pipeline", "crm.change_tag", "crm.change_source"]
+CONFIG_PERMS = ["crm.change_pipeline", "crm.change_tag", "crm.change_source", "crm.change_webhookendpoint"]
 can_edit_pipelines = permission_required("crm.change_pipeline", raise_exception=True)
+can_edit_webhooks = permission_required("crm.change_webhookendpoint", raise_exception=True)
 
 
 def can_configure(user):
@@ -227,3 +229,53 @@ def simple_delete(request, kind, pk):
     obj.delete()
     messages.success(request, f"{cfg['singular'].capitalize()} \"{obj}\" excluída.")
     return redirect("simple_list", kind=kind)
+
+
+@login_required
+@can_edit_webhooks
+def webhook_list(request):
+    form = WebhookEndpointForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        endpoint = form.save()
+        messages.success(request, f"Webhook {endpoint.url} cadastrado.")
+        return redirect("webhook_list")
+    deliveries = WebhookDelivery.objects.select_related("endpoint")
+    if request.GET.get("estado") == "falhas":
+        deliveries = deliveries.filter(success=False)
+    return render(
+        request,
+        "crm/config_webhooks.html",
+        {"form": form, "endpoints": WebhookEndpoint.objects.order_by("id"), "deliveries": deliveries[:100]},
+    )
+
+
+@login_required
+@can_edit_webhooks
+def webhook_edit(request, pk):
+    endpoint = get_object_or_404(WebhookEndpoint, pk=pk)
+    form = WebhookEndpointForm(request.POST or None, instance=endpoint)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Webhook salvo.")
+        return redirect("webhook_list")
+    return render(request, "crm/config_webhook_edit.html", {"form": form, "endpoint": endpoint})
+
+
+@login_required
+@can_edit_webhooks
+@require_POST
+def webhook_delete(request, pk):
+    endpoint = get_object_or_404(WebhookEndpoint, pk=pk)
+    endpoint.delete()
+    messages.success(request, f"Webhook {endpoint.url} excluído (com o histórico de entregas).")
+    return redirect("webhook_list")
+
+
+@login_required
+@permission_required("crm.change_webhookdelivery", raise_exception=True)
+@require_POST
+def delivery_resend(request, pk):
+    delivery = get_object_or_404(WebhookDelivery.objects.select_related("endpoint"), pk=pk)
+    schedule_resend(delivery)
+    messages.success(request, f"Entrega #{delivery.pk} ({delivery.event}) reagendada para agora.")
+    return redirect("webhook_list")

@@ -3,7 +3,7 @@ from django.db.models.signals import post_migrate
 
 # Grupo com permissão de editar funis, etapas, tags, origens etc. pela interface.
 MANAGERS_GROUP = "Gestores"
-MANAGER_MODELS = ["pipeline", "stage", "formfield", "tag", "source"]
+MANAGER_MODELS = ["pipeline", "stage", "formfield", "tag", "source", "webhookendpoint", "webhookdelivery"]
 
 
 def ensure_managers_group(sender, **kwargs):

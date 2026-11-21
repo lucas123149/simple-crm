@@ -69,6 +69,9 @@ class WebhookEndpointAdmin(admin.ModelAdmin):
 
 @admin.register(WebhookDelivery)
 class WebhookDeliveryAdmin(admin.ModelAdmin):
-    list_display = ["created_at", "endpoint", "event", "status_code", "success"]
+    list_display = ["created_at", "endpoint", "event", "status_code", "success", "attempts", "next_attempt_at"]
     list_filter = ["success", "event"]
-    readonly_fields = ["endpoint", "event", "payload", "status_code", "response", "success", "created_at"]
+    readonly_fields = [
+        "endpoint", "event", "payload", "body", "status_code", "response", "success", "attempts",
+        "next_attempt_at", "last_attempt_at", "created_at",
+    ]
