@@ -1,5 +1,6 @@
 import { AlertCircle, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { useRef, useState } from "react";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { LanguageButton } from "@/components/language-menu";
@@ -105,6 +106,7 @@ export function LoginPage() {
   }
 
   return (
+    <TooltipProvider delayDuration={200}>
     <div className="grid min-h-svh lg:grid-cols-2">
       <BrandPanel />
       <main className="relative flex flex-col items-center justify-center px-5 py-10">
@@ -190,5 +192,6 @@ export function LoginPage() {
         </div>
       </main>
     </div>
+    </TooltipProvider>
   );
 }

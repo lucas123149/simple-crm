@@ -4,7 +4,6 @@ import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import App from "@/App.jsx";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { applyBrand } from "@/config/brand.js";
 import { i18nReady } from "@/i18n/index.js";
 import { AuthProvider } from "@/lib/auth.jsx";
@@ -25,16 +24,14 @@ createRoot(document.getElementById("root")).render(
     {/* Sem tema salvo, segue o sistema (prefers-color-scheme); o toggle grava no localStorage. */}
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="simple-crm-theme" disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
-        <TooltipProvider delayDuration={200}>
-          <BrowserRouter>
-            <AuthProvider>
-              <App />
-            </AuthProvider>
-          </BrowserRouter>
-          <Suspense fallback={null}>
-            <Toaster />
-          </Suspense>
-        </TooltipProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </BrowserRouter>
+        <Suspense fallback={null}>
+          <Toaster />
+        </Suspense>
       </QueryClientProvider>
     </ThemeProvider>
   </StrictMode>,
