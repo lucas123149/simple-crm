@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, getMe } from "@/lib/api.js";
+import { api } from "@/lib/api.js";
 import { ME_KEY } from "@/lib/auth.jsx";
 
-/** Grava o usuário no cache: a sidebar e o resto do app leem de ["me"] e mudam na hora. */
-async function syncMe(queryClient, result) {
-  const me = result?.username ? result : await getMe();
+/**
+ * Grava o usuário no cache: a sidebar e o resto do app leem de ["me"] e mudam na hora.
+ * Foto, nome e e-mail respondem 200 com o usuário completo (igual a GET /me/), sem novo GET.
+ */
+function syncMe(queryClient, me) {
   queryClient.setQueryData(ME_KEY, me);
   // Nome e foto aparecem nos cards e nas listas de responsáveis.
   queryClient.invalidateQueries({ queryKey: ["deals"] });
