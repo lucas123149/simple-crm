@@ -1,13 +1,14 @@
 import { Suspense, lazy } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { LogoMark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth.jsx";
 import { roleFor } from "@/lib/nav.js";
+import { FunilPage } from "@/pages/funil.jsx";
 import {
   ConfiguracoesPage,
   ForbiddenPage,
-  FunilPage,
   IaPage,
   NotFoundPage,
   PerfilPage,
@@ -31,14 +32,15 @@ function Splash({ children }) {
 
 /** Só entra quem tem sessão; sem ela, vai ao login e volta para onde estava. */
 function RequireAuth() {
+  const { t } = useTranslation();
   const { status, retry } = useAuth();
   const location = useLocation();
-  if (status === "loading") return <Splash><span className="sr-only" role="status">Carregando</span></Splash>;
+  if (status === "loading") return <Splash><span className="sr-only" role="status">{t("loading")}</span></Splash>;
   if (status === "error") {
     return (
       <Splash>
-        <p className="text-sm text-muted-foreground">Não foi possível falar com o servidor.</p>
-        <Button onClick={() => retry()}>Tentar de novo</Button>
+        <p className="text-sm text-muted-foreground">{t("splash.serverError")}</p>
+        <Button onClick={() => retry()}>{t("actions.retry")}</Button>
       </Splash>
     );
   }

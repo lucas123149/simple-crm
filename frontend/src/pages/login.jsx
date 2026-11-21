@@ -1,7 +1,9 @@
 import { AlertCircle, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { m } from "motion/react";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router";
+import { LanguageButton } from "@/components/language-menu";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -9,29 +11,31 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { brand } from "@/config/brand.js";
 import { useAuth } from "@/lib/auth.jsx";
 
 const PITCH = [
-  { stage: "Novo", color: "bg-slate-300", deals: ["Maria · Fibra 300", "Pedro · Fibra 500"] },
-  { stage: "Proposta", color: "bg-amber-300", deals: ["Ana · Plano Pro"] },
-  { stage: "Ganho", color: "bg-emerald-300", deals: ["Carlos · Fibra 1G"] },
+  { key: "pitchNew", color: "bg-slate-300", deals: ["Maria · 300", "Pedro · 500"] },
+  { key: "pitchProposal", color: "bg-amber-300", deals: ["Ana · Pro"] },
+  { key: "pitchWon", color: "bg-emerald-300", deals: ["Carlos · 1G"] },
 ];
 
 function BrandPanel() {
+  const { t } = useTranslation("auth");
   return (
     <aside className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-brand-from to-brand-to p-10 text-white lg:flex">
       <Logo textClassName="text-white" />
       <div className="relative z-10 flex flex-col gap-8">
         <div className="flex max-w-md flex-col gap-3">
           <h2 className="text-4xl leading-tight font-semibold tracking-tight text-balance">
-            Seu funil de vendas, simples de verdade.
+            {t("pitchTitle")}
           </h2>
-          <p className="text-base text-indigo-100">Arraste, acompanhe e feche negócios sem perder tempo com telas complicadas.</p>
+          <p className="text-base text-white/80">{t("pitchText")}</p>
         </div>
         <div className="flex gap-3" aria-hidden="true">
           {PITCH.map((column, c) => (
             <m.div
-              key={column.stage}
+              key={column.key}
               className="flex w-36 flex-col gap-2 rounded-xl bg-white/10 p-2.5 ring-1 ring-white/20 backdrop-blur-sm"
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -39,7 +43,7 @@ function BrandPanel() {
             >
               <div className="flex items-center gap-1.5 text-xs font-medium text-white">
                 <span className={`size-2 rounded-full ${column.color}`} />
-                {column.stage}
+                {t(column.key)}
               </div>
               {column.deals.map((deal, d) => (
                 <m.div
@@ -55,14 +59,15 @@ function BrandPanel() {
           ))}
         </div>
       </div>
-      <p className="relative z-10 text-sm text-indigo-100">TurboNet · uso interno</p>
+      {brand.loginFooter ? <p className="relative z-10 text-sm text-white/80">{brand.loginFooter}</p> : <span />}
       <div className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-white/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-16 size-96 rounded-full bg-fuchsia-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -left-16 size-96 rounded-full bg-white/10 blur-3xl" />
     </aside>
   );
 }
 
 export function LoginPage() {
+  const { t } = useTranslation("auth");
   const { status, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -81,8 +86,8 @@ export function LoginPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     const missing = {};
-    if (!username.trim()) missing.username = "Informe seu usuário.";
-    if (!password) missing.password = "Informe sua senha.";
+    if (!username.trim()) missing.username = t("usernameRequired");
+    if (!password) missing.password = t("passwordRequired");
     setFieldErrors(missing);
     setFormError("");
     if (missing.username) return userRef.current?.focus();
@@ -93,7 +98,7 @@ export function LoginPage() {
       await signIn(username.trim(), password);
       navigate(location.state?.from || "/funil", { replace: true });
     } catch (error) {
-      setFormError(error.message || "Não foi possível entrar. Tente de novo.");
+      setFormError(error.message || t("genericError"));
       setFieldErrors(error.status === 400 ? { username: " ", password: " ", ...error.fieldErrors } : {});
       setShakes((n) => n + 1);
       setPassword("");
@@ -107,7 +112,10 @@ export function LoginPage() {
     <div className="grid min-h-svh lg:grid-cols-2">
       <BrandPanel />
       <main className="relative flex flex-col items-center justify-center px-5 py-10">
-        <ThemeToggle className="absolute top-4 right-4" />
+        <div className="absolute top-4 right-4 flex items-center gap-1">
+          <LanguageButton />
+          <ThemeToggle />
+        </div>
         <m.div
           className="flex w-full max-w-sm flex-col gap-8"
           initial={{ opacity: 0, y: 12 }}
@@ -116,8 +124,8 @@ export function LoginPage() {
         >
           <Logo className="lg:hidden" />
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-2xl font-semibold tracking-tight">Bem-vindo de volta</h1>
-            <p className="text-sm text-muted-foreground">Entre com seu usuário e senha para abrir o funil.</p>
+            <h1 className="text-2xl font-semibold tracking-tight">{t("welcome")}</h1>
+            <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
@@ -135,7 +143,7 @@ export function LoginPage() {
             )}
             <FieldGroup>
               <Field data-invalid={!!fieldErrors.username || undefined}>
-                <FieldLabel htmlFor="username">Usuário</FieldLabel>
+                <FieldLabel htmlFor="username">{t("username")}</FieldLabel>
                 <InputGroup>
                   <InputGroupAddon>
                     <UserRound />
@@ -157,7 +165,7 @@ export function LoginPage() {
                 {fieldErrors.username?.trim() && <FieldError id="username-error">{fieldErrors.username}</FieldError>}
               </Field>
               <Field data-invalid={!!fieldErrors.password || undefined}>
-                <FieldLabel htmlFor="password">Senha</FieldLabel>
+                <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
                 <InputGroup>
                   <InputGroupAddon>
                     <LockKeyhole />
@@ -176,7 +184,7 @@ export function LoginPage() {
                   <InputGroupAddon align="inline-end">
                     <InputGroupButton
                       size="icon-xs"
-                      aria-label={showPassword ? "Ocultar a senha" : "Mostrar a senha"}
+                      aria-label={showPassword ? t("hidePassword") : t("showPassword")}
                       aria-pressed={showPassword}
                       onClick={() => setShowPassword((v) => !v)}
                     >
@@ -189,7 +197,7 @@ export function LoginPage() {
             </FieldGroup>
             <Button type="submit" size="lg" disabled={busy} className="w-full">
               {busy && <Spinner data-icon="inline-start" />}
-              {busy ? "Entrando..." : "Entrar"}
+              {busy ? t("submitting") : t("submit")}
             </Button>
           </form>
         </m.div>

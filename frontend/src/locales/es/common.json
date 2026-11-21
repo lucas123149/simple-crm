@@ -1,0 +1,109 @@
+{
+  "loading": "Cargando",
+  "menuLabel": "Menú",
+  "actions": {
+    "close": "Cerrar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "retry": "Intentar de nuevo",
+    "back": "Volver",
+    "backToFunil": "Volver al embudo",
+    "create": "Crear"
+  },
+  "sidebar": {
+    "title": "Menú lateral",
+    "description": "Navegación principal de la aplicación.",
+    "toggle": "Abrir o contraer el menú"
+  },
+  "nav": {
+    "funil": "Embudo",
+    "relatorios": "Informes",
+    "configuracoes": "Configuración",
+    "ia": "IA y API",
+    "perfil": "Perfil"
+  },
+  "roles": {
+    "seller": "Vendedor",
+    "supervisor": "Supervisor",
+    "configurator": "Configurador",
+    "developer": "Desarrollador",
+    "all": "Todos los roles"
+  },
+  "user": {
+    "profile": "Perfil",
+    "language": "Idioma",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema oscuro",
+    "signOut": "Salir",
+    "signedOut": "Has cerrado sesión."
+  },
+  "theme": {
+    "toLight": "Cambiar al tema claro",
+    "toDark": "Cambiar al tema oscuro"
+  },
+  "shell": {
+    "skip": "Saltar al contenido",
+    "homeLabel": "{{appName}}, ir al embudo"
+  },
+  "splash": {
+    "serverError": "No se pudo conectar con el servidor."
+  },
+  "errors": {
+    "csrf": "Tu sesión de seguridad expiró. Inténtalo de nuevo.",
+    "401": "Inicia sesión para continuar.",
+    "403": "No tienes permiso para esta operación.",
+    "404": "No encontramos lo que buscabas.",
+    "409": "Esta operación entra en conflicto con el estado actual.",
+    "generic": "Error inesperado ({{status}}).",
+    "network": "Sin conexión con el servidor. Revisa tu internet."
+  },
+  "pages": {
+    "badge": "Próximamente",
+    "relatorios": {
+      "title": "Informes",
+      "description": "Filtra los negocios por período, etapa, etiqueta y origen.",
+      "items": [
+        "Totales de valor y recurrencia",
+        "Exportación a CSV"
+      ]
+    },
+    "configuracoes": {
+      "title": "Configuración",
+      "description": "Todo lo que adapta el CRM a la forma de trabajar de tu equipo.",
+      "items": [
+        "Embudos, etapas y formulario del embudo",
+        "Etiquetas y orígenes",
+        "Webhooks con reenvío de entregas"
+      ]
+    },
+    "ia": {
+      "title": "IA y API",
+      "description": "Funciones avanzadas para desarrolladores, como el token de API y la IA.",
+      "items": []
+    },
+    "perfil": {
+      "title": "Tu perfil",
+      "description": "Nombre, foto, correo y contraseña en un solo lugar.",
+      "items": [
+        "Cambiar el correo o la contraseña pide la contraseña actual"
+      ]
+    },
+    "notFound": {
+      "title": "Página no encontrada",
+      "description": "La dirección no existe o cambió de lugar."
+    },
+    "forbidden": {
+      "title": "No tienes acceso a esta pantalla",
+      "description": "Pide a un administrador el rol necesario para abrirla."
+    },
+    "funil": {
+      "title": "Embudo de negocios",
+      "description": "El tablero con las etapas de tu embudo se está construyendo.",
+      "items": [
+        "Arrastra los negocios entre etapas",
+        "Abre el negocio sin salir del tablero",
+        "Gana, pierde o reabre con un clic"
+      ]
+    }
+  }
+}

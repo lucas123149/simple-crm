@@ -5,6 +5,8 @@
 /** @typedef {import("@/lib/types.js").Me} Me */
 /** @typedef {import("@/lib/types.js").ApiErrorData} ApiErrorData */
 
+import i18n from "i18next";
+
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 
 export function readCookie(name, cookieString = globalThis.document?.cookie ?? "") {
@@ -17,7 +19,7 @@ export function readCookie(name, cookieString = globalThis.document?.cookie ?? "
 }
 
 export function buildRequest(method = "GET", body, cookieString) {
-  const headers = { Accept: "application/json" };
+  const headers = { Accept: "application/json", "Accept-Language": i18n.language || "pt-BR" };
   const init = { method, headers, credentials: "same-origin" };
   if (!SAFE_METHODS.includes(method)) {
     const csrf = readCookie("csrftoken", cookieString);
@@ -32,29 +34,25 @@ export function buildRequest(method = "GET", body, cookieString) {
   return init;
 }
 
-const CSRF_MESSAGE = "Sua sessão de segurança expirou. Tente de novo.";
-const GENERIC_MESSAGES = {
-  401: "Faça login para continuar.",
-  403: "Você não tem permissão para esta operação.",
-  404: "Não encontramos o que você procurou.",
-  409: "Esta operação conflita com o estado atual.",
-};
+const KNOWN_STATUS = [401, 403, 404, 409];
 
 export class ApiError extends Error {
   /**
    * @param {number} status
    * @param {ApiErrorData|null} data
-   * @param {string} [fallback]
+   * @param {"csrf"|"network"} [code]  mensagem local (traduzida) quando o servidor não mandou `detail`
    */
-  constructor(status, data, fallback) {
+  constructor(status, data, code) {
     const detail = typeof data?.detail === "string" ? data.detail : null;
-    super(detail || fallback || GENERIC_MESSAGES[status] || `Erro inesperado (${status}).`);
+    const key = code ?? (KNOWN_STATUS.includes(status) ? String(status) : "generic");
+    super(detail || i18n.t(`errors.${key}`, { ns: "common", status }));
     this.name = "ApiError";
     this.status = status;
     this.data = data;
+    this.code = code ?? null;
   }
 
-  /** Erros 400 por campo: `{campo: "mensagem"}` (várias mensagens viram uma frase). */
+/** Erros 400 por campo: `{campo: "mensagem"}` (várias mensagens viram uma frase). */
   get fieldErrors() {
     if (!this.data || typeof this.data !== "object") return {};
     return Object.fromEntries(
@@ -86,7 +84,10 @@ async function parse(resp) {
  * @param {{method?: string, body?: unknown, handle401?: boolean}} [options]
  */
 export async function api(path, { method = "GET", body, handle401 = true } = {}) {
-  const send = () => fetch(`/api/v1${path}`, buildRequest(method, body));
+  const send = () =>
+    fetch(`/api/v1${path}`, buildRequest(method, body)).catch(() => {
+      throw new ApiError(0, null, "network");
+    });
   let resp = await send();
   let parsed = await parse(resp);
 
@@ -99,8 +100,7 @@ export async function api(path, { method = "GET", body, handle401 = true } = {})
 
   if (!resp.ok) {
     if (resp.status === 401 && handle401) onUnauthorized();
-    const fallback = resp.status === 403 && !parsed.isJson ? CSRF_MESSAGE : undefined;
-    throw new ApiError(resp.status, parsed.data, fallback);
+    throw new ApiError(resp.status, parsed.data, resp.status === 403 && !parsed.isJson ? "csrf" : undefined);
   }
   return parsed.data;
 }

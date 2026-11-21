@@ -1,0 +1,109 @@
+{
+  "loading": "Carregando",
+  "menuLabel": "Menu",
+  "actions": {
+    "close": "Fechar",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "retry": "Tentar de novo",
+    "back": "Voltar",
+    "backToFunil": "Voltar ao funil",
+    "create": "Criar"
+  },
+  "sidebar": {
+    "title": "Menu lateral",
+    "description": "Navegação principal do aplicativo.",
+    "toggle": "Abrir ou recolher o menu"
+  },
+  "nav": {
+    "funil": "Funil",
+    "relatorios": "Relatórios",
+    "configuracoes": "Configurações",
+    "ia": "IA e API",
+    "perfil": "Perfil"
+  },
+  "roles": {
+    "seller": "Vendedor",
+    "supervisor": "Supervisor",
+    "configurator": "Configurador",
+    "developer": "Desenvolvedor",
+    "all": "Todos os papéis"
+  },
+  "user": {
+    "profile": "Perfil",
+    "language": "Idioma",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema escuro",
+    "signOut": "Sair",
+    "signedOut": "Você saiu da sua conta."
+  },
+  "theme": {
+    "toLight": "Mudar para o tema claro",
+    "toDark": "Mudar para o tema escuro"
+  },
+  "shell": {
+    "skip": "Pular para o conteúdo",
+    "homeLabel": "{{appName}}, ir para o funil"
+  },
+  "splash": {
+    "serverError": "Não foi possível falar com o servidor."
+  },
+  "errors": {
+    "csrf": "Sua sessão de segurança expirou. Tente de novo.",
+    "401": "Faça login para continuar.",
+    "403": "Você não tem permissão para esta operação.",
+    "404": "Não encontramos o que você procurou.",
+    "409": "Esta operação conflita com o estado atual.",
+    "generic": "Erro inesperado ({{status}}).",
+    "network": "Sem conexão com o servidor. Verifique sua internet."
+  },
+  "pages": {
+    "badge": "Em breve",
+    "relatorios": {
+      "title": "Relatórios",
+      "description": "Filtre os negócios por período, etapa, tag e origem.",
+      "items": [
+        "Totais de valor e recorrência",
+        "Exportação em CSV"
+      ]
+    },
+    "configuracoes": {
+      "title": "Configurações",
+      "description": "Tudo o que molda o CRM ao jeito da sua equipe.",
+      "items": [
+        "Funis, etapas e formulário do funil",
+        "Tags e origens",
+        "Webhooks com reenvio de entregas"
+      ]
+    },
+    "ia": {
+      "title": "IA e API",
+      "description": "Recursos avançados para desenvolvedores, como o token de API e a IA.",
+      "items": []
+    },
+    "perfil": {
+      "title": "Seu perfil",
+      "description": "Nome, foto, e-mail e senha num só lugar.",
+      "items": [
+        "Troca de e-mail e de senha pedem a senha atual"
+      ]
+    },
+    "notFound": {
+      "title": "Página não encontrada",
+      "description": "O endereço não existe ou mudou de lugar."
+    },
+    "forbidden": {
+      "title": "Você não tem acesso a esta tela",
+      "description": "Peça a um administrador o papel necessário para abri-la."
+    },
+    "funil": {
+      "title": "Funil de negócios",
+      "description": "O quadro com as etapas do seu funil está sendo montado.",
+      "items": [
+        "Arraste os negócios entre as etapas",
+        "Abra o negócio sem sair do quadro",
+        "Ganhe, perca ou reabra com um clique"
+      ]
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "loading": "Loading",
+  "menuLabel": "Menu",
+  "actions": {
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "back": "Back",
+    "backToFunil": "Back to the pipeline",
+    "create": "Create"
+  },
+  "sidebar": {
+    "title": "Side menu",
+    "description": "Main navigation of the app.",
+    "toggle": "Open or collapse the menu"
+  },
+  "nav": {
+    "funil": "Pipeline",
+    "relatorios": "Reports",
+    "configuracoes": "Settings",
+    "ia": "AI & API",
+    "perfil": "Profile"
+  },
+  "roles": {
+    "seller": "Seller",
+    "supervisor": "Supervisor",
+    "configurator": "Configurator",
+    "developer": "Developer",
+    "all": "All roles"
+  },
+  "user": {
+    "profile": "Profile",
+    "language": "Language",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme",
+    "signOut": "Sign out",
+    "signedOut": "You have signed out."
+  },
+  "theme": {
+    "toLight": "Switch to the light theme",
+    "toDark": "Switch to the dark theme"
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "homeLabel": "{{appName}}, go to the pipeline"
+  },
+  "splash": {
+    "serverError": "Could not reach the server."
+  },
+  "errors": {
+    "csrf": "Your security session expired. Please try again.",
+    "401": "Sign in to continue.",
+    "403": "You don't have permission for this operation.",
+    "404": "We couldn't find what you were looking for.",
+    "409": "This operation conflicts with the current state.",
+    "generic": "Unexpected error ({{status}}).",
+    "network": "No connection to the server. Check your internet."
+  },
+  "pages": {
+    "badge": "Coming soon",
+    "relatorios": {
+      "title": "Reports",
+      "description": "Filter deals by period, stage, tag and source.",
+      "items": [
+        "Value and recurring totals",
+        "CSV export"
+      ]
+    },
+    "configuracoes": {
+      "title": "Settings",
+      "description": "Everything that shapes the CRM to your team's way of working.",
+      "items": [
+        "Pipelines, stages and pipeline form",
+        "Tags and sources",
+        "Webhooks with delivery resend"
+      ]
+    },
+    "ia": {
+      "title": "AI & API",
+      "description": "Advanced features for developers, like the API token and AI.",
+      "items": []
+    },
+    "perfil": {
+      "title": "Your profile",
+      "description": "Name, photo, email and password in one place.",
+      "items": [
+        "Changing email or password asks for the current password"
+      ]
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The address doesn't exist or has moved."
+    },
+    "forbidden": {
+      "title": "You don't have access to this screen",
+      "description": "Ask an administrator for the role needed to open it."
+    },
+    "funil": {
+      "title": "Sales pipeline",
+      "description": "The board with your pipeline stages is being built.",
+      "items": [
+        "Drag deals between stages",
+        "Open a deal without leaving the board",
+        "Win, lose or reopen with one click"
+      ]
+    }
+  }
+}

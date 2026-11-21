@@ -75,7 +75,7 @@ describe("api()", () => {
     vi.stubGlobal("fetch", vi.fn(async () => html(403)));
     const error = await api("/auth/login/", { method: "POST", body: {} }).catch((e) => e);
     expect(error.status).toBe(403);
-    expect(error.message).toMatch(/sessão de segurança/i);
+    expect(error.code).toBe("csrf");
   });
 
   it("403 JSON de papel não é repetido", async () => {
@@ -94,5 +94,18 @@ describe("api()", () => {
     expect(handler).toHaveBeenCalledTimes(1);
     await api("/me/", { handle401: false }).catch(() => {});
     expect(handler).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("api() sem rede", () => {
+  it("erro de rede vira ApiError com código network", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    const error = await api("/deals/").catch((e) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.code).toBe("network");
+  });
+
+  it("manda o idioma ativo em Accept-Language", () => {
+    expect(buildRequest("GET").headers["Accept-Language"]).toBeTruthy();
   });
 });
