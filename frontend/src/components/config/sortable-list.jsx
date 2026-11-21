@@ -3,18 +3,19 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { moveItem } from "@/lib/config.js";
 import { cn } from "@/lib/utils";
 
-function Row({ item, index, count, label, dragging, overlay, onMove, children, actions, disabled }) {
+/** Linha só de apresentação: serve à lista e ao DragOverlay (que não pode registrar outro sortable). */
+function RowView({ item, index, count, label, dragging, overlay, onMove, children, actions, disabled, rowRef, style, isDragging, handleProps }) {
   const { t } = useTranslation("config");
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id, disabled });
   return (
     <li
-      ref={overlay ? undefined : setNodeRef}
-      style={overlay ? undefined : { transform: CSS.Transform.toString(transform), transition }}
+      ref={rowRef}
+      style={style}
       className={cn(
         "flex items-center gap-2 rounded-lg border bg-card p-2 pr-3",
         isDragging && !overlay && "opacity-40",
@@ -24,12 +25,12 @@ function Row({ item, index, count, label, dragging, overlay, onMove, children, a
     >
       {!disabled && (
         <Button
-          ref={overlay ? undefined : setActivatorNodeRef}
+          ref={handleProps?.ref}
           variant="ghost"
           size="icon"
           className="size-8 shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
           aria-label={t("sort.handle", { name: label(item) })}
-          {...(overlay ? {} : { ...attributes, ...listeners })}
+          {...handleProps?.attrs}
         >
           <GripVertical />
         </Button>
@@ -47,6 +48,21 @@ function Row({ item, index, count, label, dragging, overlay, onMove, children, a
       )}
       {actions}
     </li>
+  );
+}
+
+function Row({ item, disabled, ...rest }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id, disabled });
+  return (
+    <RowView
+      {...rest}
+      item={item}
+      disabled={disabled}
+      rowRef={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      isDragging={isDragging}
+      handleProps={{ ref: setActivatorNodeRef, attrs: { ...attributes, ...listeners } }}
+    />
   );
 }
 
@@ -91,15 +107,18 @@ export function SortableList({ items, label, onReorder, renderItem, renderAction
           ))}
         </ul>
       </SortableContext>
+      {createPortal(
       <DragOverlay dropAnimation={{ duration: 160 }}>
         {active && (
           <ul>
-            <Row item={active} index={ids.indexOf(active.id)} count={items.length} label={label} overlay onMove={move}>
+            <RowView item={active} index={ids.indexOf(active.id)} count={items.length} label={label} overlay onMove={move}>
               {renderItem(active)}
-            </Row>
+            </RowView>
           </ul>
         )}
-      </DragOverlay>
+      </DragOverlay>,
+        document.body,
+      )}
     </DndContext>
   );
 }
