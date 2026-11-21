@@ -81,13 +81,6 @@
       "description": "Funciones avanzadas para desarrolladores, como el token de API y la IA.",
       "items": []
     },
-    "perfil": {
-      "title": "Tu perfil",
-      "description": "Nombre, foto, correo y contraseña en un solo lugar.",
-      "items": [
-        "Cambiar el correo o la contraseña pide la contraseña actual"
-      ]
-    },
     "notFound": {
       "title": "Página no encontrada",
       "description": "La dirección no existe o cambió de lugar."

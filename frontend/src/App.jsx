@@ -11,7 +11,6 @@ import {
   ForbiddenPage,
   IaPage,
   NotFoundPage,
-  PerfilPage,
   RelatoriosPage,
 } from "@/pages/placeholders.jsx";
 
@@ -19,6 +18,7 @@ import {
 const LoginPage = lazy(() => import("@/pages/login.jsx").then((m) => ({ default: m.LoginPage })));
 const FunilPage = lazy(() => import("@/pages/funil.jsx").then((m) => ({ default: m.FunilPage })));
 const FunilIndex = lazy(() => import("@/pages/funil.jsx").then((m) => ({ default: m.FunilIndex })));
+const PerfilPage = lazy(() => import("@/pages/perfil.jsx").then((m) => ({ default: m.PerfilPage })));
 const DealSheet = lazy(() => import("@/components/funil/deal-sheet.jsx"));
 const AppShell = lazy(() => import("@/components/app-shell.jsx").then((m) => ({ default: m.AppShell })));
 
@@ -75,7 +75,14 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
         <Route index element={<Navigate to="/funil" replace />} />
-        <Route path="perfil" element={<PerfilPage />} />
+        <Route
+          path="perfil"
+          element={
+            <Suspense fallback={<BoardSkeleton />}>
+              <PerfilPage />
+            </Suspense>
+          }
+        />
         <Route element={<RequireRole />}>
           <Route path="funil" element={<FunilIndex />} />
           <Route path="funil/:pipelineId" element={<FunilPage />}>

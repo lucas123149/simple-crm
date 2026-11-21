@@ -1,4 +1,4 @@
-import { BarChart3, Bot, Compass, Settings, UserRound } from "lucide-react";
+import { BarChart3, Bot, Compass, Settings } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,6 @@ import { ComingSoon } from "@/pages/coming-soon.jsx";
 export const RelatoriosPage = () => <ComingSoon icon={BarChart3} page="relatorios" />;
 export const ConfiguracoesPage = () => <ComingSoon icon={Settings} page="configuracoes" />;
 export const IaPage = () => <ComingSoon icon={Bot} page="ia" />;
-export const PerfilPage = () => <ComingSoon icon={UserRound} page="perfil" />;
 
 function Notice({ icon: Icon, page, variant = "default" }) {
   const { t } = useTranslation();

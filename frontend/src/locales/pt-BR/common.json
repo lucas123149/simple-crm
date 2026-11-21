@@ -81,13 +81,6 @@
       "description": "Recursos avançados para desenvolvedores, como o token de API e a IA.",
       "items": []
     },
-    "perfil": {
-      "title": "Seu perfil",
-      "description": "Nome, foto, e-mail e senha num só lugar.",
-      "items": [
-        "Troca de e-mail e de senha pedem a senha atual"
-      ]
-    },
     "notFound": {
       "title": "Página não encontrada",
       "description": "O endereço não existe ou mudou de lugar."

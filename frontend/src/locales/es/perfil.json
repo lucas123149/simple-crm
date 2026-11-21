@@ -1,0 +1,59 @@
+{
+  "photo": {
+    "title": "Foto",
+    "description": "JPG, PNG o WebP de hasta {{max}} MB.",
+    "choose": "Elegir foto",
+    "change": "Cambiar foto",
+    "remove": "Quitar foto",
+    "use": "Usar esta foto",
+    "zoom": "Zoom",
+    "cropHint": "Arrastra la imagen para encuadrarla.",
+    "cropLabel": "Recorte de la foto: arrastra o usa las flechas para encuadrar",
+    "saved": "Foto actualizada.",
+    "removed": "Foto eliminada.",
+    "errors": {
+      "type": "Usa una imagen JPG, PNG o WebP.",
+      "size": "La foto puede pesar como máximo {{max}} MB.",
+      "read": "No pudimos leer esa imagen."
+    }
+  },
+  "name": {
+    "title": "Datos personales",
+    "description": "Cómo aparece tu nombre para el equipo.",
+    "first": "Nombre",
+    "last": "Apellido",
+    "save": "Guardar nombre",
+    "saved": "Nombre actualizado."
+  },
+  "email": {
+    "title": "Correo electrónico",
+    "description": "Correo actual: {{email}}. Para cambiarlo, confirma con tu contraseña actual.",
+    "new": "Nuevo correo",
+    "required": "Indica el nuevo correo.",
+    "submit": "Cambiar correo",
+    "saved": "Correo actualizado."
+  },
+  "password": {
+    "title": "Contraseña",
+    "description": "Usa una contraseña larga y solo tuya. Sigues conectado después de cambiarla.",
+    "current": "Contraseña actual",
+    "currentRequired": "Indica la contraseña actual.",
+    "new": "Nueva contraseña",
+    "newRequired": "Indica la nueva contraseña.",
+    "tooShort": "La nueva contraseña debe tener al menos 8 caracteres.",
+    "hint": "Mínimo 8 caracteres. Las frases largas funcionan mejor.",
+    "confirm": "Confirmar nueva contraseña",
+    "mismatch": "Las contraseñas no coinciden.",
+    "submit": "Cambiar contraseña",
+    "saved": "Contraseña cambiada. Sigues conectado.",
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña",
+    "strength": "Fortaleza",
+    "levels": {
+      "1": "Muy débil",
+      "2": "Débil",
+      "3": "Buena",
+      "4": "Fuerte"
+    }
+  }
+}

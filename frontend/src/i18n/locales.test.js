@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const root = path.resolve(import.meta.dirname, "..");
 const LANGS = ["pt-BR", "en", "es"];
-const NAMESPACES = ["common", "auth", "funil"];
+const NAMESPACES = ["common", "auth", "funil", "perfil"];
 const load = (lang, ns) => JSON.parse(fs.readFileSync(path.join(root, "locales", lang, `${ns}.json`), "utf8"));
 
 function flatten(obj, prefix = "") {
@@ -27,12 +27,17 @@ describe("traduções", () => {
     });
   }
 
-  it("toda chave usada nas telas do funil existe em pt-BR", () => {
-    const keys = new Set(flatten(load("pt-BR", "funil")));
-    const files = [...walk(path.join(root, "components/funil")), path.join(root, "pages/funil.jsx")].filter((f) => f.endsWith(".jsx"));
+  it.each([
+    ["funil", [path.join("components", "funil"), path.join("pages", "funil.jsx")]],
+    ["perfil", [path.join("components", "perfil"), path.join("pages", "perfil.jsx")]],
+  ])("toda chave usada nas telas de %s existe em pt-BR", (ns, dirs) => {
+    const keys = new Set(flatten(load("pt-BR", ns)));
+    const files = dirs.flatMap((d) => (fs.statSync(path.join(root, d)).isDirectory() ? walk(path.join(root, d)) : [path.join(root, d)])).filter((f) => f.endsWith(".jsx"));
     const missing = [];
     for (const file of files) {
       for (const [, key] of fs.readFileSync(file, "utf8").matchAll(/\bt\(\s*["']([A-Za-z0-9_.]+)["']/g)) {
+        const line = fs.readFileSync(file, "utf8").split("\n").find((l) => l.includes(key));
+        if (/ns:\s*"common"/.test(line ?? "")) continue; // chave de outro namespace, pedida explicitamente
         if (!keys.has(key) && !keys.has(`${key}_other`)) missing.push(`${path.basename(file)}: ${key}`);
       }
     }

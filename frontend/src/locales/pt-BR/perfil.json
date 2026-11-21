@@ -1,0 +1,59 @@
+{
+  "photo": {
+    "title": "Foto",
+    "description": "JPG, PNG ou WebP de até {{max}} MB.",
+    "choose": "Escolher foto",
+    "change": "Trocar foto",
+    "remove": "Remover foto",
+    "use": "Usar esta foto",
+    "zoom": "Zoom",
+    "cropHint": "Arraste a imagem para enquadrar.",
+    "cropLabel": "Recorte da foto: arraste ou use as setas para enquadrar",
+    "saved": "Foto atualizada.",
+    "removed": "Foto removida.",
+    "errors": {
+      "type": "Use uma imagem JPG, PNG ou WebP.",
+      "size": "A foto pode ter no máximo {{max}} MB.",
+      "read": "Não foi possível ler essa imagem."
+    }
+  },
+  "name": {
+    "title": "Dados pessoais",
+    "description": "Como seu nome aparece para o time.",
+    "first": "Nome",
+    "last": "Sobrenome",
+    "save": "Salvar nome",
+    "saved": "Nome atualizado."
+  },
+  "email": {
+    "title": "E-mail",
+    "description": "E-mail atual: {{email}}. Para trocar, confirme com a senha atual.",
+    "new": "Novo e-mail",
+    "required": "Informe o novo e-mail.",
+    "submit": "Trocar e-mail",
+    "saved": "E-mail atualizado."
+  },
+  "password": {
+    "title": "Senha",
+    "description": "Use uma senha longa e só sua. Você continua conectado depois de trocar.",
+    "current": "Senha atual",
+    "currentRequired": "Informe a senha atual.",
+    "new": "Nova senha",
+    "newRequired": "Informe a nova senha.",
+    "tooShort": "A nova senha precisa ter pelo menos 8 caracteres.",
+    "hint": "Mínimo de 8 caracteres. Frases longas funcionam melhor.",
+    "confirm": "Confirmar nova senha",
+    "mismatch": "As senhas não conferem.",
+    "submit": "Trocar senha",
+    "saved": "Senha alterada. Você continua conectado.",
+    "show": "Mostrar senha",
+    "hide": "Ocultar senha",
+    "strength": "Força",
+    "levels": {
+      "1": "Muito fraca",
+      "2": "Fraca",
+      "3": "Boa",
+      "4": "Forte"
+    }
+  }
+}

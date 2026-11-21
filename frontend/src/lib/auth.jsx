@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
 import { ensureCsrf, getMe, login, logout, setUnauthorizedHandler } from "@/lib/api.js";
 
-const ME_KEY = ["me"];
+export const ME_KEY = ["me"];
 const AuthContext = createContext(null);
 
 /** Carrega a sessão (`/me/`); `null` = deslogado. 401/403 aqui só significam "sem sessão". */

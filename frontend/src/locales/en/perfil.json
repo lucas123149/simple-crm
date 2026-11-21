@@ -1,0 +1,59 @@
+{
+  "photo": {
+    "title": "Photo",
+    "description": "JPG, PNG or WebP up to {{max}} MB.",
+    "choose": "Choose photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "use": "Use this photo",
+    "zoom": "Zoom",
+    "cropHint": "Drag the image to frame it.",
+    "cropLabel": "Photo crop: drag or use the arrow keys to frame it",
+    "saved": "Photo updated.",
+    "removed": "Photo removed.",
+    "errors": {
+      "type": "Use a JPG, PNG or WebP image.",
+      "size": "The photo can be at most {{max}} MB.",
+      "read": "We couldn't read that image."
+    }
+  },
+  "name": {
+    "title": "Personal details",
+    "description": "How your name appears to the team.",
+    "first": "First name",
+    "last": "Last name",
+    "save": "Save name",
+    "saved": "Name updated."
+  },
+  "email": {
+    "title": "Email",
+    "description": "Current email: {{email}}. To change it, confirm with your current password.",
+    "new": "New email",
+    "required": "Enter the new email.",
+    "submit": "Change email",
+    "saved": "Email updated."
+  },
+  "password": {
+    "title": "Password",
+    "description": "Use a long password that is yours alone. You stay signed in after changing it.",
+    "current": "Current password",
+    "currentRequired": "Enter your current password.",
+    "new": "New password",
+    "newRequired": "Enter the new password.",
+    "tooShort": "The new password must be at least 8 characters.",
+    "hint": "At least 8 characters. Long phrases work best.",
+    "confirm": "Confirm new password",
+    "mismatch": "The passwords don't match.",
+    "submit": "Change password",
+    "saved": "Password changed. You stay signed in.",
+    "show": "Show password",
+    "hide": "Hide password",
+    "strength": "Strength",
+    "levels": {
+      "1": "Very weak",
+      "2": "Weak",
+      "3": "Good",
+      "4": "Strong"
+    }
+  }
+}

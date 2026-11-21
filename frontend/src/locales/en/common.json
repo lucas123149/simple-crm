@@ -81,13 +81,6 @@
       "description": "Advanced features for developers, like the API token and AI.",
       "items": []
     },
-    "perfil": {
-      "title": "Your profile",
-      "description": "Name, photo, email and password in one place.",
-      "items": [
-        "Changing email or password asks for the current password"
-      ]
-    },
     "notFound": {
       "title": "Page not found",
       "description": "The address doesn't exist or has moved."
