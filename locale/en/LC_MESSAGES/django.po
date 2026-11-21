@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 16:29-0300\n"
+"POT-Creation-Date: 2026-11-21 19:39-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -108,6 +108,12 @@ msgstr "The photo can be at most %(max)s MB."
 
 msgid "Use uma imagem JPEG, PNG ou WebP."
 msgstr "Use a JPEG, PNG or WebP image."
+
+msgid "Um usuário não pode ser supervisor de si mesmo."
+msgstr "A user cannot be their own supervisor."
+
+msgid "Esse supervisor está abaixo deste usuário na equipe (ciclo)."
+msgstr "That supervisor is below this user in the team (cycle)."
 
 msgid "Informe o servidor SMTP para habilitar o envio."
 msgstr "Enter the SMTP server to enable sending."

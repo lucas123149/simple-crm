@@ -4,14 +4,14 @@ import csv
 from collections import Counter
 from datetime import date
 
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .models import Deal, FormField
 
-FILTER_PARAMS = ["status", "pipeline", "stage", "tag", "source", "date_field", "date_from", "date_to"]
+FILTER_PARAMS = ["status", "pipeline", "stage", "tag", "source", "date_field", "date_from", "date_to", "team"]
 ORDERING_FIELDS = ["title", "value", "recurring_value", "created_at", "closed_at", "status", "updated_at"]
 DEFAULT_ORDERING = "-created_at"
 
@@ -27,11 +27,17 @@ def _date(value):
         return None
 
 
+def team_filter(supervisor_id):
+    """Equipe = o próprio supervisor + quem tem ele como supervisor direto (um nível)."""
+    return Q(owner_id=supervisor_id) | Q(owner__profile__supervisor_id=supervisor_id)
+
+
 def filter_deals(params):
     """Aplica os filtros de `params` (GET da tela ou query string da API).
 
     status: open|won|lost · pipeline/stage: id · tag: nome · source: id ou nome ·
-    date_field: created (padrão) ou closed · date_from/date_to: AAAA-MM-DD (inclusive).
+    date_field: created (padrão) ou closed · date_from/date_to: AAAA-MM-DD (inclusive) ·
+    team: id do supervisor (negócios dele e de quem tem ele como supervisor direto).
     """
     qs = Deal.objects.select_related("pipeline", "stage", "contact", "source", "owner").prefetch_related("tags")
     if params.get("status") in Deal.Status.values:
@@ -43,6 +49,8 @@ def filter_deals(params):
         qs = qs.filter(tags__name=tag)
     if source := params.get("source"):
         qs = qs.filter(source_id=source) if str(source).isdigit() else qs.filter(source__name=source)
+    if str(params.get("team", "")).isdigit():
+        qs = qs.filter(team_filter(params["team"]))
     field = "closed_at" if params.get("date_field") == "closed" else "created_at"
     if start := _date(params.get("date_from")):
         qs = qs.filter(**{f"{field}__date__gte": start})

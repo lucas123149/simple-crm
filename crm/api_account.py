@@ -20,15 +20,23 @@ from rest_framework.views import APIView
 from .authentication import SessionAuthentication
 from .branding import get_brand
 from .models import Profile
-from .permissions import BASE, IsDeveloper
+from .permissions import BASE, IsConfigurator, IsDeveloper
 from .roles import CONFIGURATOR, DEVELOPER, SELLER, SUPERVISOR
-from .serializers import avatar_url
+from .serializers import avatar_url, user_ref
 
 User = get_user_model()
 ROLES = {"seller": SELLER, "supervisor": SUPERVISOR, "configurator": CONFIGURATOR, "developer": DEVELOPER}
 
 
-class MeSerializer(serializers.ModelSerializer):
+class SupervisorRefMixin(serializers.Serializer):
+    supervisor = serializers.SerializerMethodField(help_text="{id, name} do supervisor direto ou null")
+
+    def get_supervisor(self, user) -> dict | None:
+        profile = getattr(user, "profile", None)
+        return user_ref(profile.supervisor) if profile and profile.supervisor_id else None
+
+
+class MeSerializer(SupervisorRefMixin, serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
     avatar = serializers.SerializerMethodField()
     roles = serializers.SerializerMethodField()
@@ -38,7 +46,7 @@ class MeSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             "id", "username", "first_name", "last_name", "name", "email", "avatar", "is_superuser", "roles",
-            "tour_seen",
+            "tour_seen", "supervisor",
         ]
         read_only_fields = ["id", "username", "email", "is_superuser"]
 
@@ -62,13 +70,13 @@ class MeSerializer(serializers.ModelSerializer):
         return {name: user.has_perm(perm) for name, perm in ROLES.items()}
 
 
-class UserSerializer(serializers.ModelSerializer):
+class UserSerializer(SupervisorRefMixin, serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
     avatar = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "username", "name", "avatar"]
+        fields = ["id", "username", "name", "avatar", "supervisor"]
 
     def get_name(self, user) -> str:
         return user.get_full_name() or user.get_username()
@@ -306,9 +314,36 @@ class TokenView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class UserSupervisorSerializer(serializers.Serializer):
+    supervisor = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.filter(is_active=True), allow_null=True, help_text="ID do supervisor ou null"
+    )
+
+    def validate_supervisor(self, value):
+        profile = Profile.objects.filter(user=self.context["user"]).first() or Profile(user=self.context["user"])
+        if problem := profile.supervisor_error(value.pk if value else None):
+            raise serializers.ValidationError(problem)
+        return value
+
+
 class UserViewSet(viewsets.ReadOnlyModelViewSet):
-    """Usuários ativos (para escolher o responsável de um negócio)."""
+    """Usuários ativos (para escolher o responsável de um negócio). PATCH só troca o supervisor."""
 
     permission_classes = BASE
     serializer_class = UserSerializer
-    queryset = User.objects.filter(is_active=True).select_related("profile").order_by("first_name", "username")
+    queryset = (
+        User.objects.filter(is_active=True)
+        .select_related("profile__supervisor__profile")
+        .order_by("first_name", "username")
+    )
+
+    @extend_schema(request=UserSupervisorSerializer, responses=UserSerializer)
+    def partial_update(self, request, pk=None):
+        """Define o supervisor direto (papel Configurador). Não altera papéis nem permissões."""
+        if not IsConfigurator().has_permission(request, self):
+            self.permission_denied(request, message=IsConfigurator.message)
+        user = self.get_object()
+        serializer = UserSupervisorSerializer(data=request.data, context={"user": user})
+        serializer.is_valid(raise_exception=True)
+        Profile.objects.update_or_create(user=user, defaults={"supervisor": serializer.validated_data["supervisor"]})
+        return Response(UserSerializer(self.get_queryset().get(pk=user.pk)).data)

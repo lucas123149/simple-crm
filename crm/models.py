@@ -386,12 +386,30 @@ class Profile(models.Model):
     )
     # O front marca quando o usuário já viu o tour de boas-vindas.
     tour_seen = models.BooleanField("já viu o tour", default=False)
+    # Supervisor direto (equipe). Só organiza relatórios/painel (filtro team); não muda permissões.
+    supervisor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="team_profiles", verbose_name="supervisor",
+    )
 
     class Meta:
         verbose_name = "perfil"
 
     def __str__(self):
         return f"Perfil de {self.user}"
+
+    def supervisor_error(self, supervisor_id):
+        """Mensagem de erro se o supervisor criaria um ciclo (o próprio usuário ou alguém da equipe dele)."""
+        if supervisor_id == self.user_id:
+            return _("Um usuário não pode ser supervisor de si mesmo.")
+        seen = set()
+        current = supervisor_id
+        while current is not None and current not in seen:
+            if current == self.user_id:
+                return _("Esse supervisor está abaixo deste usuário na equipe (ciclo).")
+            seen.add(current)
+            current = Profile.objects.filter(user_id=current).values_list("supervisor_id", flat=True).first()
+        return None
 
 
 class EmailSettings(models.Model):

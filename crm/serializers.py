@@ -116,6 +116,10 @@ def avatar_url(user):
     return profile.avatar.url if profile and profile.avatar else None
 
 
+def user_ref(user):
+    return {"id": user.pk, "name": user.get_full_name() or user.get_username()} if user else None
+
+
 class DealSerializer(serializers.ModelSerializer):
     tags = TagNamesField(many=True, required=False)
     source = SourceNameField(required=False, allow_null=True, help_text="Nome da origem; criada se não existir")

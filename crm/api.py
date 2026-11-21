@@ -59,6 +59,7 @@ FILTER_PARAMETERS = [
     OpenApiParameter("date_field", str, enum=["created", "closed"], description="Campo do período (padrão: created)"),
     OpenApiParameter("date_from", str, description="AAAA-MM-DD"),
     OpenApiParameter("date_to", str, description="AAAA-MM-DD"),
+    OpenApiParameter("team", int, description="ID do supervisor: negócios dele e da equipe direta"),
 ]
 ORDERING_PARAMETER = OpenApiParameter(
     "ordering", str, enum=[*ORDERING_FIELDS, *(f"-{f}" for f in ORDERING_FIELDS)],
