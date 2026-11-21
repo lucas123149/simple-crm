@@ -1,0 +1,38 @@
+{
+  "actions": {
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "retry": "Tentar de novo",
+    "create": "Criar",
+    "edit": "Editar",
+    "copy": "Copiar"
+  },
+  "sort": {
+    "handle": "Arrastar para reordenar: {{name}}",
+    "up": "Subir {{name}}",
+    "down": "Descer {{name}}",
+    "listLabel": "Lista reordenável",
+    "instructions": "Para reordenar com o teclado, pressione Espaço para pegar o item, use as setas para mover e Espaço para soltar. Esc cancela.",
+    "picked": "{{name}} pego, posição {{position}} de {{total}}.",
+    "over": "{{name}} na posição {{position}} de {{total}}.",
+    "dropped": "{{name}} solto na posição {{position}} de {{total}}.",
+    "cancelled": "{{name}} voltou ao lugar."
+  },
+  "delete": {
+    "inUse": "Não é possível excluir: está em uso",
+    "failed": "Não foi possível excluir"
+  },
+  "color": {
+    "invalid": "Use um hex como #16a34a."
+  },
+  "chips": {
+    "list": "Opções",
+    "remove": "Remover {{name}}"
+  },
+  "states": {
+    "loading": "Carregando",
+    "errorTitle": "Não foi possível carregar",
+    "errorText": "Verifique a conexão e tente de novo."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "retry": "Try again",
+    "create": "Create",
+    "edit": "Edit",
+    "copy": "Copy"
+  },
+  "sort": {
+    "handle": "Drag to reorder: {{name}}",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "listLabel": "Reorderable list",
+    "instructions": "To reorder with the keyboard, press Space to pick up the item, use the arrow keys to move it and Space to drop it. Esc cancels.",
+    "picked": "{{name}} picked up, position {{position}} of {{total}}.",
+    "over": "{{name}} at position {{position}} of {{total}}.",
+    "dropped": "{{name}} dropped at position {{position}} of {{total}}.",
+    "cancelled": "{{name}} returned to its place."
+  },
+  "delete": {
+    "inUse": "Can't delete: it is in use",
+    "failed": "Couldn't delete"
+  },
+  "color": {
+    "invalid": "Use a hex like #16a34a."
+  },
+  "chips": {
+    "list": "Options",
+    "remove": "Remove {{name}}"
+  },
+  "states": {
+    "loading": "Loading",
+    "errorTitle": "Couldn't load",
+    "errorText": "Check your connection and try again."
+  }
+}

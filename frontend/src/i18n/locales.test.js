@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const root = path.resolve(import.meta.dirname, "..");
 const LANGS = ["pt-BR", "en", "es"];
-const NAMESPACES = ["common", "auth", "funil", "perfil"];
+const NAMESPACES = ["common", "auth", "funil", "perfil", "config"];
 const load = (lang, ns) => JSON.parse(fs.readFileSync(path.join(root, "locales", lang, `${ns}.json`), "utf8"));
 
 function flatten(obj, prefix = "") {
@@ -30,9 +30,10 @@ describe("traduções", () => {
   it.each([
     ["funil", [path.join("components", "funil"), path.join("pages", "funil.jsx")]],
     ["perfil", [path.join("components", "perfil"), path.join("pages", "perfil.jsx")]],
+    ["config", [path.join("components", "config"), path.join("pages", "config")]],
   ])("toda chave usada nas telas de %s existe em pt-BR", (ns, dirs) => {
     const keys = new Set(flatten(load("pt-BR", ns)));
-    const files = dirs.flatMap((d) => (fs.statSync(path.join(root, d)).isDirectory() ? walk(path.join(root, d)) : [path.join(root, d)])).filter((f) => f.endsWith(".jsx"));
+    const files = dirs.flatMap((d) => (fs.existsSync(path.join(root, d)) && fs.statSync(path.join(root, d)).isDirectory() ? walk(path.join(root, d)) : [path.join(root, d)])).filter((f) => f.endsWith(".jsx") && fs.existsSync(f));
     const missing = [];
     for (const file of files) {
       for (const [, key] of fs.readFileSync(file, "utf8").matchAll(/\bt\(\s*["']([A-Za-z0-9_.]+)["']/g)) {
