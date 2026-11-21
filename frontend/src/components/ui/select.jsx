@@ -64,6 +64,7 @@ function SelectContent({
         )}
         position={position}
         align={align}
+        collisionPadding={8}
         {...props}
       >
         <SelectScrollUpButton />

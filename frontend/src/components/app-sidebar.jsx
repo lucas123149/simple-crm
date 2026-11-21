@@ -128,12 +128,12 @@ export function AppSidebar() {
   const { t } = useTranslation();
   const { me } = useAuth();
   const { pathname } = useLocation();
-  const { setOpenMobile, state } = useSidebar();
+  const { setOpenMobile, state, isMobile } = useSidebar();
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <Link to="/funil" aria-label={t("shell.homeLabel", { appName: brand.name })} className="flex h-10 items-center px-2" onClick={() => setOpenMobile(false)}>
+        <Link to="/funil" aria-label={t("shell.homeLabel", { appName: brand.name })} className="flex h-10 items-center px-2 coarse:min-h-11" onClick={() => setOpenMobile(false)}>
           {state === "collapsed" ? <LogoMark className="size-7" /> : <Logo />}
         </Link>
       </SidebarHeader>
@@ -159,7 +159,7 @@ export function AppSidebar() {
       <SidebarFooter>
         <UserMenu />
       </SidebarFooter>
-      <SidebarRail />
+      {!isMobile && <SidebarRail />}
     </Sidebar>
   );
 }

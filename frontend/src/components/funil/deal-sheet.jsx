@@ -238,7 +238,7 @@ export default function DealSheet() {
 
   return (
     <Sheet open={open} onOpenChange={(next) => !next && close()}>
-      <SheetContent className="w-full gap-0 p-0 sm:max-w-2xl" aria-describedby="deal-description">
+      <SheetContent className="w-full gap-0 p-0 short:overflow-y-auto sm:max-w-2xl" aria-describedby="deal-description">
         <SheetHeader className="relative gap-2 border-b p-4 pr-12 text-left">
           {burst > 0 && <WinBurst key={burst} />}
           {loading ? (
@@ -321,7 +321,7 @@ export default function DealSheet() {
         )}
 
         {!failed && (
-          <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">
+          <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0 short:flex-none">
             <TabsList className="mx-4 mt-3 self-start">
               <TabsTrigger value="details">{t("tabs.details")}</TabsTrigger>
               {formFields.length > 0 && (
@@ -333,7 +333,7 @@ export default function DealSheet() {
               {!create && <TabsTrigger value="timeline">{t("tabs.timeline")}</TabsTrigger>}
             </TabsList>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 short:flex-none short:overflow-visible">
               {loading || !draft ? (
                 <div className="flex flex-col gap-4" aria-hidden="true">
                   {[0, 1, 2, 3].map((i) => (
@@ -361,7 +361,7 @@ export default function DealSheet() {
         )}
 
         {canEdit && !failed && draft && tab !== "timeline" && (
-          <SheetFooter className="flex-row items-center justify-between gap-2 border-t p-3">
+          <SheetFooter className="flex-row items-center justify-between gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] short:sticky short:bottom-0 short:bg-background">
             <span className="text-xs text-muted-foreground" aria-live="polite">
               {dirty ? t("deal.unsaved") : ""}
             </span>

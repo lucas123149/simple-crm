@@ -33,7 +33,7 @@ export function AppShell() {
       </a>
       <AppSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur md:px-5">
+        <header className="sticky top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b bg-background/80 px-3 pt-[env(safe-area-inset-top)] backdrop-blur md:px-5">
           <SidebarTrigger aria-label={t("sidebar.toggle")} data-tour="menu-toggle" />
           <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-5" />
           <h1 className="text-sm font-semibold tracking-tight">{t(titleKeyFor(pathname))}</h1>
@@ -41,7 +41,7 @@ export function AppShell() {
             <ThemeToggle />
           </div>
         </header>
-        <main id="conteudo" tabIndex={-1} className="flex min-w-0 flex-1 flex-col p-4 outline-none md:p-6">
+        <main id="conteudo" tabIndex={-1} className="flex min-w-0 flex-1 flex-col p-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none md:p-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <div key={pathname.split("/")[1]} className="animate-crm-rise flex min-w-0 flex-1 flex-col">
             <Outlet />
           </div>
