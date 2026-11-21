@@ -77,3 +77,23 @@ button.link.danger-link { color: #dc2626; margin-left: 8px; }
 input[type=color] { padding: 2px; width: 44px; height: 32px; }
 .errorlist { color: #b91c1c; margin: 0; padding-left: 16px; }
 .field-form textarea { min-width: 220px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; overflow-y: auto; z-index: 50; }
+.modal { background: #fff; border-radius: 10px; width: min(1100px, 100%); padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.deal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.deal-head h1 { margin: 0 0 4px; }
+.deal-panel .close { display: none; font-size: 18px; color: #475569; }
+.modal .deal-panel .close { display: inline; }
+.deal-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; }
+@media (max-width: 800px) { .deal-body { grid-template-columns: 1fr; } }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field.wide { grid-column: 1 / -1; }
+.field label { color: #475569; font-size: 12px; font-weight: 600; }
+.field.has-error input, .field.has-error select { border-color: #dc2626; }
+.field div > div { display: inline-flex; margin-right: 12px; }
+.field ul.errorlist { padding-left: 0; list-style: none; font-size: 12px; }
+.actions { margin-top: 14px; }
+.notice { background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 6px; margin: 0 0 10px; }
+.error-box { background: #fee2e2; color: #991b1b; padding: 8px 12px; border-radius: 6px; margin: 0 0 10px; }
+.deal-timeline .note-form { flex-direction: column; align-items: stretch; }
+.page-panel { max-width: 1100px; }

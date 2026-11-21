@@ -1,6 +1,7 @@
 from django import forms
 
-from .models import FormField, Pipeline, Source, Stage, Tag, WebhookEndpoint
+from .models import Contact, Deal, FormField, Pipeline, Source, Stage, Tag, WebhookEndpoint
+from .pipeline_form import add_fields, collect
 from .webhooks import EVENTS
 
 COLOR = forms.TextInput(attrs={"type": "color"})
@@ -48,3 +49,42 @@ class FormFieldForm(forms.ModelForm):
         model = FormField
         fields = ["label", "type", "options", "required"]
         widgets = {"options": forms.Textarea(attrs={"rows": 3, "placeholder": "Uma opção por linha (só para seleção)"})}
+
+
+class DealForm(forms.ModelForm):
+    """Negócio + campos do formulário do funil (prefixo form_)."""
+
+    class Meta:
+        model = Deal
+        fields = ["title", "contact", "stage", "source", "phone", "email", "value", "recurring_value", "owner", "tags"]
+        widgets = {
+            "tags": forms.CheckboxSelectMultiple,
+            "phone": forms.TextInput(attrs={"placeholder": "+5511999990000"}),
+        }
+
+    def __init__(self, *args, pipeline, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pipeline = pipeline
+        self.fields["stage"].queryset = pipeline.stages.all()
+        self.fields["stage"].empty_label = None
+        self.fields["contact"].queryset = Contact.objects.order_by("name")
+        for name in ("value", "recurring_value"):
+            self.fields[name].required = False
+        self.standard_names = list(self.fields)
+        self.pipeline_pairs = add_fields(self, pipeline)
+
+    def standard_fields(self):
+        return [self[name] for name in self.standard_names]
+
+    def pipeline_fields(self):
+        return [self[name] for _, name in self.pipeline_pairs]
+
+    def clean_value(self):
+        return self.cleaned_data.get("value") or 0
+
+    def clean_recurring_value(self):
+        return self.cleaned_data.get("recurring_value") or 0
+
+    def save(self, commit=True):
+        self.instance.form_data = collect(self.pipeline_pairs, self.cleaned_data, previous=self.instance.form_data)
+        return super().save(commit=commit)

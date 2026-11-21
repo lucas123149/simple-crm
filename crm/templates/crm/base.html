@@ -26,6 +26,11 @@
     {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
     {% block content %}{% endblock %}
   </main>
+  <div id="modal"></div>
+  <script>
+    function closeModal() { document.getElementById("modal").innerHTML = ""; }
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

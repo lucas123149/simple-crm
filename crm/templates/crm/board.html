@@ -14,20 +14,15 @@
   </form>
   {% if pipeline and perms.crm.change_pipeline %}<a href="{% url 'pipeline_edit' pipeline.id %}">Editar funil</a>{% endif %}
   {% if pipeline %}
-  <form method="post" action="{% url 'deal_create' %}" class="inline">
-    {% csrf_token %}
-    <input type="hidden" name="pipeline" value="{{ pipeline.id }}">
-    <input name="title" placeholder="Novo negócio" required>
-    <input name="value" type="number" step="0.01" min="0" placeholder="Valor (R$)">
-    <button>Adicionar</button>
-  </form>
+  <button hx-get="{% url 'deal_new' %}?pipeline={{ pipeline.id }}" hx-target="#modal">+ Novo negócio</button>
   {% endif %}
 </div>
 
 {% if not pipeline %}
 <p class="empty">Nenhum funil cadastrado.{% if perms.crm.change_pipeline %} Crie um em <a href="{% url 'config' %}">Configurações</a>{% else %} Peça a um gestor para criar um{% endif %} ou rode <code>python manage.py seed_demo</code>.</p>
 {% else %}
-<div id="board" class="board" data-move-url="{% url 'deal_move' %}">
+<div id="board" class="board" data-move-url="{% url 'deal_move' %}"
+     hx-get="{{ request.get_full_path }}" hx-trigger="dealsChanged from:body" hx-select="#board" hx-swap="outerHTML">
   {% for col in columns %}
   <section class="column">
     <header style="border-top-color: {{ col.stage.color }}">
@@ -37,9 +32,9 @@
     <div class="cards" data-stage-id="{{ col.stage.id }}">
       {% for deal in col.deals %}
       <article class="card" data-deal-id="{{ deal.id }}">
-        <a href="{% url 'deal_detail' deal.id %}">{{ deal.title }}</a>
-        <div class="muted">{{ deal.contact.name|default:"sem contato" }}</div>
-        <div>R$ {{ deal.value }}</div>
+        <a href="{% url 'deal_detail' deal.id %}" hx-get="{% url 'deal_detail' deal.id %}" hx-target="#modal">{{ deal.title }}</a>
+        <div class="muted">{{ deal.contact.name|default:"sem contato" }}{% if deal.source %} · {{ deal.source.name }}{% endif %}</div>
+        <div>R$ {{ deal.value }}{% if deal.recurring_value %} <span class="muted">+ R$ {{ deal.recurring_value }}/mês</span>{% endif %}</div>
         <div class="tags">{% include "crm/_tags.html" with tags=deal.tags.all %}</div>
       </article>
       {% endfor %}

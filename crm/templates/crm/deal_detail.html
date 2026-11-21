@@ -1,33 +1,8 @@
 {% extends "crm/base.html" %}
-{% block title %}{{ deal.title }} · simple-crm{% endblock %}
+{% block title %}{% if deal.pk %}{{ deal.title }}{% else %}Novo negócio{% endif %} · simple-crm{% endblock %}
 {% block content %}
-<p><a href="{% url 'board' %}?pipeline={{ deal.pipeline_id }}">← Funil</a></p>
-<div class="detail">
-  <section class="panel">
-    <h1>{{ deal.title }}</h1>
-    {% include "crm/_deal_status.html" %}
-    <dl>
-      <dt>Valor</dt><dd>R$ {{ deal.value }}</dd>
-      <dt>Funil</dt><dd>{{ deal.pipeline.name }}</dd>
-      <dt>Contato</dt><dd>{% if deal.contact %}<a href="{% url 'contact_detail' deal.contact.id %}">{{ deal.contact.name }}</a>{% else %}—{% endif %}</dd>
-      <dt>Responsável</dt><dd>{{ deal.owner.get_username|default:"—" }}</dd>
-      <dt>Tags</dt><dd>{% include "crm/_tags.html" with tags=deal.tags.all %}</dd>
-    </dl>
-    <form method="post" action="{% url 'deal_move' %}" class="inline">
-      {% csrf_token %}
-      <input type="hidden" name="deal" value="{{ deal.id }}">
-      <input type="hidden" name="next" value="{% url 'deal_detail' deal.id %}">
-      <select name="stage">
-        {% for s in stages %}<option value="{{ s.id }}" {% if s.id == deal.stage_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
-      </select>
-      <button>Mudar etapa</button>
-    </form>
-    {% if user.is_staff %}<p><a href="{% url 'admin:crm_deal_change' deal.id %}">Editar no admin</a></p>{% endif %}
-  </section>
-  <section class="panel grow">
-    <h2>Atividades</h2>
-    {% include "crm/_note_form.html" %}
-    {% include "crm/_timeline.html" %}
-  </section>
-</div>
+<p><a href="{% url 'board' %}?pipeline={{ form.pipeline.id }}">← Funil</a></p>
+<section class="panel page-panel">
+  {% include "crm/_deal_panel.html" %}
+</section>
 {% endblock %}

@@ -1,4 +1,4 @@
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from .forms import DealForm
 from .models import Activity, Contact, Deal, Pipeline, Stage, Tag
 from .pipeline_form import error_message
 
@@ -30,7 +31,7 @@ def board(request):
     if pipeline:
         deals = (
             Deal.objects.filter(pipeline=pipeline, status=Deal.Status.OPEN)
-            .select_related("contact")
+            .select_related("contact", "source")
             .prefetch_related("tags")
         )
         if tag:
@@ -67,42 +68,76 @@ def deal_move(request):
     return HttpResponse(status=204)
 
 
+def _render_deal(request, deal, form=None, notice="", error="", status=200):
+    """Painel do negócio: fragmento do modal (HTMX) ou página inteira (link direto)."""
+    pipeline = deal.pipeline if deal.pk else deal.stage.pipeline
+    context = {
+        "deal": deal,
+        "form": form or DealForm(instance=deal, pipeline=pipeline),
+        "notice": notice,
+        "error": error,
+    }
+    if deal.pk:
+        context["activities"] = deal.activities.select_related("author")
+        context["note_url"] = f"/negocios/{deal.id}/nota/"
+    template = "crm/_deal_modal.html" if request.headers.get("HX-Request") else "crm/deal_detail.html"
+    response = render(request, template, context, status=status)
+    if notice:
+        response["HX-Trigger"] = "dealsChanged"  # o kanban se atualiza sozinho
+    return response
+
+
+def _deal_or_404(pk):
+    return get_object_or_404(
+        Deal.objects.select_related("contact", "stage", "pipeline", "owner", "source").prefetch_related("tags"), pk=pk
+    )
+
+
 @login_required
-@require_POST
-def deal_create(request):
-    pipeline = get_object_or_404(Pipeline, pk=request.POST.get("pipeline"))
+def deal_new(request):
+    """Novo negócio no modal, já com o formulário do funil."""
+    pipeline_id = request.POST.get("pipeline") or request.GET.get("pipeline")
+    pipeline = get_object_or_404(Pipeline, pk=pipeline_id if str(pipeline_id).isdigit() else 0)
     stage = pipeline.stages.first()
-    title = request.POST.get("title", "").strip()
-    if problem := error_message(pipeline, {}):
-        messages.error(request, problem)
-    elif stage and title:
-        try:
-            value = Decimal(request.POST.get("value") or 0)
-        except InvalidOperation:
-            value = Decimal(0)
-        Deal.objects.create(title=title, stage=stage, value=value, owner=request.user)
-    return redirect(f"/funil/?pipeline={pipeline.id}")
+    if stage is None:
+        return HttpResponse("O funil não tem etapas.", status=400)
+    deal = Deal(stage=stage, owner=request.user)
+    if request.method == "POST":
+        form = DealForm(request.POST, instance=deal, pipeline=pipeline)
+        if form.is_valid():
+            deal = form.save(commit=False)
+            deal.owner = deal.owner or request.user
+            deal.save()
+            form.save_m2m()
+            if not request.headers.get("HX-Request"):
+                return redirect(f"/funil/?pipeline={pipeline.id}")
+            return _render_deal(request, _deal_or_404(deal.pk), notice="Negócio criado.")
+        return _render_deal(request, deal, form=form)
+    return _render_deal(request, deal, form=DealForm(instance=deal, pipeline=pipeline, initial={"stage": stage}))
 
 
 @login_required
 def deal_detail(request, pk):
-    deal = get_object_or_404(Deal.objects.select_related("contact", "stage", "pipeline", "owner"), pk=pk)
-    return render(
-        request,
-        "crm/deal_detail.html",
-        {
-            "deal": deal,
-            "stages": deal.pipeline.stages.all(),
-            "activities": deal.activities.select_related("author"),
-            "note_url": f"/negocios/{deal.id}/nota/",
-        },
-    )
+    return _render_deal(request, _deal_or_404(pk))
+
+
+@login_required
+@require_POST
+def deal_edit(request, pk):
+    deal = _deal_or_404(pk)
+    form = DealForm(request.POST, instance=deal, pipeline=deal.pipeline)
+    if not form.is_valid():
+        return _render_deal(request, deal, form=form, error="Corrija os campos destacados.")
+    deal._actor = request.user
+    form.save()
+    return _render_deal(request, _deal_or_404(pk), notice="Alterações salvas.")
 
 
 @login_required
 @require_POST
 def deal_status(request, pk, action):
-    deal = get_object_or_404(Deal.objects.select_related("stage"), pk=pk)
+    deal = _deal_or_404(pk)
+    labels = {"ganhar": "Negócio marcado como ganho.", "perder": "Negócio marcado como perdido.", "reabrir": "Negócio reaberto."}
     try:
         if action == "ganhar":
             deal.mark_won(actor=request.user)
@@ -111,7 +146,13 @@ def deal_status(request, pk, action):
         else:
             deal.reopen(actor=request.user)
     except ValidationError as exc:
+        if request.headers.get("HX-Request"):
+            return _render_deal(request, deal, error=" ".join(exc.messages))
         messages.error(request, " ".join(exc.messages))
+        return redirect("deal_detail", pk=deal.pk)
+    if request.headers.get("HX-Request"):
+        return _render_deal(request, _deal_or_404(pk), notice=labels[action])
+    messages.success(request, labels[action])
     return redirect("deal_detail", pk=deal.pk)
 
 
