@@ -1,5 +1,4 @@
 import { AlertCircle, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
-import { m } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router";
@@ -34,28 +33,25 @@ function BrandPanel() {
         </div>
         <div className="flex gap-3" aria-hidden="true">
           {PITCH.map((column, c) => (
-            <m.div
+            <div
               key={column.key}
-              className="flex w-36 flex-col gap-2 rounded-xl bg-white/10 p-2.5 ring-1 ring-white/20 backdrop-blur-sm"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 + c * 0.1, duration: 0.4, ease: "easeOut" }}
+              className="animate-crm-rise flex w-36 flex-col gap-2 rounded-xl bg-white/10 p-2.5 ring-1 ring-white/20 backdrop-blur-sm [--rise:18px]"
+              style={{ animationDelay: `${150 + c * 100}ms` }}
             >
               <div className="flex items-center gap-1.5 text-xs font-medium text-white">
                 <span className={`size-2 rounded-full ${column.color}`} />
                 {t(column.key)}
               </div>
               {column.deals.map((deal, d) => (
-                <m.div
+                <div
                   key={deal}
-                  className="rounded-lg bg-white/90 px-2.5 py-2 text-xs font-medium text-slate-800 shadow-sm"
-                  animate={{ y: [0, -3, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, delay: c * 0.5 + d * 0.8, ease: "easeInOut" }}
+                  className="animate-crm-float rounded-lg bg-white/90 px-2.5 py-2 text-xs font-medium text-slate-800 shadow-sm"
+                  style={{ animationDelay: `${c * 500 + d * 800}ms` }}
                 >
                   {deal}
-                </m.div>
+                </div>
               ))}
-            </m.div>
+            </div>
           ))}
         </div>
       </div>
@@ -116,12 +112,7 @@ export function LoginPage() {
           <LanguageButton />
           <ThemeToggle />
         </div>
-        <m.div
-          className="flex w-full max-w-sm flex-col gap-8"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-        >
+        <div className="animate-crm-rise flex w-full max-w-sm flex-col gap-8 [--rise:12px]">
           <Logo className="lg:hidden" />
           <div className="flex flex-col gap-1.5">
             <h1 className="text-2xl font-semibold tracking-tight">{t("welcome")}</h1>
@@ -130,16 +121,12 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
             {formError && (
-              <m.div
-                key={shakes}
-                animate={{ x: [0, -8, 8, -5, 5, 0] }}
-                transition={{ duration: 0.4 }}
-              >
+              <div key={shakes} className="animate-crm-shake">
                 <Alert variant="destructive" role="alert">
                   <AlertCircle />
                   <AlertDescription>{formError}</AlertDescription>
                 </Alert>
-              </m.div>
+              </div>
             )}
             <FieldGroup>
               <Field data-invalid={!!fieldErrors.username || undefined}>
@@ -200,7 +187,7 @@ export function LoginPage() {
               {busy ? t("submitting") : t("submit")}
             </Button>
           </form>
-        </m.div>
+        </div>
       </main>
     </div>
   );

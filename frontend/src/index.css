@@ -179,3 +179,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Animações simples em CSS puro (sem custo de JS). Só rodam se a pessoa não pediu menos movimento. */
+@keyframes crm-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes crm-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes crm-rise { from { opacity: 0; transform: translateY(var(--rise, 8px)); } to { opacity: 1; transform: none; } }
+@utility animate-crm-float { animation: crm-float 4s ease-in-out infinite; }
+@utility animate-crm-shake { animation: crm-shake 0.4s; }
+@utility animate-crm-rise { animation: crm-rise 0.3s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-crm-float, .animate-crm-shake, .animate-crm-rise { animation: none; }
+}

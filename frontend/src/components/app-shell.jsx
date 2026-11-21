@@ -1,4 +1,3 @@
-import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -41,15 +40,9 @@ export function AppShell() {
           </div>
         </header>
         <main id="conteudo" tabIndex={-1} className="flex flex-1 flex-col p-4 outline-none md:p-6">
-          <m.div
-            key={pathname.split("/")[1]}
-            className="flex flex-1 flex-col"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-          >
+          <div key={pathname.split("/")[1]} className="animate-crm-rise flex flex-1 flex-col">
             <Outlet />
-          </m.div>
+          </div>
         </main>
       </SidebarInset>
     </SidebarProvider>

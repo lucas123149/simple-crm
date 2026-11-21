@@ -2,6 +2,7 @@ import { KanbanSquare, Plus, Search, SearchX, X } from "lucide-react";
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, Outlet, useNavigate, useParams } from "react-router";
+import { MotionRoot } from "@/components/motion-root";
 import { BoardSkeleton } from "@/components/funil/board-skeleton";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -76,6 +77,7 @@ export function FunilPage() {
   const boardEmpty = dealsQuery.isSuccess && everyDealCount === 0;
 
   return (
+    <MotionRoot>
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Select value={pipelineId} onValueChange={(id) => navigate(`/funil/${id}`)}>
@@ -208,5 +210,6 @@ export function FunilPage() {
 
       <Outlet context={{ pipeline, canEdit, tagColors }} />
     </div>
+    </MotionRoot>
   );
 }
