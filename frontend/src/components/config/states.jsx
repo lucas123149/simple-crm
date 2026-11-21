@@ -58,7 +58,7 @@ export function SectionHeader({ title, description, children }) {
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
       </div>
-      {children && <div className="flex shrink-0 items-center gap-2">{children}</div>}
+      {children && <div className="flex max-w-full flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }

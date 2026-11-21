@@ -29,7 +29,7 @@ export function ConfigLayout() {
                 to={{ pathname: `/configuracoes/${path}`, search }}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap coarse:min-h-11 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                   )
                 }

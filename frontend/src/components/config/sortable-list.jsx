@@ -17,7 +17,7 @@ function RowView({ item, index, count, label, dragging, overlay, onMove, childre
       ref={rowRef}
       style={style}
       className={cn(
-        "flex items-center gap-2 rounded-lg border bg-card p-2 pr-3",
+        "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border bg-card p-2 pr-3",
         isDragging && !overlay && "opacity-40",
         overlay && "shadow-lg ring-2 ring-primary/40",
         dragging && !isDragging && "transition-colors",
@@ -35,9 +35,9 @@ function RowView({ item, index, count, label, dragging, overlay, onMove, childre
           <GripVertical />
         </Button>
       )}
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-32 flex-1 basis-32">{children}</div>
       {!disabled && (
-        <div className="flex shrink-0 items-center">
+        <div className="ml-auto flex shrink-0 items-center">
           <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" disabled={index === 0} onClick={() => onMove(index, index - 1)} aria-label={t("sort.up", { name: label(item) })}>
             <ArrowUp />
           </Button>
@@ -46,7 +46,7 @@ function RowView({ item, index, count, label, dragging, overlay, onMove, childre
           </Button>
         </div>
       )}
-      {actions}
+      {actions && <div className="flex shrink-0 items-center">{actions}</div>}
     </li>
   );
 }

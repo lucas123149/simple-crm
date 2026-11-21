@@ -30,7 +30,7 @@ export function ColorPicker({ id, value, onChange, label }) {
               aria-checked={selected}
               aria-label={color}
               onClick={() => onChange(color)}
-              className={cn("grid size-7 place-items-center rounded-full ring-offset-2 ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring", selected && "ring-2 ring-foreground/60")}
+              className={cn("grid size-7 place-items-center rounded-full coarse:size-11 ring-offset-2 ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring", selected && "ring-2 ring-foreground/60")}
               style={{ backgroundColor: color, color: readableOn(color) }}
             >
               {selected && <Check className="size-4" aria-hidden="true" />}

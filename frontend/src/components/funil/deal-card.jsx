@@ -53,7 +53,7 @@ export function DealCardView({ deal, tagColors, dragging = false, className, ...
           {deal.tags?.length > 3 && <span className="text-xs text-muted-foreground">+{deal.tags.length - 3}</span>}
         </div>
         <span title={deal.owner_name || t("card.unassigned")} className="shrink-0">
-          <UserAvatar me={{ avatar: deal.owner_avatar, name: deal.owner_name || "?" }} className="size-6 text-[10px]" />
+          <UserAvatar me={{ avatar: deal.owner_avatar, name: deal.owner_name || "?" }} className="size-6 text-xs" />
         </span>
       </div>
     </div>

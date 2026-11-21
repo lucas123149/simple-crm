@@ -35,7 +35,7 @@ export function TagInput({ id, value, onChange, suggestions = [], colors = {}, d
           <span key={name} className="inline-flex items-center gap-0.5">
             <TagChip name={name} color={colors[name]} />
             {!disabled && (
-              <button type="button" className="rounded-full p-0.5 text-muted-foreground hover:text-foreground" aria-label={t("deal.removeTag", { name })} onClick={() => remove(name)}>
+              <button type="button" className="touch-halo rounded-full p-0.5 text-muted-foreground hover:text-foreground" aria-label={t("deal.removeTag", { name })} onClick={() => remove(name)}>
                 <X className="size-3" />
               </button>
             )}
@@ -54,7 +54,7 @@ export function TagInput({ id, value, onChange, suggestions = [], colors = {}, d
             }}
             onBlur={() => text.trim() && add(text)}
             placeholder={value.length ? "" : t("deal.tagsPlaceholder")}
-            className="min-w-24 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            className="min-w-24 flex-1 bg-transparent text-base outline-none md:text-sm coarse:text-base placeholder:text-muted-foreground"
             aria-describedby={listId}
             autoComplete="off"
           />

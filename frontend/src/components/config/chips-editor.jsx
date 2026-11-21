@@ -24,7 +24,7 @@ export function ChipsEditor({ id, value, onChange, invalid, describedBy, placeho
             <li key={option}>
               <Badge variant="secondary" className="gap-1 pr-1 text-sm font-normal">
                 {option}
-                <button type="button" className="grid size-5 place-items-center rounded-full hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring" aria-label={t("chips.remove", { name: option })} onClick={() => onChange(value.filter((v) => v !== option))}>
+                <button type="button" className="touch-halo grid size-5 place-items-center rounded-full hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring" aria-label={t("chips.remove", { name: option })} onClick={() => onChange(value.filter((v) => v !== option))}>
                   <X className="size-3" aria-hidden="true" />
                 </button>
               </Badge>
