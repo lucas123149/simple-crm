@@ -35,6 +35,9 @@ Postgres 16 · gunicorn · HTMX + SortableJS (servidos pelo próprio app) · Doc
   renomear, reordenar, excluir), formulário do funil, tags, origens e webhooks.
 - **Relatórios:** filtros por status, funil, etapa, tag, origem e período, totais e
   exportação completa em CSV.
+- **Meu perfil:** cada usuário edita o próprio nome, foto, e-mail e senha em `/perfil/`
+  (link com o nome no topo). A foto aparece no topo, nos cards e no modal do negócio
+  (responsável).
 - **Contatos** com telefone E.164, tags e linha do tempo.
 - **API REST** em `/api/v1/` com token; OpenAPI em `/api/schema/` e Swagger em `/api/docs/`.
 - **Webhooks de saída** com assinatura HMAC-SHA256, fila no banco, nova tentativa com
@@ -58,7 +61,7 @@ rodam sozinhas quando o container `web` sobe. O compose sobe três serviços:
 | Serviço | O que faz |
 |---|---|
 | `db` | Postgres 16 (volume `pgdata`; a porta não é publicada no host) |
-| `web` | app Django com gunicorn |
+| `web` | app Django com gunicorn (fotos de perfil no volume `media`) |
 | `worker` | envia a fila de webhooks (`python manage.py webhook_worker`) |
 
 A imagem de produção (`target: prod`) não leva as dependências de teste.
@@ -110,6 +113,7 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `WEBHOOK_MAX_ATTEMPTS` | `6` | tentativas no total antes de desistir |
 | `WEBHOOK_RETRY_BASE_SECONDS` | `30` | intervalo base do backoff (30 s, 1 min, 2 min, 4 min...) |
 | `WEBHOOKS_SYNC` | `0` | `1` faz a primeira tentativa na própria requisição (testes/depuração) |
+| `AVATAR_MAX_MB` | `2` | tamanho máximo da foto de perfil |
 
 ## Permissões
 
@@ -132,6 +136,20 @@ sempre pode tudo. Sem permissão, as telas respondem **403** e os links/botões 
 Na API vale a mesma regra: qualquer token lê funis, etapas, tags e origens, mas criar,
 alterar ou excluir exige as permissões `add_`/`change_`/`delete_` do modelo. Tags e
 origens enviadas por nome num negócio ou contato continuam sendo criadas na hora.
+
+## Meu perfil
+
+Em `/perfil/` (clique no seu nome no topo), qualquer usuário logado altera:
+
+- **nome e sobrenome**;
+- **foto**: JPEG, PNG ou WebP de até `AVATAR_MAX_MB` (padrão 2 MB). O arquivo é
+  conferido com o Pillow (não basta trocar a extensão). As fotos ficam em `/app/media`,
+  no volume `media` do compose, e são servidas pelo próprio app em `/media/...`;
+- **e-mail**: exige a senha atual;
+- **senha**: exige a senha atual e passa pelos validadores de senha do Django. Depois da
+  troca a sessão continua ativa.
+
+Senha atual errada mostra "Senha atual incorreta." e nada é alterado.
 
 ## Funis, etapas, ganho e perda
 
@@ -380,7 +398,8 @@ compose:
 docker compose --profile test run --rm test
 ```
 
-Cobrem API, permissões das telas, ganho/perda por etapa, migração das etapas antigas,
+Cobrem API, perfil (senha atual certa/errada para e-mail e senha, upload de foto),
+permissões das telas, ganho/perda por etapa, migração das etapas antigas,
 formulário obrigatório, modal, relatórios/CSV com filtros e a fila de webhooks com retry.
 O GitHub Actions (`.github/workflows/ci.yml`) roda os mesmos testes com um serviço
 Postgres a cada push e pull request.
