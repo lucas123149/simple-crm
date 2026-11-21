@@ -1,0 +1,19 @@
+:root { font-family: system-ui, sans-serif; color: #1f2937; background: #f3f4f6; }
+body { margin: 0; }
+main { max-width: 420px; margin: 48px auto; padding: 0 16px; }
+header { font-size: 14px; color: #6b7280; margin-bottom: 16px; }
+.card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 14px; text-transform: uppercase; color: #6b7280; margin: 20px 0 8px; }
+label { display: block; margin: 12px 0; font-size: 14px; }
+input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; }
+button { margin-top: 16px; padding: 8px 16px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.6; }
+.error { color: #b91c1c; font-size: 14px; }
+.muted { color: #6b7280; margin: 0; font-size: 14px; }
+.me { display: flex; gap: 12px; align-items: center; }
+.avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #dbeafe; color: #1d4ed8; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
+.roles { list-style: none; padding: 0; margin: 0; }
+.roles li { padding: 4px 0; }
+.roles .on { color: #15803d; }
+.roles .off { color: #9ca3af; }

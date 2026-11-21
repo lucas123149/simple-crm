@@ -1,0 +1,18 @@
+# Desenvolvimento do front (modelo do HUB: bind mount + node_modules em volume anônimo):
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build frontend
+# Abre o Vite com hot reload em http://localhost:${FRONTEND_PORT:-5180}.
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    image: simple-crm-frontend:dev
+    environment:
+      API_PROXY_TARGET: http://web:8000
+      FRONTEND_ALLOWED_HOSTS: ${FRONTEND_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/front
+      - /front/node_modules
+    ports:
+      - "${FRONTEND_PORT:-5180}:5173"

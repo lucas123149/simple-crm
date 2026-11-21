@@ -13,3 +13,4 @@ media/
 pgdata/
 .idea/
 .vscode/
+node_modules/

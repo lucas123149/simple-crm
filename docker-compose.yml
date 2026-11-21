@@ -60,6 +60,22 @@ services:
       web:
         condition: service_started
 
+  # Front React (build estático + proxy de /api e /media para o "web").
+  # Em desenvolvimento, use também docker-compose.dev.yml (Vite com hot reload).
+  frontend:
+    build:
+      context: ./frontend
+      target: prod
+    image: simple-crm-frontend:prod
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: web:8000
+    ports:
+      - "${FRONTEND_PORT:-5180}:80"
+    depends_on:
+      web:
+        condition: service_started
+
   # Testes: docker compose --profile test run --rm test
   test:
     profiles: ["test"]
