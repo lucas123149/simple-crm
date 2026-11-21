@@ -495,4 +495,8 @@ Postgres a cada push e pull request.
 
 ## Licença
 
-[MIT](LICENSE) © Lucas Vieira
+[GNU AGPL-3.0](LICENSE) (`AGPL-3.0-only`) · Copyright (C) 2026 Lucas Vieira
+
+Você pode usar, estudar, modificar e redistribuir o simple-crm nos termos da AGPL-3.0.
+Se oferecer uma versão modificada para outras pessoas usarem pela rede (por exemplo, como
+SaaS), precisa disponibilizar o código-fonte dessa versão aos usuários, sob a mesma licença.

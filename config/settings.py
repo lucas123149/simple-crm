@@ -132,6 +132,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "CRM simples com funil de etapas, ganho/perda, formulário por funil, relatórios, tags, webhooks e entrada de mensagens.",
     "VERSION": "0.3.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "LICENSE": {"name": "AGPL-3.0-only", "url": "https://www.gnu.org/licenses/agpl-3.0.html"},
 }
 
 WEBHOOK_TIMEOUT = float(os.environ.get("WEBHOOK_TIMEOUT", "5"))
