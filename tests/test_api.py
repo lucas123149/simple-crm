@@ -64,10 +64,13 @@ def test_deal_crud(api, user, stages):
     assert api.delete(f"/api/v1/deals/{data['id']}/").status_code == 204
 
 
-def test_pipeline_and_stage_endpoints(api, pipeline):
+def test_pipeline_and_stage_endpoints(api, manager_api, pipeline):
     data = api.get(f"/api/v1/pipelines/{pipeline.id}/").json()
     assert [s["name"] for s in data["stages"]] == ["Novo", "Contato", "Proposta", "Fechamento"]
-    resp = api.post("/api/v1/stages/", {"pipeline": pipeline.id, "name": "Negociação", "order": 3}, format="json")
+    # sem permissão de gestor: só leitura
+    assert api.post("/api/v1/stages/", {"pipeline": pipeline.id, "name": "X"}, format="json").status_code == 403
+    assert api.post("/api/v1/tags/", {"name": "X"}, format="json").status_code == 403
+    resp = manager_api.post("/api/v1/stages/", {"pipeline": pipeline.id, "name": "Negociação", "order": 3}, format="json")
     assert resp.status_code == 201
     assert api.get(f"/api/v1/stages/?pipeline={pipeline.id}").json()["count"] == 5
 

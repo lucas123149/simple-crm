@@ -1,0 +1,14 @@
+{% extends "crm/base.html" %}
+{% block title %}Etapa {{ stage.name }} · Configurações{% endblock %}
+{% block content %}
+<p><a href="{% url 'pipeline_edit' stage.pipeline_id %}">← {{ stage.pipeline.name }}</a></p>
+<section class="panel narrow">
+  <h1>Etapa: {{ stage.name }}</h1>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <p class="muted">Ganho e perda são ações do negócio: os botões só aparecem quando a etapa atual permite.</p>
+    <button>Salvar etapa</button>
+  </form>
+</section>
+{% endblock %}

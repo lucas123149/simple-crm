@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -14,6 +15,21 @@ def sync_webhooks(settings):
 @pytest.fixture
 def user(db):
     return get_user_model().objects.create_user("vendedor", password="senha-de-teste-123")
+
+
+@pytest.fixture
+def manager(db):
+    """Usuário do grupo Gestores (pode editar funis, etapas, tags e origens)."""
+    user = get_user_model().objects.create_user("gestor", password="senha-de-teste-123")
+    user.groups.add(Group.objects.get(name="Gestores"))
+    return user
+
+
+@pytest.fixture
+def manager_api(manager):
+    client = APIClient()
+    client.force_authenticate(manager)
+    return client
 
 
 @pytest.fixture

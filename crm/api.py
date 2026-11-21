@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import mixins, status, viewsets
+from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -27,22 +27,32 @@ TAG_PARAM = OpenApiParameter("tag", str, description="Filtra pelo nome da tag")
 SEARCH_PARAM = OpenApiParameter("search", str, description="Busca por texto")
 
 
+# Leitura para qualquer usuário autenticado; escrita exige as permissões do modelo
+# (add/change/delete), as mesmas das telas de configuração (grupo "Gestores").
+CONFIG_PERMISSIONS = [permissions.IsAuthenticated, permissions.DjangoModelPermissions]
+
+
 class TagViewSet(viewsets.ModelViewSet):
+    permission_classes = CONFIG_PERMISSIONS
     queryset = Tag.objects.all()
     serializer_class = TagSerializer
 
 
 class SourceViewSet(viewsets.ModelViewSet):
+    permission_classes = CONFIG_PERMISSIONS
     queryset = Source.objects.all()
     serializer_class = SourceSerializer
 
 
 class PipelineViewSet(viewsets.ModelViewSet):
+    permission_classes = CONFIG_PERMISSIONS
     queryset = Pipeline.objects.prefetch_related("stages")
     serializer_class = PipelineSerializer
 
 
 class StageViewSet(viewsets.ModelViewSet):
+    permission_classes = CONFIG_PERMISSIONS
+    queryset = Stage.objects.all()
     serializer_class = StageSerializer
 
     @extend_schema(parameters=[OpenApiParameter("pipeline", int)])

@@ -12,6 +12,7 @@
     </select>
     <input type="search" name="q" value="{{ q }}" placeholder="Buscar negócio, contato ou telefone">
   </form>
+  {% if pipeline and perms.crm.change_pipeline %}<a href="{% url 'pipeline_edit' pipeline.id %}">Editar funil</a>{% endif %}
   {% if pipeline %}
   <form method="post" action="{% url 'deal_create' %}" class="inline">
     {% csrf_token %}
@@ -24,7 +25,7 @@
 </div>
 
 {% if not pipeline %}
-<p class="empty">Nenhum funil cadastrado. Crie um no <a href="{% url 'admin:index' %}">admin</a> ou rode <code>python manage.py seed_demo</code>.</p>
+<p class="empty">Nenhum funil cadastrado.{% if perms.crm.change_pipeline %} Crie um em <a href="{% url 'config' %}">Configurações</a>{% else %} Peça a um gestor para criar um{% endif %} ou rode <code>python manage.py seed_demo</code>.</p>
 {% else %}
 <div id="board" class="board" data-move-url="{% url 'deal_move' %}">
   {% for col in columns %}

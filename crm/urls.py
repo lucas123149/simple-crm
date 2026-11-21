@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views
+from . import config_views, views
 
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="board", permanent=False)),
@@ -14,6 +14,16 @@ urlpatterns = [
     path("negocios/<int:pk>/reabrir/", views.deal_status, {"action": "reabrir"}, name="deal_reopen"),
     path("contatos/", views.contact_list, name="contact_list"),
     path("contatos/<int:pk>/", views.contact_detail, name="contact_detail"),
+    path("config/", config_views.config_index, name="config"),
+    path("config/funis/novo/", config_views.pipeline_create, name="pipeline_create"),
+    path("config/funis/<int:pk>/", config_views.pipeline_edit, name="pipeline_edit"),
+    path("config/funis/<int:pk>/excluir/", config_views.pipeline_delete, name="pipeline_delete"),
+    path("config/etapas/<int:pk>/", config_views.stage_edit, name="stage_edit"),
+    path("config/etapas/<int:pk>/excluir/", config_views.stage_delete, name="stage_delete"),
+    path("config/etapas/<int:pk>/mover/", config_views.stage_move, name="stage_move"),
+    path("config/<str:kind>/", config_views.simple_list, name="simple_list"),
+    path("config/<str:kind>/<int:pk>/", config_views.simple_edit, name="simple_edit"),
+    path("config/<str:kind>/<int:pk>/excluir/", config_views.simple_delete, name="simple_delete"),
     path("contatos/<int:pk>/nota/", views.add_note, {"kind": "contato"}, name="contact_note"),
     path("negocios/<int:pk>/nota/", views.add_note, {"kind": "negocio"}, name="deal_note"),
 ]

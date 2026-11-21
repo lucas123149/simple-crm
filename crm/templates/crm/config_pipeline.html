@@ -1,0 +1,58 @@
+{% extends "crm/base.html" %}
+{% block title %}{{ pipeline.name }} · Configurações{% endblock %}
+{% block content %}
+<p><a href="{% url 'config' %}">← Configurações</a> · <a href="{% url 'board' %}?pipeline={{ pipeline.id }}">Ver kanban</a></p>
+<h1>Funil: {{ pipeline.name }}</h1>
+<div class="detail">
+  <section class="panel grow">
+    <h2>Etapas</h2>
+    <table class="table">
+      <thead><tr><th>Ordem</th><th>Etapa</th><th>Permite ganho</th><th>Permite perda</th><th>Negócios</th><th></th></tr></thead>
+      <tbody>
+        {% for s in stages %}
+        <tr>
+          <td class="nowrap">
+            <form method="post" action="{% url 'stage_move' s.id %}" class="inline">{% csrf_token %}
+              <button class="secondary small" name="direction" value="up" title="Subir" {% if forloop.first %}disabled{% endif %}>↑</button>
+              <button class="secondary small" name="direction" value="down" title="Descer" {% if forloop.last %}disabled{% endif %}>↓</button>
+            </form>
+          </td>
+          <td><span class="swatch" style="background: {{ s.color }}"></span> {{ s.name }}</td>
+          <td>{{ s.allows_won|yesno:"sim,não" }}</td>
+          <td>{{ s.allows_lost|yesno:"sim,não" }}</td>
+          <td>{{ s.n_deals }}</td>
+          <td class="nowrap">
+            <a href="{% url 'stage_edit' s.id %}">Editar</a>
+            <form method="post" action="{% url 'stage_delete' s.id %}" class="inline" onsubmit="return confirm('Excluir a etapa {{ s.name|escapejs }}?')">{% csrf_token %}
+              <button class="link danger-link">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="muted">Nenhuma etapa ainda.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <h2>Nova etapa</h2>
+    <form method="post" class="inline add-row">
+      {% csrf_token %}
+      <input type="hidden" name="add_stage" value="1">
+      {{ stage_form.name }} {{ stage_form.color }}
+      <label class="check">{{ stage_form.allows_won }} permite ganho</label>
+      <label class="check">{{ stage_form.allows_lost }} permite perda</label>
+      <button>Adicionar etapa</button>
+    </form>
+    {% if stage_form.errors %}<div class="error">{{ stage_form.errors }}</div>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Dados do funil</h2>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button>Salvar</button>
+    </form>
+    <form method="post" action="{% url 'pipeline_delete' pipeline.id %}" onsubmit="return confirm('Excluir o funil {{ pipeline.name|escapejs }}?')">
+      {% csrf_token %}<button class="danger">Excluir funil</button>
+    </form>
+    <p class="muted">Só é possível excluir um funil sem negócios.</p>
+  </section>
+</div>
+{% endblock %}

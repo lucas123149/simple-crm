@@ -1,0 +1,13 @@
+{% extends "crm/base.html" %}
+{% block title %}{{ obj }} · {{ cfg.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'simple_list' cfg.kind %}">← {{ cfg.title }}</a></p>
+<section class="panel narrow">
+  <h1>Editar {{ cfg.singular }}</h1>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>Salvar</button>
+  </form>
+</section>
+{% endblock %}

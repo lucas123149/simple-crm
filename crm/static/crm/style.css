@@ -60,3 +60,19 @@ button.lose { background: #dc2626; border-color: #dc2626; }
 .status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #334155; }
 .status-won { background: #dcfce7; color: #166534; }
 .status-lost { background: #fee2e2; color: #991b1b; }
+.subnav { display: flex; gap: 16px; margin-bottom: 12px; }
+.panel.narrow { max-width: 480px; }
+.stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.stack div { display: flex; flex-direction: column; gap: 4px; }
+.stack div:has(> input[type=checkbox]) { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 6px; }
+.stack .helptext { color: #64748b; font-size: 12px; }
+.add-row { margin-top: 12px; flex-wrap: wrap; }
+.check { display: inline-flex; gap: 4px; align-items: center; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; }
+.nowrap { white-space: nowrap; }
+.nowrap form { display: inline-flex; }
+button.small { padding: 2px 8px; }
+button:disabled { opacity: .4; cursor: default; }
+button.link.danger-link { color: #dc2626; margin-left: 8px; }
+input[type=color] { padding: 2px; width: 44px; height: 32px; }
+.errorlist { color: #b91c1c; margin: 0; padding-left: 16px; }

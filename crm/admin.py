@@ -1,8 +1,7 @@
-from django import forms
 from django.contrib import admin
 
 from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
-from .webhooks import EVENTS
+from .forms import WebhookEndpointForm
 
 admin.site.site_header = "simple-crm"
 admin.site.site_title = "simple-crm"
@@ -60,17 +59,6 @@ class ActivityAdmin(admin.ModelAdmin):
     @admin.display(description="texto")
     def short_text(self, obj):
         return obj.text[:80]
-
-
-class WebhookEndpointForm(forms.ModelForm):
-    url = forms.URLField(label="URL", max_length=500, assume_scheme="https")
-    events = forms.MultipleChoiceField(
-        label="eventos", choices=[(e, e) for e in EVENTS], widget=forms.CheckboxSelectMultiple
-    )
-
-    class Meta:
-        model = WebhookEndpoint
-        fields = ["url", "description", "events", "secret", "active"]
 
 
 @admin.register(WebhookEndpoint)
