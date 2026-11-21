@@ -3,15 +3,17 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import DealForm
-from .models import Activity, Contact, Deal, Pipeline, Stage, Tag
+from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 from .pipeline_form import error_message
+from .reports import FILTER_PARAMS, csv_response, filter_deals
 
 
 def _int_param(request, name):
@@ -154,6 +156,33 @@ def deal_status(request, pk, action):
         return _render_deal(request, _deal_or_404(pk), notice=labels[action])
     messages.success(request, labels[action])
     return redirect("deal_detail", pk=deal.pk)
+
+
+@login_required
+def report(request):
+    deals = filter_deals(request.GET)
+    totals = deals.aggregate(n=Count("id", distinct=True), value=Sum("value"), recurring=Sum("recurring_value"))
+    params = {k: request.GET.get(k, "") for k in FILTER_PARAMS}
+    return render(
+        request,
+        "crm/report.html",
+        {
+            "deals": deals[:500],
+            "totals": totals,
+            "params": params,
+            "query": request.GET.urlencode(),
+            "pipelines": Pipeline.objects.all(),
+            "stages": Stage.objects.select_related("pipeline"),
+            "tags": Tag.objects.all(),
+            "sources": Source.objects.all(),
+            "statuses": Deal.Status.choices,
+        },
+    )
+
+
+@login_required
+def report_csv(request):
+    return csv_response(filter_deals(request.GET), f"negocios-{timezone.localdate():%Y-%m-%d}.csv")
 
 
 @login_required

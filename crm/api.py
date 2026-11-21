@@ -10,6 +10,7 @@ from .inbound import ingest_message
 from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 from .phone import normalize_phone
 from .pipeline_form import error_message
+from .reports import csv_response, filter_deals
 from .serializers import (
     ActivitySerializer,
     ContactSerializer,
@@ -143,6 +144,24 @@ class DealViewSet(viewsets.ModelViewSet):
         deal.stage = stage
         deal.save()
         return Response(DealSerializer(deal, context=self.get_serializer_context()).data)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("status", str, enum=["open", "won", "lost"]),
+            OpenApiParameter("pipeline", int),
+            OpenApiParameter("stage", int),
+            OpenApiParameter("tag", str, description="Nome da tag"),
+            OpenApiParameter("source", str, description="ID ou nome da origem"),
+            OpenApiParameter("date_field", str, enum=["created", "closed"], description="Campo do período (padrão: created)"),
+            OpenApiParameter("date_from", str, description="AAAA-MM-DD"),
+            OpenApiParameter("date_to", str, description="AAAA-MM-DD"),
+        ],
+        responses={(200, "text/csv"): str},
+    )
+    @action(detail=False, methods=["get"])
+    def export(self, request):
+        """Exporta os negócios filtrados em CSV (mesmo formato do relatório da tela)."""
+        return csv_response(filter_deals(request.query_params), "negocios.csv")
 
     def _change_status(self, request, method, *args):
         deal = self.get_object()

@@ -14,6 +14,7 @@
     <a class="brand" href="{% url 'board' %}">simple-crm</a>
     <a href="{% url 'board' %}">Funil</a>
     <a href="{% url 'contact_list' %}">Contatos</a>
+    <a href="{% url 'report' %}">Relatórios</a>
     {% if perms.crm.change_pipeline or perms.crm.change_tag or perms.crm.change_source %}<a href="{% url 'config' %}">Configurações</a>{% endif %}
     {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
     <a href="{% url 'api-docs' %}">API</a>
