@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { formatDateTime } from "@/lib/format.js";
 import { useApiToken, useCreateToken, useRevokeToken } from "@/lib/token-queries.js";
 
 await i18n.loadNamespaces("ia");
@@ -143,6 +144,7 @@ function TokenCard() {
                 <>
                   <Badge variant="secondary">{t("token.active")}</Badge>
                   <span className="font-mono text-sm text-muted-foreground" aria-label={t("token.endsWith", { last4: token.last4 })}>{"•".repeat(12)}{token.last4}</span>
+                  {token.created && <span className="text-sm text-muted-foreground">{t("token.createdAt", { date: formatDateTime(token.created) })}</span>}
                 </>
               ) : (
                 <Badge variant="outline">{t("token.none")}</Badge>

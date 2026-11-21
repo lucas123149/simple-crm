@@ -25,11 +25,12 @@
     "created": "Token generado.",
     "revoked": "Token revocado.",
     "freshTitle": "Copia el token ahora",
-    "freshWarning": "Por seguridad, solo se muestra esta vez. Después solo puedes generar otro.",
+    "freshWarning": "Cópiala ahora: por seguridad, la clave completa solo se muestra esta vez y no volverá a mostrarse. Después solo podrás generar otra.",
     "copy": "Copiar token",
     "copied": "Token copiado.",
     "hide": "Ya lo copié, ocultar",
-    "placeholder": "<TU_TOKEN>"
+    "placeholder": "<TU_TOKEN>",
+    "createdAt": "Creado el {{date}}"
   },
   "confirm": {
     "cancel": "Cancelar",
