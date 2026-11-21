@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/auth.jsx";
 import { roleFor } from "@/lib/nav.js";
 import {
   ForbiddenPage,
-  IaPage,
   NotFoundPage,
 } from "@/pages/placeholders.jsx";
 
@@ -25,6 +24,7 @@ const OrigensSection = lazy(() => import("@/pages/config/origens.jsx"));
 const WebhooksSection = lazy(() => import("@/pages/config/webhooks.jsx"));
 const EmailSection = lazy(() => import("@/pages/config/email.jsx"));
 const RelatoriosPage = lazy(() => import("@/pages/relatorios.jsx"));
+const IaPage = lazy(() => import("@/pages/ia.jsx"));
 const FunisSection = lazy(() => import("@/pages/config/funis.jsx"));
 const DealSheet = lazy(() => import("@/components/funil/deal-sheet.jsx"));
 const AppShell = lazy(() => import("@/components/app-shell.jsx").then((m) => ({ default: m.AppShell })));

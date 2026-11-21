@@ -58,29 +58,6 @@
     "network": "No connection to the server. Check your internet."
   },
   "pages": {
-    "badge": "Coming soon",
-    "relatorios": {
-      "title": "Reports",
-      "description": "Filter deals by period, stage, tag and source.",
-      "items": [
-        "Value and recurring totals",
-        "CSV export"
-      ]
-    },
-    "configuracoes": {
-      "title": "Settings",
-      "description": "Everything that shapes the CRM to your team's way of working.",
-      "items": [
-        "Pipelines, stages and pipeline form",
-        "Tags and sources",
-        "Webhooks with delivery resend"
-      ]
-    },
-    "ia": {
-      "title": "AI & API",
-      "description": "Advanced features for developers, like the API token and AI.",
-      "items": []
-    },
     "notFound": {
       "title": "Page not found",
       "description": "The address doesn't exist or has moved."

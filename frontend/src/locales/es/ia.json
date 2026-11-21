@@ -1,0 +1,47 @@
+{
+  "title": "IA y API",
+  "description": "Recursos para desarrolladores: el token de API y, pronto, la IA.",
+  "soon": "Próximamente",
+  "copyFailed": "No se pudo copiar.",
+  "ai": {
+    "title": "Asistente de IA",
+    "description": "Resúmenes de conversaciones, sugerencias de próximos pasos y respuestas asistidas dentro del embudo.",
+    "note": "Aún no está disponible: nada aquí está activo y no se envían datos a servicios de IA."
+  },
+  "token": {
+    "title": "Token de API",
+    "description": "Usa el token para conectar otros sistemas a la API del CRM. Tiene los mismos permisos que tu usuario.",
+    "loading": "Cargando el token",
+    "errorTitle": "No se pudo cargar el token",
+    "errorText": "Revisa la conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "active": "Token activo",
+    "none": "Sin token",
+    "noneHint": "Aún no generaste un token de API.",
+    "endsWith": "Token terminado en {{last4}}",
+    "generate": "Generar token",
+    "regenerate": "Generar nuevo token",
+    "revoke": "Revocar token",
+    "created": "Token generado.",
+    "revoked": "Token revocado.",
+    "freshTitle": "Copia el token ahora",
+    "freshWarning": "Por seguridad, solo se muestra esta vez. Después solo puedes generar otro.",
+    "copy": "Copiar token",
+    "copied": "Token copiado.",
+    "hide": "Ya lo copié, ocultar",
+    "placeholder": "<TU_TOKEN>"
+  },
+  "confirm": {
+    "cancel": "Cancelar",
+    "regenerateTitle": "¿Generar un nuevo token?",
+    "regenerateText": "El token actual deja de funcionar al instante. Las integraciones que lo usan se detendrán hasta recibir el nuevo.",
+    "revokeTitle": "¿Revocar el token?",
+    "revokeText": "El token deja de funcionar al instante. Las integraciones que lo usan se detendrán. Puedes generar otro después."
+  },
+  "example": {
+    "title": "Ejemplo de uso",
+    "copy": "Copiar ejemplo",
+    "copied": "Ejemplo copiado.",
+    "hint": "Cambia <TU_TOKEN> por el token generado. El ejemplo nunca incluye el token real."
+  }
+}

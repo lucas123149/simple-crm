@@ -1,0 +1,47 @@
+{
+  "title": "AI & API",
+  "description": "Developer features: the API token and, soon, AI.",
+  "soon": "Coming soon",
+  "copyFailed": "Couldn't copy.",
+  "ai": {
+    "title": "AI assistant",
+    "description": "Conversation summaries, next-step suggestions and assisted replies inside the pipeline.",
+    "note": "Not available yet: nothing here is active and no data is sent to AI services."
+  },
+  "token": {
+    "title": "API token",
+    "description": "Use the token to connect other systems to the CRM API. It has the same permissions as your user.",
+    "loading": "Loading the token",
+    "errorTitle": "Couldn't load the token",
+    "errorText": "Check your connection and try again.",
+    "retry": "Try again",
+    "active": "Active token",
+    "none": "No token",
+    "noneHint": "You haven't generated an API token yet.",
+    "endsWith": "Token ending in {{last4}}",
+    "generate": "Generate token",
+    "regenerate": "Generate new token",
+    "revoke": "Revoke token",
+    "created": "Token generated.",
+    "revoked": "Token revoked.",
+    "freshTitle": "Copy the token now",
+    "freshWarning": "For security it is shown only this once. Afterwards you can only generate another one.",
+    "copy": "Copy token",
+    "copied": "Token copied.",
+    "hide": "I copied it, hide",
+    "placeholder": "<YOUR_TOKEN>"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "regenerateTitle": "Generate a new token?",
+    "regenerateText": "The current token stops working immediately. Integrations using it will stop until they get the new one.",
+    "revokeTitle": "Revoke the token?",
+    "revokeText": "The token stops working immediately. Integrations using it will stop. You can generate another later."
+  },
+  "example": {
+    "title": "Usage example",
+    "copy": "Copy example",
+    "copied": "Example copied.",
+    "hint": "Replace <YOUR_TOKEN> with the generated token. The example never includes the real token."
+  }
+}

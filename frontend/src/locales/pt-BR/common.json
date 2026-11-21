@@ -58,29 +58,6 @@
     "network": "Sem conexão com o servidor. Verifique sua internet."
   },
   "pages": {
-    "badge": "Em breve",
-    "relatorios": {
-      "title": "Relatórios",
-      "description": "Filtre os negócios por período, etapa, tag e origem.",
-      "items": [
-        "Totais de valor e recorrência",
-        "Exportação em CSV"
-      ]
-    },
-    "configuracoes": {
-      "title": "Configurações",
-      "description": "Tudo o que molda o CRM ao jeito da sua equipe.",
-      "items": [
-        "Funis, etapas e formulário do funil",
-        "Tags e origens",
-        "Webhooks com reenvio de entregas"
-      ]
-    },
-    "ia": {
-      "title": "IA e API",
-      "description": "Recursos avançados para desenvolvedores, como o token de API e a IA.",
-      "items": []
-    },
     "notFound": {
       "title": "Página não encontrada",
       "description": "O endereço não existe ou mudou de lugar."

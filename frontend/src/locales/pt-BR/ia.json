@@ -1,0 +1,47 @@
+{
+  "title": "IA e API",
+  "description": "Recursos para desenvolvedores: o token de API e, em breve, a IA.",
+  "soon": "Em breve",
+  "copyFailed": "Não foi possível copiar.",
+  "ai": {
+    "title": "Assistente de IA",
+    "description": "Resumos de conversas, sugestão de próximos passos e respostas assistidas dentro do funil.",
+    "note": "Ainda não está disponível: nada aqui está ativo e nenhum dado é enviado a serviços de IA."
+  },
+  "token": {
+    "title": "Token de API",
+    "description": "Use o token para integrar outros sistemas à API do CRM. Ele tem as mesmas permissões do seu usuário.",
+    "loading": "Carregando o token",
+    "errorTitle": "Não foi possível carregar o token",
+    "errorText": "Verifique a conexão e tente de novo.",
+    "retry": "Tentar de novo",
+    "active": "Token ativo",
+    "none": "Sem token",
+    "noneHint": "Você ainda não gerou um token de API.",
+    "endsWith": "Token terminado em {{last4}}",
+    "generate": "Gerar token",
+    "regenerate": "Gerar novo token",
+    "revoke": "Revogar token",
+    "created": "Token gerado.",
+    "revoked": "Token revogado.",
+    "freshTitle": "Copie o token agora",
+    "freshWarning": "Por segurança, ele só aparece desta vez. Depois, só dá para gerar outro.",
+    "copy": "Copiar token",
+    "copied": "Token copiado.",
+    "hide": "Já copiei, ocultar",
+    "placeholder": "<SEU_TOKEN>"
+  },
+  "confirm": {
+    "cancel": "Cancelar",
+    "regenerateTitle": "Gerar um novo token?",
+    "regenerateText": "O token atual deixa de funcionar na hora. Integrações que o usam vão parar até receberem o novo.",
+    "revokeTitle": "Revogar o token?",
+    "revokeText": "O token deixa de funcionar na hora. Integrações que o usam vão parar. Você pode gerar outro depois."
+  },
+  "example": {
+    "title": "Exemplo de uso",
+    "copy": "Copiar exemplo",
+    "copied": "Exemplo copiado.",
+    "hint": "Troque <SEU_TOKEN> pelo token gerado. O exemplo nunca inclui o token real."
+  }
+}
