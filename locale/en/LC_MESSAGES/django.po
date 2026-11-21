@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 19:47-0300\n"
+"POT-Creation-Date: 2026-11-21 19:48-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -69,6 +69,26 @@ msgstr "This campaign has reached its lead limit."
 
 msgid "Falha na verificação CSRF. Recarregue a página e tente de novo."
 msgstr "CSRF verification failed. Reload the page and try again."
+
+msgid "Use a data no formato AAAA-MM-DD."
+msgstr "Use the YYYY-MM-DD date format."
+
+msgid "Informe um ID numérico."
+msgstr "Enter a numeric ID."
+
+msgid "A data final não pode ser antes da inicial."
+msgstr "The end date cannot be before the start date."
+
+#, python-format
+#| msgid "A foto pode ter no máximo %(max)s MB."
+msgid "O período pode ter no máximo %(days)s dias."
+msgstr "The period can be at most %(days)s days."
+
+msgid "Sem responsável"
+msgstr "No owner"
+
+msgid "Sem origem"
+msgstr "No source"
 
 msgid "Teste de e-mail do simple-crm"
 msgstr "simple-crm email test"
@@ -189,9 +209,6 @@ msgstr "Use letters, numbers or hyphens in the code."
 
 msgid "Já existe uma campanha com este código."
 msgstr "A campaign with this code already exists."
-
-msgid "A data final não pode ser antes da inicial."
-msgstr "The end date cannot be before the start date."
 
 msgid "Já existe um contato com este telefone."
 msgstr "A contact with this phone already exists."

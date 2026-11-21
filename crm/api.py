@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
@@ -10,6 +11,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from . import dashboard
 from .inbound import ingest_message
 from .models import (
     PUBLIC_LEAD_CHANNEL,
@@ -398,6 +400,27 @@ class ReportView(APIView):
         response.data["totals"] = {k: f"{v or 0:.2f}" for k, v in totals.items()}
         response.data["filters"] = {k: request.query_params.get(k, "") for k in FILTER_PARAMS}
         return response
+
+
+class DashboardView(APIView):
+    """Painel: KPIs, série e quebras por responsável, origem e campanha (papel Supervisor)."""
+
+    permission_classes = [*BASE, IsSupervisor]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("from", str, description="AAAA-MM-DD (padrão: 29 dias antes de to)"),
+            OpenApiParameter("to", str, description="AAAA-MM-DD (padrão: hoje)"),
+            OpenApiParameter("pipeline", int),
+            OpenApiParameter("team", int, description="ID do supervisor: negócios dele e da equipe direta"),
+        ],
+        responses=OpenApiTypes.OBJECT,
+    )
+    def get(self, request):
+        try:
+            return Response(dashboard.build(request.query_params))
+        except dashboard.DashboardError as exc:
+            raise serializers.ValidationError(exc.errors) from exc
 
 
 class WebhookEndpointViewSet(viewsets.ModelViewSet):

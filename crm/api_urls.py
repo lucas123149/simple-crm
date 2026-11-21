@@ -30,6 +30,7 @@ urlpatterns = [
     path("me/token/", api_account.TokenView.as_view(), name="me-token"),
     path("settings/email/", api_email.EmailSettingsView.as_view(), name="settings-email"),
     path("settings/email/test/", api_email.EmailTestView.as_view(), name="settings-email-test"),
+    path("dashboard/", api.DashboardView.as_view(), name="dashboard"),
     path("reports/deals/", api.ReportView.as_view(), name="report-deals"),
     path("public/campaigns/<slug:code>/visit/", api_public.CampaignVisitView.as_view(), name="public-campaign-visit"),
     path("public/leads/", api_public.PublicLeadView.as_view(), name="public-leads"),
