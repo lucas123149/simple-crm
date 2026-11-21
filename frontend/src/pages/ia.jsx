@@ -173,7 +173,7 @@ function TokenCard() {
             </h4>
             <CopyButton text={curl} label={t("example.copy")} doneLabel={t("example.copied")} variant="ghost" />
           </div>
-          <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs leading-relaxed"><code>{curl}</code></pre>
+          <pre tabIndex={0} aria-label={t("example.title")} className="overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs leading-relaxed"><code>{curl}</code></pre>
           <p className="mt-1.5 text-xs text-muted-foreground">{t("example.hint")}</p>
         </div>
       </div>
