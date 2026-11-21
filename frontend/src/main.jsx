@@ -8,6 +8,7 @@ import { applyBrand } from "@/config/brand.js";
 import { loadRemoteConfig } from "@/config/remote.js";
 import { applyDefaultLocale, i18nReady } from "@/i18n/index.js";
 import { AuthProvider } from "@/lib/auth.jsx";
+import { trackVisualViewport } from "@/lib/viewport.js";
 import "@/index.css";
 
 const Toaster = lazy(() => import("@/components/ui/sonner.jsx").then((m) => ({ default: m.Toaster })));
@@ -16,6 +17,7 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 30_000 } },
 });
 
+trackVisualViewport();
 applyBrand(); // valores das VITE_* já na primeira pintura
 // Marca do servidor e textos do idioma ativo carregam antes da primeira tela (sem piscar).
 const [defaultLocale] = await Promise.all([loadRemoteConfig(), i18nReady]);

@@ -3,6 +3,10 @@
 @import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
+/* Celulares e tablets: o ponteiro é o dedo (alvos de toque maiores, sem depender de hover). */
+@custom-variant coarse (@media (pointer: coarse));
+/* Celular deitado: pouca altura, então sheets rolam por inteiro (cabeçalho, campos e rodapé fixo). */
+@custom-variant short (@media (max-height: 500px));
 
 /*
  * Tokens do simple-crm. Marca índigo, neutros slate e semânticas próprias.
@@ -158,9 +162,58 @@
     font-feature-settings: "cv11", "ss01";
     transition: background-color 0.2s ease, color 0.2s ease;
   }
+  /* Entalhe (notch) em paisagem: nada fica atrás dele. */
+  body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
   #root {
     min-height: 100svh;
   }
+  button, [role="button"], a, summary, label, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/*
+ * Toque: alvos com pelo menos 44x44 px (WCAG 2.5.5 / HIG) e campos com 16px (o iOS dá zoom abaixo disso).
+ * Fica em "components" para que as classes min-h e min-w das telas ainda possam vencer.
+ */
+@layer components {
+  @media (pointer: coarse) {
+    :where(button, [role="button"], [role="combobox"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], summary, select, textarea, a[data-size],
+      input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="tel"], input[type="url"], input[type="number"], input[type="date"]) {
+      min-height: 44px;
+    }
+    :where([role="checkbox"], [role="switch"], [role="radio"]) {
+      min-height: 0;
+    }
+    :where([data-size^="icon"], [data-sidebar="trigger"], [data-slot="sheet-close"]) {
+      min-width: 44px;
+    }
+    :where(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="tel"], input[type="url"], input[type="number"], textarea, select) {
+      font-size: max(16px, 1em);
+    }
+    .touch-halo { position: relative; min-height: 0; }
+    /* Caixas e chaves: a área tocável é a linha inteira (label) ou, sozinhas, um halo invisível de 44px. */
+    :where([role="checkbox"], [role="switch"]) {
+      position: relative;
+    }
+    :where([role="checkbox"], [role="switch"])::after,
+    .touch-halo::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+/* Teclado virtual e barras do navegador: o app lê a área visível real (lib/viewport.js). */
+:root {
+  --vvh: 100dvh;
+  --vv-top: 0px;
 }
 
 @layer utilities {
