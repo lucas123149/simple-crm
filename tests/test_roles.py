@@ -64,7 +64,7 @@ def test_user_without_seller_cannot_create_or_move(client, stages):
     user = make_user("leitor")
     user.groups.clear()
     client.force_login(user)
-    deal = Deal.objects.create(title="Venda", stage=stages[0])
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user)
     page = client.get("/funil/").content.decode()
     assert "Novo negócio" not in page and 'data-can-move=""' in page
     assert client.post("/negocios/novo/", {"pipeline": stages[0].pipeline_id, "title": "X"}).status_code == 403

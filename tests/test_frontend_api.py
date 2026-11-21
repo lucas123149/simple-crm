@@ -196,7 +196,7 @@ def test_token_get_never_returns_the_key():
 def test_deal_status_fields_are_read_only(user, stages):
     """status/fechamento só mudam por /win, /lose e /reopen (que geram atividade e webhook)."""
     api = session(user)
-    deal = Deal.objects.create(title="RO", stage=stages[0])
+    deal = Deal.objects.create(title="RO", stage=stages[0], owner=user)
     resp = api.patch(f"/api/v1/deals/{deal.id}/", {"status": "won", "lost_reason": "x", "title": "RO2"}, format="json")
     assert resp.status_code == 200
     deal.refresh_from_db()

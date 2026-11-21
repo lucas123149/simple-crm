@@ -12,7 +12,7 @@ def test_board_requires_login(client):
 
 
 def test_login_and_board(client, user, stages):
-    Deal.objects.create(title="Negócio visível", stage=stages[0])
+    Deal.objects.create(title="Negócio visível", stage=stages[0], owner=user)
     resp = client.post("/contas/login/", {"username": "vendedor", "password": "senha-de-teste-123"})
     assert resp.status_code == 302
     page = client.get("/funil/")
@@ -22,7 +22,7 @@ def test_login_and_board(client, user, stages):
 
 def test_board_move_and_note(client, user, stages):
     client.force_login(user)
-    deal = Deal.objects.create(title="Venda", stage=stages[0])
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user)
     assert client.post("/funil/mover/", {"deal": deal.id, "stage": stages[3].id}).status_code == 204
     deal.refresh_from_db()
     assert deal.stage == stages[3]

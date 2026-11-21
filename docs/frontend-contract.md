@@ -100,6 +100,12 @@ esconder menus e botões; o backend devolve `403` de qualquer forma.
 
 Erro de permissão: `403 {"detail": "Seu usuário não tem o papel necessário para esta operação."}`
 
+**Escopo dos negócios:** quem tem `supervisor` (ou é superusuário) vê todos os negócios.
+Os demais (Vendedor, Configurador, Desenvolvedor sem Supervisor) só veem os negócios em que
+são o responsável (`owner`). Isso vale para lista, detalhe, ações, anotações, linha do tempo
+e telas Django. O detalhe de um negócio de outro responsável dá **404**, assim o front não
+confirma que ele existe. Detalhes em "Negócios".
+
 ## 4. Convenções
 
 - Base: `/api/v1/`. JSON em tudo, exceto upload de foto (multipart) e CSV.
@@ -346,10 +352,37 @@ perder (`allows_lost`). Para reordenar, mande `PATCH` com o novo `order` de cada
 
 Leitura: **logado**. Escrita e ações: **V**.
 
+**Escopo:** sem o papel **S**, `/deals/` lista só os negócios em que o usuário é o
+`owner`. Negócios sem responsável ficam visíveis só para **S**. Qualquer rota
+`/deals/{id}/...` de um negócio de outro responsável (detalhe, PATCH/PUT/DELETE, `move`,
+`win`, `lose`, `reopen`, `notes`) dá **404** `{"detail": "Não encontrado."}`, o mesmo de um
+id inexistente. Em `/activities/`, as atividades de negócios de outros somem da lista.
+`POST /activities/` com `deal` de outro dá 400 (`{"deal": ["Pk inválido \"7\" - objeto não existe."]}`).
+Contatos (`/contacts/`) continuam compartilhados.
+
+**Filtro de responsável:** `/deals/` **não** tem parâmetro `owner`, então `?owner=` é
+ignorado. Para quem não é **S**, a lista vem sempre só com os negócios do próprio usuário,
+com ou sem o parâmetro, e nada vaza. Sugestão para o front: esconder o filtro/agrupamento
+por responsável quando `roles` não tiver `supervisor`. Para **S**, filtre por responsável
+no cliente pelo campo `owner`. O relatório também não tem filtro `owner`; ele tem `team`.
+
+**Responsável (`owner`) ao criar/editar:**
+- Quem tem papel **S** ou **C** escolhe qualquer responsável (ou `null`).
+- Os demais só podem ser eles mesmos:
+  - `owner` ausente ou `null` na criação → o próprio usuário;
+  - `owner` igual ao próprio id → ok;
+  - outro id, ou `null` numa edição → **400**
+    `{"owner": ["Você só pode atribuir negócios a si mesmo."]}`
+    (en: "You can only assign deals to yourself." · es: "Solo puedes asignarte negocios a ti mismo.").
+  - Sugestão: para quem não é **S**/**C**, mostre o select de responsável travado no próprio usuário.
+- Quando **S**/**C** transfere um negócio, ele some para o vendedor anterior (próximo GET → 404).
+- Nas telas Django, o select de responsável vem travado no próprio vendedor e o valor
+  enviado é ignorado.
+
 | Método | Rota | Uso |
 |---|---|---|
 | GET | `/deals/` | filtros: `pipeline`, `stage`, `status` (`open`/`won`/`lost`), `tag`, `source`, `contact`, `campaign` (código), `search`, `page_size` |
-| POST | `/deals/` | cria (responsável = usuário logado se `owner` vier vazio) |
+| POST | `/deals/` | cria (responsável = usuário logado se `owner` vier vazio; sem **S**/**C**, só ele mesmo) |
 | GET/PATCH/PUT/DELETE | `/deals/{id}/` | detalhe / edição |
 | POST | `/deals/{id}/move/` | `{"stage": id}` (arrastar no kanban) |
 | POST | `/deals/{id}/win/` | marca ganho (a etapa precisa permitir) |
@@ -416,12 +449,13 @@ ganhar ou salvar sem preencher dá `400`: dá para testar o bloqueio de verdade.
   "created_at": "2026-11-21T19:40:00-03:00"}]
 // POST /api/v1/deals/12/notes/ {"text": "Ligar amanhã às 10h"}  → 201 com o objeto acima
 // texto vazio → 400 {"text": ["Este campo não pode estar em branco."]}; até 5000 caracteres.
-// DELETE /api/v1/deals/12/notes/41/  → 204. Outra pessoa sem papel S → 403
+// DELETE /api/v1/deals/12/notes/41/  → 204. Quem vê o negócio mas não é o autor nem tem papel S → 403
 {"detail": "Só o autor ou um supervisor pode apagar esta anotação."}
 // en: "Only the author or a supervisor can delete this note." · es: "Solo el autor o un supervisor puede borrar esta nota."
 // Nota inexistente, de outro negócio ou que não é nota → 404.
 // Reaproveita o model Activity (kind "note"): a mesma nota aparece em /activities/?deal=12.
-// Ler: logado; criar: Vendedor (como as demais escritas em negócio).
+// Ler: logado; criar: Vendedor (como as demais escritas em negócio). Negócio de outro
+// responsável (sem papel S) → 404 em GET/POST/DELETE.
 
 // GET /api/v1/activities/?deal=12  → 200 (kind: note | stage_change | status_change | message_in | message_out)
 {"count": 2, "next": null, "previous": null, "results": [
@@ -488,7 +522,7 @@ normal; a sessão vai no cookie).
 ### Painel (dashboard)
 
 `GET /dashboard/` — papel **S** (a mesma regra do relatório: Supervisor vê tudo; Vendedor
-recebe 403). Nada mudou nas permissões.
+recebe 403). O relatório, o CSV e o painel continuam só para **S**, que vê tudo.
 
 Parâmetros: `from`, `to` (`AAAA-MM-DD`, inclusivos, fuso do servidor
 `America/Sao_Paulo`), `pipeline` (id), `team` (id do supervisor, mesma regra do relatório).

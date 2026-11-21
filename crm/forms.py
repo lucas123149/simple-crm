@@ -2,6 +2,7 @@ from django import forms
 
 from .models import Contact, Deal, EmailSettings, FormField, Pipeline, Profile, Source, Stage, Tag, WebhookEndpoint
 from .pipeline_form import add_fields, collect
+from .roles import can_assign_owner
 from .webhooks import EVENTS
 
 COLOR = forms.TextInput(attrs={"type": "color"})
@@ -62,9 +63,12 @@ class DealForm(forms.ModelForm):
             "phone": forms.TextInput(attrs={"placeholder": "+5511999990000"}),
         }
 
-    def __init__(self, *args, pipeline, **kwargs):
+    def __init__(self, *args, pipeline, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.pipeline = pipeline
+        if user is not None and not can_assign_owner(user):  # vendedor: responsável é sempre ele
+            self.fields["owner"].queryset = self.fields["owner"].queryset.filter(pk=user.pk)
+            self.fields["owner"].disabled = True  # vale o responsável da instância (o próprio vendedor)
         self.fields["stage"].queryset = pipeline.stages.all()
         self.fields["stage"].empty_label = None
         self.fields["stage"].label_from_instance = lambda stage: stage.name

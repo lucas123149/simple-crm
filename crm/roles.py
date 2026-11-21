@@ -30,6 +30,20 @@ GROUPS = {
 LEGACY_GROUP = "Gestores"  # versão anterior; membros migram para Configuradores
 
 
+def sees_all_deals(user):
+    """Supervisor (ou superusuário) vê todos os negócios; os demais, só os em que são responsáveis."""
+    return user.has_perm(SUPERVISOR)
+
+
+def visible_deals(qs, user):
+    return qs if sees_all_deals(user) else qs.filter(owner=user)
+
+
+def can_assign_owner(user):
+    """Supervisor e Configurador escolhem o responsável; os demais só podem ser eles mesmos."""
+    return user.has_perm(SUPERVISOR) or user.has_perm(CONFIGURATOR)
+
+
 def role_required(perm):
     return permission_required(perm, raise_exception=True)
 

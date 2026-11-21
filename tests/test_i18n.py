@@ -98,7 +98,7 @@ def test_messages_follow_accept_language(lang, user, stages):
     resp = api.post("/api/v1/deals/", {"title": "X", "stage": stages[0].id, "phone": "123", "email": "x"}, format="json")
     assert resp.json()["phone"] == [t["phone"]] and resp.json()["email"] == [t["email"]]
 
-    deal = Deal.objects.create(title="Sem formulário", stage=stages[0])
+    deal = Deal.objects.create(title="Sem formulário", stage=stages[0], owner=user)
     resp = api.post(f"/api/v1/deals/{deal.id}/move/", {"stage": stages[1].id}, format="json")
     assert resp.status_code == 400 and resp.json() == {"detail": t["move"]}
     assert api.post(f"/api/v1/deals/{deal.id}/win/").json() == {"detail": t["won"]}

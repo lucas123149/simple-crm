@@ -14,7 +14,7 @@ from .forms import DealForm
 from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 from .pipeline_form import error_message
 from .reports import FILTER_PARAMS, csv_response, filter_deals
-from .roles import SELLER, SUPERVISOR, role_required
+from .roles import SELLER, SUPERVISOR, role_required, visible_deals
 
 
 def _int_param(request, name):
@@ -33,7 +33,7 @@ def board(request):
     columns = []
     if pipeline:
         deals = (
-            Deal.objects.filter(pipeline=pipeline, status=Deal.Status.OPEN)
+            visible_deals(Deal.objects, request.user).filter(pipeline=pipeline, status=Deal.Status.OPEN)
             .select_related("contact", "source", "owner__profile")
             .prefetch_related("tags")
         )
@@ -59,7 +59,7 @@ def board(request):
 @require_POST
 @role_required(SELLER)
 def deal_move(request):
-    deal = get_object_or_404(Deal, pk=request.POST.get("deal"))
+    deal = get_object_or_404(visible_deals(Deal.objects, request.user), pk=request.POST.get("deal"))
     stage = get_object_or_404(Stage, pk=request.POST.get("stage"))
     if problem := error_message(stage.pipeline, deal.form_data):
         return HttpResponse(problem, status=400, content_type="text/plain; charset=utf-8")
@@ -77,7 +77,7 @@ def _render_deal(request, deal, form=None, notice="", error="", status=200):
     pipeline = deal.pipeline if deal.pk else deal.stage.pipeline
     context = {
         "deal": deal,
-        "form": form or DealForm(instance=deal, pipeline=pipeline),
+        "form": form or DealForm(instance=deal, pipeline=pipeline, user=request.user),
         "notice": notice,
         "error": error,
     }
@@ -91,10 +91,9 @@ def _render_deal(request, deal, form=None, notice="", error="", status=200):
     return response
 
 
-def _deal_or_404(pk):
-    return get_object_or_404(
-        Deal.objects.select_related("contact", "stage", "pipeline", "owner", "source").prefetch_related("tags"), pk=pk
-    )
+def _deal_or_404(request, pk):
+    qs = Deal.objects.select_related("contact", "stage", "pipeline", "owner", "source").prefetch_related("tags")
+    return get_object_or_404(visible_deals(qs, request.user), pk=pk)
 
 
 @login_required
@@ -108,7 +107,7 @@ def deal_new(request):
         return HttpResponse("O funil não tem etapas.", status=400)
     deal = Deal(stage=stage, owner=request.user)
     if request.method == "POST":
-        form = DealForm(request.POST, instance=deal, pipeline=pipeline)
+        form = DealForm(request.POST, instance=deal, pipeline=pipeline, user=request.user)
         if form.is_valid():
             deal = form.save(commit=False)
             deal.owner = deal.owner or request.user
@@ -116,34 +115,36 @@ def deal_new(request):
             form.save_m2m()
             if not request.headers.get("HX-Request"):
                 return redirect(f"/funil/?pipeline={pipeline.id}")
-            return _render_deal(request, _deal_or_404(deal.pk), notice="Negócio criado.")
+            return _render_deal(request, _deal_or_404(request, deal.pk), notice="Negócio criado.")
         return _render_deal(request, deal, form=form)
-    return _render_deal(request, deal, form=DealForm(instance=deal, pipeline=pipeline, initial={"stage": stage}))
+    return _render_deal(
+        request, deal, form=DealForm(instance=deal, pipeline=pipeline, user=request.user, initial={"stage": stage})
+    )
 
 
 @login_required
 def deal_detail(request, pk):
-    return _render_deal(request, _deal_or_404(pk))
+    return _render_deal(request, _deal_or_404(request, pk))
 
 
 @login_required
 @require_POST
 @role_required(SELLER)
 def deal_edit(request, pk):
-    deal = _deal_or_404(pk)
-    form = DealForm(request.POST, instance=deal, pipeline=deal.pipeline)
+    deal = _deal_or_404(request, pk)
+    form = DealForm(request.POST, instance=deal, pipeline=deal.pipeline, user=request.user)
     if not form.is_valid():
         return _render_deal(request, deal, form=form, error="Corrija os campos destacados.")
     deal._actor = request.user
     form.save()
-    return _render_deal(request, _deal_or_404(pk), notice="Alterações salvas.")
+    return _render_deal(request, _deal_or_404(request, pk), notice="Alterações salvas.")
 
 
 @login_required
 @require_POST
 @role_required(SELLER)
 def deal_status(request, pk, action):
-    deal = _deal_or_404(pk)
+    deal = _deal_or_404(request, pk)
     labels = {"ganhar": "Negócio marcado como ganho.", "perder": "Negócio marcado como perdido.", "reabrir": "Negócio reaberto."}
     try:
         if action == "ganhar":
@@ -158,7 +159,7 @@ def deal_status(request, pk, action):
         messages.error(request, " ".join(exc.messages))
         return redirect("deal_detail", pk=deal.pk)
     if request.headers.get("HX-Request"):
-        return _render_deal(request, _deal_or_404(pk), notice=labels[action])
+        return _render_deal(request, _deal_or_404(request, pk), notice=labels[action])
     messages.success(request, labels[action])
     return redirect("deal_detail", pk=deal.pk)
 
@@ -213,13 +214,15 @@ def contact_list(request):
 @login_required
 def contact_detail(request, pk):
     contact = get_object_or_404(Contact, pk=pk)
-    activities = Activity.objects.filter(Q(contact=contact) | Q(deal__contact=contact)).select_related("author", "deal")
+    deals = visible_deals(contact.deals, request.user)
+    activities = Activity.objects.filter(Q(contact=contact) | Q(deal__contact=contact))
+    activities = activities.filter(Q(deal__isnull=True) | Q(deal__in=deals)).select_related("author", "deal")
     return render(
         request,
         "crm/contact_detail.html",
         {
             "contact": contact,
-            "deals": contact.deals.select_related("stage"),
+            "deals": deals.select_related("stage"),
             "activities": activities.distinct(),
             "note_url": f"/contatos/{contact.id}/nota/",
         },
@@ -235,7 +238,7 @@ def add_note(request, kind, pk):
         contact, deal = get_object_or_404(Contact, pk=pk), None
         back = f"/contatos/{pk}/"
     else:
-        deal = get_object_or_404(Deal, pk=pk)
+        deal = get_object_or_404(visible_deals(Deal.objects, request.user), pk=pk)
         contact = deal.contact
         back = f"/negocios/{pk}/"
     if text:
@@ -244,6 +247,8 @@ def add_note(request, kind, pk):
         if deal:
             activities = deal.activities.select_related("author")
         else:
-            activities = Activity.objects.filter(Q(contact=contact) | Q(deal__contact=contact)).distinct()
+            activities = Activity.objects.filter(Q(contact=contact) | Q(deal__contact=contact))
+            activities = activities.filter(Q(deal__isnull=True) | Q(deal__in=visible_deals(Deal.objects, request.user)))
+            activities = activities.distinct()
         return render(request, "crm/_timeline.html", {"activities": activities})
     return redirect(back)

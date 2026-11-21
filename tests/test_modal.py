@@ -8,7 +8,7 @@ HX = {"HTTP_HX_REQUEST": "true"}
 
 def test_board_opens_deal_in_modal_without_changing_route(client, user, stages):
     client.force_login(user)
-    deal = Deal.objects.create(title="Venda modal", stage=stages[0])
+    deal = Deal.objects.create(title="Venda modal", stage=stages[0], owner=user)
     board = client.get("/funil/").content.decode()
     assert f'hx-get="/negocios/{deal.id}/"' in board and 'hx-target="#modal"' in board
     assert 'id="modal"' in board
@@ -33,7 +33,7 @@ def test_edit_deal_in_modal(client, user, stages):
     source = Source.objects.create(name="Instagram")
     tag = Tag.objects.create(name="quente")
     FormField.objects.create(pipeline=stages[0].pipeline, label="Plano", type="select", options="A\nB")
-    deal = Deal.objects.create(title="Venda", stage=stages[0])
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user)
     data = {
         "title": "Venda editada",
         "contact": contact.id,
@@ -72,7 +72,7 @@ def test_new_deal_in_modal(client, user, pipeline):
 
 def test_win_and_lose_from_modal(client, user, stages):
     client.force_login(user)
-    deal = Deal.objects.create(title="Venda", stage=stages[0])
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user)
     html = client.get(f"/negocios/{deal.id}/", **HX).content.decode()
     assert "Ganhar" not in html and "Perder" not in html
     resp = client.post(f"/negocios/{deal.id}/ganhar/", **HX)

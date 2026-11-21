@@ -19,6 +19,7 @@ from .models import (
 )
 from .phone import is_e164, normalize_phone
 from .pipeline_form import validate_form_data
+from .roles import can_assign_owner
 
 
 class TagNamesField(serializers.SlugRelatedField):
@@ -236,6 +237,15 @@ class DealSerializer(serializers.ModelSerializer):
         if not deal.contact_id:
             return False
         return Deal.objects.filter(pk=deal.pk).annotate(d=duplicate_contact_q()).values_list("d", flat=True).first()
+
+    def validate_owner(self, owner):
+        """Quem não é Supervisor/Configurador só pode ser o responsável (sem dono na criação = ele)."""
+        request = self.context.get("request")
+        if request is None or can_assign_owner(request.user) or owner == request.user:
+            return owner
+        if owner is None and self.instance is None:
+            return request.user
+        raise serializers.ValidationError(_("Você só pode atribuir negócios a si mesmo."))
 
     def validate_phone(self, value):
         phone = normalize_phone(value)

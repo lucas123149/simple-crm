@@ -23,9 +23,9 @@ def test_sign_known_vector():
     assert not verify_signature("segredo", b'{"a":1}', None)
 
 
-def test_move_deal_sends_signed_webhook(api, stages, django_capture_on_commit_callbacks):
+def test_move_deal_sends_signed_webhook(api, user, stages, django_capture_on_commit_callbacks):
     endpoint = WebhookEndpoint.objects.create(url="https://exemplo.test/hook", events=["deal.stage_changed"])
-    deal = Deal.objects.create(title="Venda", stage=stages[0])
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user)
 
     with mock.patch("crm.webhooks.requests.post", return_value=fake_response()) as post:
         with django_capture_on_commit_callbacks(execute=True):

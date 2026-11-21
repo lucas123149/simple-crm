@@ -16,8 +16,8 @@ def session(user, lang="pt-BR"):
 
 
 @pytest.fixture
-def deal(stages):
-    return Deal.objects.create(title="Plano", stage=stages[0])
+def deal(user, stages):
+    return Deal.objects.create(title="Plano", stage=stages[0], owner=user)
 
 
 def test_create_list_and_timeline(user, deal):
@@ -42,9 +42,15 @@ def test_create_list_and_timeline(user, deal):
 def test_permissions(user, supervisor, deal):
     nobody = make_user("sem-papel")
     nobody.groups.clear()
+    own = Deal.objects.create(title="Do leitor", stage=deal.stage, owner=nobody)
     viewer = session(nobody)
-    assert viewer.get(f"/api/v1/deals/{deal.id}/notes/").status_code == 200
-    assert viewer.post(f"/api/v1/deals/{deal.id}/notes/", {"text": "x"}, format="json").status_code == 403
+    assert viewer.get(f"/api/v1/deals/{own.id}/notes/").status_code == 200
+    assert viewer.post(f"/api/v1/deals/{own.id}/notes/", {"text": "x"}, format="json").status_code == 403
+    # negócio de outro responsável: some para quem não é Supervisor
+    assert viewer.get(f"/api/v1/deals/{deal.id}/notes/").status_code == 404
+    other = session(make_user("outro", "Vendedores"))
+    assert other.get(f"/api/v1/deals/{deal.id}/notes/").status_code == 404
+    assert other.post(f"/api/v1/deals/{deal.id}/notes/", {"text": "x"}, format="json").status_code == 404
     assert APIClient().get(f"/api/v1/deals/{deal.id}/notes/").status_code in (401, 403)
 
 
@@ -52,14 +58,17 @@ def test_permissions(user, supervisor, deal):
                                       ("en", "Only the author or a supervisor can delete this note."),
                                       ("es", "Solo el autor o un supervisor puede borrar esta nota.")])
 def test_delete_only_author_or_supervisor(user, supervisor, deal, lang, msg):
-    author = session(user)
-    other = make_user("outro", "Vendedores")
+    author = session(user)  # vendedor responsável pelo negócio
+    sup = session(supervisor)
     n1 = author.post(f"/api/v1/deals/{deal.id}/notes/", {"text": "1"}, format="json").json()["id"]
     n2 = author.post(f"/api/v1/deals/{deal.id}/notes/", {"text": "2"}, format="json").json()["id"]
-    resp = session(other, lang).delete(f"/api/v1/deals/{deal.id}/notes/{n1}/")
+    n3 = sup.post(f"/api/v1/deals/{deal.id}/notes/", {"text": "3"}, format="json").json()["id"]
+    resp = session(user, lang).delete(f"/api/v1/deals/{deal.id}/notes/{n3}/")  # nota do supervisor
     assert resp.status_code == 403 and resp.json() == {"detail": msg}
+    other = session(make_user("outro", "Vendedores"))  # não vê o negócio: 404
+    assert other.delete(f"/api/v1/deals/{deal.id}/notes/{n1}/").status_code == 404
     assert author.delete(f"/api/v1/deals/{deal.id}/notes/{n1}/").status_code == 204
-    assert session(supervisor).delete(f"/api/v1/deals/{deal.id}/notes/{n2}/").status_code == 204
+    assert sup.delete(f"/api/v1/deals/{deal.id}/notes/{n2}/").status_code == 204
     assert author.delete(f"/api/v1/deals/{deal.id}/notes/{n2}/").status_code == 404
     # não apaga atividades que não são nota, nem nota de outro negócio
     change = Activity.objects.create(deal=deal, kind=Activity.Kind.STAGE_CHANGE, text="A → B", author=user)

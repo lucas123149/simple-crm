@@ -31,6 +31,7 @@ from .models import (
 from .phone import normalize_phone
 from .permissions import BASE, ConfiguratorWrites, IsConfigurator, IsDeveloper, IsSupervisor, SellerWrites
 from .pipeline_form import error_message
+from .roles import sees_all_deals, visible_deals
 from .reports import (
     DEFAULT_ORDERING,
     FILTER_PARAMS,
@@ -239,6 +240,7 @@ class DealViewSet(viewsets.ModelViewSet):
         qs = Deal.objects.select_related("stage", "contact", "source", "owner__profile", "campaign").prefetch_related(
             "tags"
         )
+        qs = visible_deals(qs, self.request.user)  # vendedor sem Supervisor: só os dele (outro id = 404)
         params = self.request.query_params
         for field in ("pipeline", "stage", "contact"):
             if value := params.get(field):
@@ -366,10 +368,18 @@ class ActivityViewSet(
 
     def get_queryset(self):
         qs = Activity.objects.all()
+        if not sees_all_deals(self.request.user):
+            qs = qs.filter(Q(deal__isnull=True) | Q(deal__owner=self.request.user))
         for field in ("contact", "deal"):
             if value := self.request.query_params.get(field):
                 qs = qs.filter(**{f"{field}_id": value})
         return qs
+
+    def get_serializer(self, *args, **kwargs):
+        serializer = super().get_serializer(*args, **kwargs)
+        if "deal" in getattr(serializer, "fields", {}):  # negócio de outro: "objeto não existe" (400)
+            serializer.fields["deal"].queryset = visible_deals(Deal.objects.all(), self.request.user)
+        return serializer
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)

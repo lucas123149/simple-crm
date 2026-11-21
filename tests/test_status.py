@@ -40,9 +40,9 @@ def test_lose_requires_reason_and_permission(stages):
     assert deal.status == "open" and deal.closed_at is None and deal.lost_reason == ""
 
 
-def test_api_win_lose_reopen(api, stages, django_capture_on_commit_callbacks):
+def test_api_win_lose_reopen(api, user, stages, django_capture_on_commit_callbacks):
     WebhookEndpoint.objects.create(url="https://h.test/", events=["deal.won", "deal.lost"])
-    deal = Deal.objects.create(title="Venda", stage=stages[0])
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user)
     assert api.post(f"/api/v1/deals/{deal.id}/win/").status_code == 400
     assert api.post(f"/api/v1/deals/{deal.id}/lose/", {}, format="json").status_code == 400
     api.post(f"/api/v1/deals/{deal.id}/move/", {"stage": stages[3].id}, format="json")
@@ -59,7 +59,7 @@ def test_api_win_lose_reopen(api, stages, django_capture_on_commit_callbacks):
 
 def test_ui_win_and_lose_buttons(client, user, stages):
     client.force_login(user)
-    deal = Deal.objects.create(title="Negócio XYZ", stage=stages[0])
+    deal = Deal.objects.create(title="Negócio XYZ", stage=stages[0], owner=user)
     page = client.get(f"/negocios/{deal.id}/").content.decode()
     assert "Ganhar" not in page and "Perder" not in page
     deal.stage = stages[3]

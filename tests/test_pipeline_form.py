@@ -58,7 +58,7 @@ def test_api_requires_form_fields(api, stages, form_fields):
 
 
 def test_move_blocked_until_form_filled(api, client, user, stages, form_fields):
-    deal = Deal.objects.create(title="Antigo", stage=stages[0])  # criado antes do formulário existir
+    deal = Deal.objects.create(title="Antigo", stage=stages[0], owner=user)  # criado antes do formulário existir
     resp = api.post(f"/api/v1/deals/{deal.id}/move/", {"stage": stages[1].id}, format="json")
     assert resp.status_code == 400 and "Plano" in resp.json()["detail"]
     client.force_login(user)

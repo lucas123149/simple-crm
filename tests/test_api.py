@@ -76,7 +76,7 @@ def test_pipeline_and_stage_endpoints(api, manager_api, pipeline):
 
 
 def test_move_deal_creates_activity(api, user, stages):
-    deal = Deal.objects.create(title="Venda", stage=stages[0])
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user)
     resp = api.post(f"/api/v1/deals/{deal.id}/move/", {"stage": stages[2].id}, format="json")
     assert resp.status_code == 200
     assert resp.json()["stage"] == stages[2].id
@@ -86,17 +86,17 @@ def test_move_deal_creates_activity(api, user, stages):
     assert act.payload["to_stage"]["id"] == stages[2].id
 
 
-def test_patch_stage_also_creates_activity(api, stages):
-    deal = Deal.objects.create(title="Venda", stage=stages[0])
+def test_patch_stage_also_creates_activity(api, user, stages):
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user)
     api.patch(f"/api/v1/deals/{deal.id}/", {"stage": stages[1].id}, format="json")
     assert Activity.objects.filter(deal=deal, kind=Activity.Kind.STAGE_CHANGE).count() == 1
     api.patch(f"/api/v1/deals/{deal.id}/", {"title": "Outro"}, format="json")
     assert Activity.objects.filter(deal=deal, kind=Activity.Kind.STAGE_CHANGE).count() == 1
 
 
-def test_create_note_activity(api, stages):
+def test_create_note_activity(api, user, stages):
     contact = Contact.objects.create(name="X", phone="+5511900000009")
-    deal = Deal.objects.create(title="Venda", stage=stages[0], contact=contact)
+    deal = Deal.objects.create(title="Venda", stage=stages[0], owner=user, contact=contact)
     resp = api.post("/api/v1/activities/", {"deal": deal.id, "text": "ligar amanhã"}, format="json")
     assert resp.status_code == 201
     assert resp.json()["contact"] == contact.id

@@ -214,7 +214,7 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 | Papel | Permissão | O que libera |
 |---|---|---|
 | **Vendedor** | `crm.role_seller` | criar, editar e mover negócios, ganhar/perder, reabrir e notas |
-| **Supervisor** | `crm.role_supervisor` | relatórios (`/relatorios/`), CSV e `GET /api/v1/deals/export/` |
+| **Supervisor** | `crm.role_supervisor` | ver todos os negócios, relatórios (`/relatorios/`), CSV, painel e `GET /api/v1/deals/export/` |
 | **Configurador** | `crm.role_configurator` | funis, etapas, formulário do funil, tags, origens, webhooks e e-mail (`/config/...`) |
 | **Desenvolvedor** | `crm.role_developer` | uso da API por **token** (integrações, inclusive o inbound), tokens em `/config/api/` e configurações de IA (`/config/ia/`, por enquanto só uma página "em breve") |
 
@@ -230,6 +230,9 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 - Os papéis se somam: coloque o usuário em mais de um grupo (ex.: Supervisores +
   Configuradores). Para dar acesso, use `/admin/` › Usuários › Grupos.
 - **Superusuário** tem tudo.
+- **Quem não é Supervisor só vê os negócios em que é o responsável**, nas telas e na
+  API. Negócio de outro responde 404. Ao criar, o responsável é o próprio usuário, e só
+  Supervisor ou Configurador atribui a outra pessoa. Contatos continuam compartilhados.
 - Sem o papel, a tela responde **403** e o link/botão some do menu. Quem não é
   Vendedor vê o kanban e os negócios só para leitura.
 - **Migração do grupo antigo:** o grupo `Gestores` (versão anterior, baseado em
@@ -243,7 +246,8 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 - **Sessão** (o front React, logado pelo navegador): não precisa de Desenvolvedor; vale o
   papel de cada rota, como nas telas.
 
-Em ambos: ler negócios e cadastros exige só estar logado; escritas em negócios, contatos e
+Em ambos: ler cadastros exige só estar logado, e ler negócios segue o escopo acima
+(sem Supervisor, só os próprios; vale também para o usuário de integração por token); escritas em negócios, contatos e
 atividades exigem Vendedor; escritas em funis/etapas/formulário/tags/origens e tudo de
 webhooks e da configuração de e-mail exigem Configurador; relatório e CSV exigem Supervisor; o token próprio
 (`/api/v1/me/token/`) exige Desenvolvedor. O `POST /api/v1/inbound/messages/` exige
@@ -571,8 +575,8 @@ Postgres a cada push e pull request.
 
 ## Limitações conhecidas
 
-- Todo Vendedor vê e edita todos os negócios e contatos (ainda não há "cada vendedor
-  vê os seus" nem escopo por token).
+- Contatos são compartilhados entre todos os vendedores; tokens não têm escopo próprio
+  (valem as regras do usuário dono do token).
 - Contatos ainda são criados/editados pelo admin ou pela API (a tela de contatos é só
   leitura + notas).
 - Sem envio de mensagens pelo CRM (só o contrato documentado acima).
@@ -584,7 +588,7 @@ Postgres a cada push e pull request.
 
 - Telas em React com paridade (time de front, pelo contrato em `docs/frontend-contract.md`)
   e, depois disso, remoção dos templates Django num commit separado.
-- Permissões por usuário/equipe (cada vendedor vê os próprios negócios) e tokens com escopo.
+- Tokens com escopo; visão da equipe para supervisores (hoje Supervisor vê tudo).
 - Cadastro e edição de contatos pela interface; importação/exportação de contatos em CSV.
 - Integração de envio com o simple-whatsapp-api (responder de dentro do negócio, com status).
 - Tarefas com prazo e lembrete; ordenação manual dos cards.

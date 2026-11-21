@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 19:48-0300\n"
+"POT-Creation-Date: 2026-11-21 20:22-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -80,7 +80,6 @@ msgid "A data final não pode ser antes da inicial."
 msgstr "The end date cannot be before the start date."
 
 #, python-format
-#| msgid "A foto pode ter no máximo %(max)s MB."
 msgid "O período pode ter no máximo %(days)s dias."
 msgstr "The period can be at most %(days)s days."
 
@@ -218,6 +217,9 @@ msgstr "A field's pipeline cannot be changed."
 
 msgid "Informe ao menos uma opção para o tipo seleção."
 msgstr "Provide at least one option for the select type."
+
+msgid "Você só pode atribuir negócios a si mesmo."
+msgstr "You can only assign deals to yourself."
 
 #, python-brace-format
 msgid "Mudança de etapa é registrada automaticamente; use /deals/{id}/move/."

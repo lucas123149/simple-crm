@@ -15,19 +15,19 @@ def api(user):
     return client
 
 
-def test_duplicate_contact_by_email_case_insensitive_and_phone(api, supervisor, stages, django_assert_max_num_queries):
+def test_duplicate_contact_by_email_case_insensitive_and_phone(api, user, supervisor, stages, django_assert_max_num_queries):
     ana = Contact.objects.create(name="Ana", email="Ana@Ex.com", phone="+5511900000001")
     ana2 = Contact.objects.create(name="Ana (outra)", email="ana@ex.com")
     solo = Contact.objects.create(name="Solo", email="solo@ex.com", phone="+5511900000002")
     blank = Contact.objects.create(name="Sem dados")
     Contact.objects.create(name="Também sem dados")  # e-mail/telefone vazios não contam como duplicata
     for contact in (ana, ana2, solo, blank):
-        Deal.objects.create(title=contact.name, stage=stages[0], contact=contact)
-    Deal.objects.create(title="Sem contato", stage=stages[0])
+        Deal.objects.create(title=contact.name, stage=stages[0], owner=user, contact=contact)
+    Deal.objects.create(title="Sem contato", stage=stages[0], owner=user)
     for i in range(5):
-        Deal.objects.create(title=f"x{i}", stage=stages[0], contact=solo)
+        Deal.objects.create(title=f"x{i}", stage=stages[0], owner=user, contact=solo)
 
-    with django_assert_max_num_queries(8):  # 10 negócios: com N+1 passaria de 15
+    with django_assert_max_num_queries(9):  # 10 negócios (+1 fixo: checar papel Supervisor); com N+1 passaria de 15
         rows = api.get("/api/v1/deals/?page_size=100").json()["results"]
     flags = {d["title"]: d["duplicate_contact"] for d in rows}
     assert flags["Ana"] is True and flags["Ana (outra)"] is True
