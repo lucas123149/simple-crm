@@ -174,6 +174,7 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `PUBLIC_THROTTLE_RATE` | `20/min` | limite por IP nos endpoints públicos |
 | `API_NUM_PROXIES` | `0` | proxies na frente do Django que acrescentam `X-Forwarded-For` (atrás do nginx do front: `1`) |
 | `CAMPAIGN_VISIT_SALT` | vazio | salt do hash de visitas (vazio = derivado do `DJANGO_SECRET_KEY`) |
+| `CACHE_DIR` | pasta temporária | cache em arquivo (contadores do limite por IP, divididos entre os workers) |
 
 ## E-mail
 
@@ -338,9 +339,10 @@ Para landing pages há dois endpoints sem login, **desligados por padrão**
   contato e o negócio na primeira etapa do primeiro funil, com responsável e origem da
   campanha. Respeita ativa/período/`max_uses` (com trava no banco) e tem honeypot (`website`).
 
-Os dois têm limite por IP (`PUBLIC_THROTTLE_RATE`). O contador do limite fica na memória de
-cada processo; com vários workers, o limite efetivo é por worker. Atrás de proxy, ajuste
-`API_NUM_PROXIES`.
+Os dois têm limite por IP (`PUBLIC_THROTTLE_RATE`). Os contadores ficam num cache em
+arquivo (`CACHE_DIR`, padrão na pasta temporária), dividido pelos workers do gunicorn do
+mesmo container; com várias réplicas do `web`, cada uma conta separado. Atrás de proxy,
+ajuste `API_NUM_PROXIES`.
 
 Cada usuário pode ter um **supervisor** direto (`PATCH /api/v1/users/<id>/`, papel
 Configurador). Serve para o filtro `team` de relatório e painel; não muda permissões.

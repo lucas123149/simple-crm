@@ -1,6 +1,7 @@
 """Configuração do simple-crm. Tudo vem de variáveis de ambiente (veja .env.example)."""
 
 import os
+import tempfile
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -159,6 +160,15 @@ WEBHOOKS_SYNC = env_bool("WEBHOOKS_SYNC")
 
 # Dias sem atualização para o front marcar um negócio aberto como "parado" (GET /api/v1/config/).
 CRM_STALE_DAYS = max(int(os.environ.get("CRM_STALE_DAYS", "14")), 1)
+
+# Cache em arquivo: os workers do gunicorn (mesmo container) dividem os contadores do
+# limite por IP dos endpoints públicos. Com locmem cada worker contaria sozinho.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.environ.get("CACHE_DIR") or os.path.join(tempfile.gettempdir(), "simple-crm-cache"),
+    }
+}
 
 # Captura pública de leads e rastreio de visitas de campanha (/api/v1/public/...).
 # Desligado por padrão: ligue só quando houver um formulário/landing page usando.

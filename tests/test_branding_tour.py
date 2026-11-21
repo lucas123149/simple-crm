@@ -9,7 +9,9 @@ from crm.models import Profile
 pytestmark = pytest.mark.django_db
 
 
-def test_config_is_public_with_defaults():
+def test_config_is_public_with_defaults(settings):
+    settings.PUBLIC_LEADS_ENABLED = False  # independe do .env de quem roda os testes
+    settings.CRM_STALE_DAYS = 14
     resp = APIClient().get("/api/v1/config/")
     assert resp.status_code == 200
     assert resp.json() == {
