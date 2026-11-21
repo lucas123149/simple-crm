@@ -22,7 +22,7 @@ const EMPTY = { url: "", description: "", events: [], active: true };
 
 const STATE_STYLE = {
   entregue: "border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400",
-  pendente: "border-amber-600/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  pendente: "border-amber-600/30 bg-amber-500/10 text-amber-800 dark:text-amber-400",
   falhou: "border-destructive/30 bg-destructive/10 text-destructive",
 };
 

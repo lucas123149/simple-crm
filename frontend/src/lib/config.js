@@ -16,8 +16,10 @@ export function normalizeHex(input) {
 /** Cor legível sobre o fundo `hex` (texto preto ou branco). */
 export function readableOn(hex) {
   const h = normalizeHex(hex) ?? DEFAULT_COLOR;
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111827" : "#ffffff";
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Texto escuro (#111827, L≈0,01) ou branco: fica com o de maior contraste WCAG.
+  return (luminance + 0.05) / 0.06 > 1.05 / (luminance + 0.05) ? "#111827" : "#ffffff";
 }
 
 export const byOrder = (items) => [...items].sort((a, b) => a.order - b.order || a.id - b.id);

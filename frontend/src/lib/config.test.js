@@ -17,6 +17,8 @@ describe("configurações", () => {
   it("escolhe texto legível sobre a cor", () => {
     expect(readableOn("#ffffff")).toBe("#111827");
     expect(readableOn("#000000")).toBe("#ffffff");
+    expect(readableOn("#16a34a")).toBe("#111827"); // verde médio: o texto escuro tem mais contraste
+    expect(readableOn("#2563eb")).toBe("#ffffff");
   });
   it("move itens e calcula só os PATCH necessários", () => {
     expect(moveItem([1, 2, 3], 0, 2)).toEqual([2, 3, 1]);
