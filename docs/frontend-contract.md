@@ -109,6 +109,75 @@ Erro de permissão: `403 {"detail": "Seu usuário não tem o papel necessário p
 - Erros de validação: `400` com `{"campo": ["mensagem"]}` ou `{"detail": "mensagem"}`.
   Conflitos (excluir etapa/funil em uso): `409 {"detail": "..."}`.
 - Documentação interativa e schema OpenAPI: `/api/docs/` e `/api/schema/` (porta do Django).
+- Mensagens de erro (`detail` e erros por campo) vêm no idioma do `Accept-Language`
+  (seção 4.1). Telefone segue o contrato da seção 4.2.
+
+### 4.1 Idioma das mensagens (`Accept-Language`)
+
+Mande o idioma da interface em toda requisição: `Accept-Language: pt-BR`, `en` ou `es`.
+Variantes regionais caem no idioma base (`en-US` → `en`, `es-AR` → `es`). Qualquer
+outro idioma, ou header ausente, devolve **pt-BR**. Vale para mensagens do CRM e do
+Django/DRF (campo obrigatório, e-mail inválido, senha fraca, não autenticado...).
+Nomes cadastrados pelo usuário (etapa, rótulo do campo) não são traduzidos.
+
+| Situação | pt-BR | en | es |
+|---|---|---|---|
+| campo obrigatório (por campo, inclusive `form_data`) | Este campo é obrigatório. | This field is required. | Este campo es requerido. |
+| senha atual incorreta (`current_password`) | Senha atual incorreta. | Current password is incorrect. | La contraseña actual es incorrecta. |
+| login inválido (`detail`) | Usuário ou senha inválidos. | Invalid username or password. | Usuario o contraseña no válidos. |
+| sem o papel (403) | Seu usuário não tem o papel necessário para esta operação. | Your user does not have the role required for this operation. | Su usuario no tiene el rol necesario para esta operación. |
+| token sem Desenvolvedor (403) | Token de API só é aceito para usuários com o papel Desenvolvedor. | API tokens are only accepted for users with the Developer role. | El token de API solo se acepta para usuarios con el rol Desarrollador. |
+| CSRF (403, também no login) | Falha na verificação CSRF. Recarregue a página e tente de novo. | CSRF verification failed. Reload the page and try again. | Falló la verificación CSRF. Recargue la página e inténtelo de nuevo. |
+| não autenticado (401) | As credenciais de autenticação não foram fornecidas. | Authentication credentials were not provided. | Las credenciales de autenticación no se proveyeron. |
+| etapa não permite ganho | A etapa "Novo" não permite marcar ganho. | The stage "Novo" does not allow marking the deal as won. | La etapa "Novo" no permite marcar el negocio como ganado. |
+| etapa não permite perda | A etapa "Novo" não permite marcar perda. | The stage "Novo" does not allow marking the deal as lost. | La etapa "Novo" no permite marcar el negocio como perdido. |
+| mover/ganhar sem o formulário | Preencha o formulário do funil. Cidade: Este campo é obrigatório. | Fill in the pipeline form. Cidade: This field is required. | Complete el formulario del embudo. Cidade: Este campo es requerido. |
+| 409 etapa com negócios | A etapa "Novo" tem 3 negócio(s); mova-os antes de excluir. | The stage "Novo" has 3 deal(s); move them before deleting. | La etapa "Novo" tiene 3 negocio(s); muévalos antes de eliminarla. |
+| 409 funil com negócios | O funil tem negócios; mova ou exclua os negócios antes. | The pipeline has deals; move or delete them first. | El embudo tiene negocios; muévalos o elimínelos antes. |
+| telefone inválido | Use o formato E.164, ex.: +5511999990000. | Use the E.164 format, e.g. +5511999990000. | Use el formato E.164, p. ej.: +5511999990000. |
+| e-mail inválido | Insira um endereço de email válido. | Enter a valid email address. | Introduzca una dirección de correo electrónico válida. |
+| foto que não é JPEG/PNG/WebP | Use uma imagem JPEG, PNG ou WebP. | Use a JPEG, PNG or WebP image. | Use una imagen JPEG, PNG o WebP. |
+| foto grande demais | A foto pode ter no máximo 2 MB. | The photo can be at most 2 MB. | La foto puede tener como máximo 2 MB. |
+
+```jsonc
+// POST /api/v1/deals/ {"title": "X", "stage": 1}  (campo obrigatório "cidade_da_instalacao" vazio) → 400
+// Accept-Language: pt-BR
+{"form_data": {"cidade_da_instalacao": ["Este campo é obrigatório."]}}
+// Accept-Language: en
+{"form_data": {"cidade_da_instalacao": ["This field is required."]}}
+// Accept-Language: es
+{"form_data": {"cidade_da_instalacao": ["Este campo es requerido."]}}
+```
+
+Mostre a mensagem como veio. Para lógica, use o status HTTP e o nome do campo, não o texto.
+
+### 4.2 Telefone
+
+Formato aceito: **E.164 com `+` e DDI**, 8 a 15 dígitos, sem zero logo após o `+`
+(regex `^\+[1-9]\d{7,14}$`, em `crm/phone.py`). Vale para `deals.phone`, `contacts.phone`
+e `from` do inbound. Antes de validar, o backend remove tudo que não é dígito e põe um `+`
+na frente; a resposta sempre traz o número normalizado. Em `deals.phone` e
+`contacts.phone` o campo é opcional (vazio vira `""`); em contatos ele também é único.
+
+| Enviado | Resultado |
+|---|---|
+| `+5511999990000` | ok → `+5511999990000` |
+| `+55 (11) 99999-0000` | ok → `+5511999990000` |
+| `5511999990000` (sem `+`) | ok → `+5511999990000` (o backend entende que já vem com DDI) |
+| `+1 415 555 2671` | ok → `+14155552671` |
+| `11999990000` (sem DDI) | **aceito, mas errado** → `+11999990000` (vira DDI 1). O front deve sempre mandar o DDI |
+| `011999990000` | 400 (zero depois do `+`) |
+| `123`, `+55119` | 400 (poucos dígitos) |
+| `""` ou só letras (`abc`) | aceito como vazio (`""`) |
+
+```jsonc
+// POST /api/v1/deals/ {"title": "X", "stage": 1, "phone": "123"}  → 400
+{"phone": ["Use o formato E.164, ex.: +5511999990000."]}          // pt-BR
+{"phone": ["Use the E.164 format, e.g. +5511999990000."]}         // en
+{"phone": ["Use el formato E.164, p. ej.: +5511999990000."]}      // es
+```
+
+Sugestão para o front: um campo com DDI (padrão +55) que monta `+<DDI><número só com dígitos>`.
 
 ## 5. Endpoints
 
@@ -119,11 +188,12 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 
 | Método | Rota | Papel | Uso |
 |---|---|---|---|
+| GET | `/config/` | público | marca do app (nome, logo, cor, moeda, idioma, rodapé do login) |
 | GET | `/auth/csrf/` | público | cookie `csrftoken` |
 | POST | `/auth/login/` | público | login por sessão |
 | POST | `/auth/logout/` | público | logout |
-| GET | `/me/` | logado | usuário, foto e papéis |
-| PATCH | `/me/` | logado | `first_name`, `last_name` |
+| GET | `/me/` | logado | usuário, foto, papéis e `tour_seen` |
+| PATCH | `/me/` | logado | `first_name`, `last_name`, `tour_seen` |
 | POST | `/me/avatar/` | logado | foto (multipart, campo `avatar`) |
 | DELETE | `/me/avatar/` | logado | remove a foto |
 | POST | `/me/email/` | logado | troca e-mail (pede senha atual) |
@@ -136,8 +206,29 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 {
   "id": 1, "username": "demo", "first_name": "Lucas", "last_name": "", "name": "Lucas",
   "email": "demo@exemplo.com", "avatar": "/media/avatars/1-3f2a9c.png", "is_superuser": true,
-  "roles": {"seller": true, "supervisor": true, "configurator": true, "developer": true}
+  "roles": {"seller": true, "supervisor": true, "configurator": true, "developer": true},
+  "tour_seen": false
 }
+
+// PATCH /api/v1/me/ {"tour_seen": true}  → 200 (mesmo corpo de GET /me/, com "tour_seen": true)
+// tour_seen: false para usuário novo; fica salvo no perfil do usuário (vale em qualquer navegador).
+// PATCH /api/v1/me/ {"tour_seen": "talvez"}  → 400
+{"tour_seen": ["Deve ser um valor booleano válido."]}   // en: "Must be a valid boolean." · es: "Debe ser un booleano válido."
+
+// GET /api/v1/config/  → 200, sem login e sem cookie (chame antes da tela de login)
+{
+  "app_name": "simple-crm",
+  "logo_url": null,
+  "brand_color": "#2563eb",
+  "currency": "BRL",
+  "default_locale": "pt-BR",
+  "login_footer": ""
+}
+// Valores vêm das variáveis BRAND_* do .env (veja .env.example). logo_url null = use o
+// logo padrão do front; brand_color é sempre hex válido e currency sempre ISO 4217
+// (valor inválido no .env volta para o padrão). default_locale é a sugestão de idioma
+// para quem ainda não escolheu; o idioma das mensagens segue o Accept-Language.
+// No futuro (SaaS), a mesma rota passa a responder a marca do cliente, sem mudar o formato.
 
 // POST /api/v1/auth/login/ {"username": "demo", "password": "errada"}  → 400
 {"detail": "Usuário ou senha inválidos."}
@@ -222,6 +313,10 @@ Leitura: **logado**. Escrita e ações: **V**.
 | GET/POST/PATCH | `/contacts/` | contatos (`search`, `tag`, `phone`) |
 
 Kanban: `GET /deals/?pipeline=1&status=open&page_size=500` e agrupe por `stage`.
+
+No banco demo, o funil **Vendas** tem o campo obrigatório **Cidade da instalação**
+(`cidade_da_instalacao`, texto). Negócios antigos não têm essa resposta, então mover,
+ganhar ou salvar sem preencher dá `400`: dá para testar o bloqueio de verdade.
 
 ```jsonc
 // GET /api/v1/deals/12/  → 200

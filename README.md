@@ -112,7 +112,14 @@ docker compose exec web python manage.py seed_demo
 ```
 
 Cria o funil **Vendas** (Novo, Contato, Proposta; ganho só em Proposta, perda em todas),
-tags, origens e contatos/negócios **fictícios**. Se o funil já existir, não faz nada.
+com formulário (**Cidade da instalação**, obrigatório, e **Plano de interesse**, opcional),
+tags, origens e contatos/negócios **fictícios**.
+
+Pode rodar de novo sem medo: se o funil **Vendas** já existir, o comando não cria nem
+altera negócios, contatos ou etapas. Só adiciona o campo obrigatório **Cidade da
+instalação** quando o funil ainda não tem nenhum campo obrigatório (para testar o bloqueio
+ao mover sem preencher). Os negócios existentes ficam sem essa resposta até alguém
+preencher.
 
 ### Gerar token da API
 
@@ -149,6 +156,12 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `WEBHOOK_RETRY_BASE_SECONDS` | `30` | intervalo base do backoff (30 s, 1 min, 2 min, 4 min...) |
 | `WEBHOOKS_SYNC` | `0` | `1` faz a primeira tentativa na própria requisição (testes/depuração) |
 | `AVATAR_MAX_MB` | `2` | tamanho máximo da foto de perfil |
+| `BRAND_APP_NAME` | `simple-crm` | nome do app exibido pelo front (`GET /api/v1/config/`) |
+| `BRAND_LOGO_URL` | vazio | URL do logo (vazio = logo padrão do front) |
+| `BRAND_COLOR` | `#2563eb` | cor principal em hex |
+| `BRAND_CURRENCY` | `BRL` | moeda ISO 4217 |
+| `BRAND_DEFAULT_LOCALE` | `pt-BR` | idioma sugerido ao front (`pt-BR`, `en`, `es`) |
+| `BRAND_LOGIN_FOOTER` | vazio | texto no rodapé da tela de login |
 
 ## Permissões (papéis)
 
@@ -264,6 +277,12 @@ O mesmo CSV sai pela API em `GET /api/v1/deals/export/`, com os parâmetros `sta
 
 ## API
 
+As mensagens de erro da API saem no idioma do header `Accept-Language` (pt-BR, en ou es;
+qualquer outro cai em pt-BR). As traduções ficam em `locale/` (msgid em pt-BR); depois de
+mudar uma mensagem, rode `python manage.py makemessages -l en -l es --ignore=frontend
+--ignore=tests --no-location`, traduza e `python manage.py compilemessages` (os `.mo` vão
+no repositório porque a imagem não tem gettext).
+
 Integrações usam o header `Authorization: Token <token>` (papel Desenvolvedor); o front
 React usa sessão + CSRF (veja [Permissões](#permissões-papéis)). A documentação
 interativa fica em `/api/docs/`, e o contrato completo para o front, com exemplos de
@@ -285,6 +304,7 @@ request/response e erros, em [`docs/frontend-contract.md`](docs/frontend-contrac
 | Relatório (paginado, com totais) | `GET /api/v1/reports/deals/` | mesmos do CSV |
 | Webhooks e entregas | `/api/v1/webhooks/`, `/api/v1/webhook-deliveries/` (+ `{id}/resend/`) | `endpoint`, `success` |
 | Usuários (responsável) | `GET /api/v1/users/` | |
+| Marca do app (público) | `GET /api/v1/config/` | |
 | Sessão do front | `GET auth/csrf/`, `POST auth/login/`, `POST auth/logout/` | |
 | Usuário logado e perfil | `/api/v1/me/` (GET/PATCH), `me/avatar/`, `me/email/`, `me/password/`, `me/token/` | |
 | Entrada de mensagens | `POST /api/v1/inbound/messages/` | |
