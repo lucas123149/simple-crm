@@ -275,11 +275,26 @@ class DealViewSet(viewsets.ModelViewSet):
         deal.save()
         return Response(DealSerializer(deal, context=self.get_serializer_context()).data)
 
-    @extend_schema(parameters=[*FILTER_PARAMETERS, ORDERING_PARAMETER], responses={(200, "text/csv"): str})
+    @extend_schema(
+        parameters=[
+            *FILTER_PARAMETERS,
+            ORDERING_PARAMETER,
+            OpenApiParameter("ids", str, description="Só estes negócios (ex.: 1,2,3), somados aos filtros"),
+        ],
+        responses={(200, "text/csv"): str},
+    )
     @action(detail=False, methods=["get"], permission_classes=[*BASE, IsSupervisor])
     def export(self, request):
         """Exporta os negócios filtrados em CSV (mesmo formato do relatório da tela)."""
-        return csv_response(report_queryset(request), "negocios.csv")
+        qs = report_queryset(request)
+        if (raw := request.query_params.get("ids", "").strip()) != "":
+            parts = [p.strip() for p in raw.split(",")]
+            if not all(p.isdigit() for p in parts):
+                raise serializers.ValidationError(
+                    {"ids": [_("Use IDs numéricos separados por vírgula, ex.: 1,2,3.")]}
+                )
+            qs = qs.filter(pk__in=[int(p) for p in parts])
+        return csv_response(qs, "negocios.csv")
 
     @extend_schema(methods=["GET"], responses=NoteSerializer(many=True))
     @extend_schema(methods=["POST"], request=NoteSerializer, responses={201: NoteSerializer})

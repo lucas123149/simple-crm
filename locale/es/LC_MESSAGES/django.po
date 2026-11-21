@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 19:46-0300\n"
+"POT-Creation-Date: 2026-11-21 19:47-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -23,6 +23,9 @@ msgid "A etapa \"%(stage)s\" tem %(count)s negócio(s); mova-os antes de excluir
 msgstr ""
 "La etapa \"%(stage)s\" tiene %(count)s negocio(s); muévalos antes de "
 "eliminarla."
+
+msgid "Use IDs numéricos separados por vírgula, ex.: 1,2,3."
+msgstr "Usa IDs numéricos separados por comas, p. ej.: 1,2,3."
 
 msgid "Só o autor ou um supervisor pode apagar esta anotação."
 msgstr "Solo el autor o un supervisor puede borrar esta nota."
