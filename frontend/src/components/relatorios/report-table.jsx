@@ -63,18 +63,18 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
     () => [
       { id: "title", header: t("columns.deal"), accessorFn: (d) => d.title, cell: ({ row: { original: d } }) => (
         <div className="min-w-0 max-w-xs">
-          <Link to={dealPath(d)} className="block truncate font-medium text-primary underline-offset-4 hover:underline" title={d.title}>{d.title}</Link>
+          <Link to={dealPath(d)} className="block truncate font-medium text-primary underline-offset-4 hover:underline coarse:-my-3 coarse:py-3" title={d.title}>{d.title}</Link>
           {d.contact_name && <span className="block truncate text-xs text-muted-foreground" title={d.contact_name}>{d.contact_name}</span>}
         </div>
       ) },
-      { id: "stage", header: t("columns.stage"), enableSorting: false, accessorFn: (d) => stageLabel(d), cell: ({ getValue }) => <span className="block max-w-44 truncate" title={getValue()}>{getValue()}</span> },
-      { id: "status", header: t("columns.status"), accessorKey: "status", cell: ({ getValue }) => <StatusBadge status={getValue()} /> },
-      { id: "source", header: t("columns.source"), enableSorting: false, accessorFn: (d) => d.source || "", cell: ({ getValue }) => <span className="block max-w-32 truncate" title={getValue()}>{getValue() || "—"}</span> },
-      { id: "tags", header: t("columns.tags"), accessorFn: (d) => d.tags, enableSorting: false, cell: ({ getValue }) => <Tags names={getValue()} colors={tagColors} /> },
-      { id: "value", header: t("columns.value"), accessorFn: (d) => Number(d.value), meta: { align: "right" }, cell: ({ getValue }) => formatMoney(getValue()) },
-      { id: "recurring", header: t("columns.recurring"), accessorFn: (d) => Number(d.recurring_value), meta: { align: "right" }, cell: ({ getValue }) => formatMoney(getValue()) },
-      { id: "created", header: t("columns.created"), accessorFn: (d) => d.created_at, cell: ({ getValue }) => <span className="whitespace-nowrap" title={formatDateTime(getValue())}>{shortDate(getValue())}</span> },
-      { id: "closed", header: t("columns.closed"), accessorFn: (d) => d.closed_at ?? "", cell: ({ getValue }) => <span className="whitespace-nowrap">{shortDate(getValue() || null)}</span> },
+      { id: "stage", meta: { w: "w-28" }, header: t("columns.stage"), enableSorting: false, accessorFn: (d) => stageLabel(d), cell: ({ getValue }) => <span className="block truncate" title={getValue()}>{getValue()}</span> },
+      { id: "status", meta: { w: "w-36" }, header: t("columns.status"), accessorKey: "status", cell: ({ getValue }) => <StatusBadge status={getValue()} /> },
+      { id: "source", meta: { w: "w-20" }, header: t("columns.source"), enableSorting: false, accessorFn: (d) => d.source || "", cell: ({ getValue }) => <span className="block truncate" title={getValue()}>{getValue() || "—"}</span> },
+      { id: "tags", meta: { w: "w-32" }, header: t("columns.tags"), accessorFn: (d) => d.tags, enableSorting: false, cell: ({ getValue }) => <Tags names={getValue()} colors={tagColors} /> },
+      { id: "value", header: t("columns.value"), accessorFn: (d) => Number(d.value), meta: { align: "right", w: "w-24" }, cell: ({ getValue }) => formatMoney(getValue()) },
+      { id: "recurring", header: t("columns.recurring"), accessorFn: (d) => Number(d.recurring_value), meta: { align: "right", w: "w-24" }, cell: ({ getValue }) => formatMoney(getValue()) },
+      { id: "created", meta: { w: "w-24" }, header: t("columns.created"), accessorFn: (d) => d.created_at, cell: ({ getValue }) => <span className="whitespace-nowrap" title={formatDateTime(getValue())}>{shortDate(getValue())}</span> },
+      { id: "closed", meta: { w: "w-24", hide: "hidden @5xl:table-cell" }, header: t("columns.closed"), accessorFn: (d) => d.closed_at ?? "", cell: ({ getValue }) => <span className="whitespace-nowrap">{shortDate(getValue() || null)}</span> },
     ],
     [t, stageLabel, tagColors],
   );
@@ -88,7 +88,7 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
 
   return (
     <div className={cn("flex flex-col gap-3 transition-opacity", fetching && "opacity-70")} aria-busy={fetching}>
-      <div className="flex items-center gap-2 md:hidden">
+      <div className="flex items-center gap-2 @4xl:hidden">
         <label htmlFor="r-sort" className="text-sm text-muted-foreground">{t("table.sortField")}</label>
         <Select value={activeId ?? "created"} onValueChange={(id) => onOrdering(ORDER[id].first === "-" ? `-${ORDER[id].field}` : ORDER[id].field)}>
           <SelectTrigger id="r-sort" size="sm" className="min-w-0 flex-1">
@@ -104,11 +104,11 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
           {ordering.startsWith("-") ? <ArrowDown /> : <ArrowUp />}
         </Button>
       </div>
-      <ul className="flex flex-col gap-2 md:hidden" aria-label={t("table.label")}>
+      <ul className="flex flex-col gap-2 @4xl:hidden" aria-label={t("table.label")}>
         {sortedRows.map(({ original: d }) => (
           <li key={d.id} className="rounded-lg border bg-card p-3 text-sm">
             <div className="flex items-start justify-between gap-2">
-              <Link to={dealPath(d)} className="line-clamp-2 min-w-0 break-words font-medium text-primary underline-offset-4 hover:underline">{d.title}</Link>
+              <Link to={dealPath(d)} className="-my-3 line-clamp-2 min-w-0 py-3 break-words font-medium text-primary underline-offset-4 hover:underline">{d.title}</Link>
               <StatusBadge status={d.status} />
             </div>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{[d.contact_name, stageLabel(d), d.source].filter(Boolean).join(" · ")}</p>
@@ -123,8 +123,8 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
         ))}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-lg border md:block">
-        <table className="w-full text-sm">
+      <div className="hidden overflow-x-auto rounded-lg border @4xl:block">
+        <table className="w-full table-fixed text-sm">
           <caption className="sr-only">{t("table.label")}</caption>
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             {table.getHeaderGroups().map((hg) => (
@@ -133,7 +133,7 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
                   const dir = h.column.getIsSorted();
                   const right = h.column.columnDef.meta?.align === "right";
                   return (
-                    <th key={h.id} scope="col" aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : h.column.getCanSort() ? "none" : undefined} className={cn("px-3 py-2 font-medium whitespace-nowrap", right && "text-right")}>
+                    <th key={h.id} scope="col" aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : h.column.getCanSort() ? "none" : undefined} className={cn("px-3 py-2 font-medium whitespace-nowrap", right && "text-right", h.column.columnDef.meta?.w, h.column.columnDef.meta?.hide)}>
                       {h.column.getCanSort() ? (
                         <button type="button" onClick={() => onOrdering(nextOrdering(h.column.id, ordering))} className={cn("inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring", right && "flex-row-reverse")} aria-label={t("table.sortBy", { column: h.column.columnDef.header })}>
                           {flexRender(h.column.columnDef.header, h.getContext())}
@@ -152,7 +152,7 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
             {sortedRows.map((row) => (
               <tr key={row.id} className="hover:bg-muted/30">
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className={cn("px-3 py-2 align-middle", cell.column.columnDef.meta?.align === "right" && "text-right tabular-nums whitespace-nowrap")}>
+                  <td key={cell.id} className={cn("px-3 py-2 align-middle", cell.column.columnDef.meta?.align === "right" && "text-right tabular-nums whitespace-nowrap", cell.column.columnDef.meta?.hide)}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}
