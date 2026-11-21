@@ -83,7 +83,6 @@ def test_role_matrix_on_session(stages):
 
     developer = session(make_user("d2", "Desenvolvedores"))
     key = developer.post("/api/v1/me/token/").json()["key"]
-    assert developer.get("/api/v1/me/token/").json()["key"] == key
     assert developer.delete("/api/v1/me/token/").status_code == 204
     assert not Token.objects.filter(key=key).exists()
 
@@ -167,3 +166,28 @@ def test_report_totals_and_filters(supervisor, stages):
     data = session(supervisor).get("/api/v1/reports/deals/?status=open").json()
     assert data["count"] == 1 and data["totals"] == {"value": "100.00", "recurring_value": "10.00"}
     assert data["filters"]["status"] == "open" and data["results"][0]["title"] == "A"
+
+
+def test_token_get_never_returns_the_key():
+    developer_user = make_user("d3", "Desenvolvedores")
+    developer = session(developer_user)
+    assert developer.get("/api/v1/me/token/").json() == {"exists": False, "last4": None, "created": None}
+
+    created = developer.post("/api/v1/me/token/")
+    assert created.status_code == 201
+    body = created.json()
+    token = Token.objects.get(user=developer_user)
+    assert body["key"] == token.key and body["last4"] == token.key[-4:] and body["created"]
+    assert set(body) == {"key", "last4", "created"}
+
+    status_body = developer.get("/api/v1/me/token/").json()
+    assert status_body == {"exists": True, "last4": token.key[-4:], "created": body["created"]}
+    assert token.key not in developer.get("/api/v1/me/token/").content.decode()
+
+    # regenerar troca a chave (e o last4 acompanha); a anterior deixa de valer
+    new_key = developer.post("/api/v1/me/token/").json()["key"]
+    assert new_key != token.key and not Token.objects.filter(key=token.key).exists()
+    assert developer.get("/api/v1/me/token/").json()["last4"] == new_key[-4:]
+    assert developer.delete("/api/v1/me/token/").status_code == 204
+    assert developer.get("/api/v1/me/token/").json()["exists"] is False
+

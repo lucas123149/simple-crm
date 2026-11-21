@@ -258,20 +258,47 @@ class PasswordView(APIView):
 
 
 class TokenView(APIView):
-    """Token de API do próprio usuário (papel Desenvolvedor). POST gera um novo e invalida o anterior."""
+    """Token de API do próprio usuário (papel Desenvolvedor).
+
+    GET só diz se existe (últimos 4 caracteres e data); a chave inteira aparece apenas
+    na resposta do POST, que gera um novo e invalida o anterior. DELETE revoga.
+    """
 
     permission_classes = [*BASE, IsDeveloper]
-    token_schema = inline_serializer("ApiToken", {"key": serializers.CharField(allow_null=True)})
+    status_schema = inline_serializer(
+        "ApiTokenStatus",
+        {
+            "exists": serializers.BooleanField(),
+            "last4": serializers.CharField(allow_null=True),
+            "created": serializers.DateTimeField(allow_null=True),
+        },
+    )
+    created_schema = inline_serializer(
+        "ApiTokenCreated",
+        {
+            "key": serializers.CharField(help_text="Chave completa; só aparece aqui"),
+            "last4": serializers.CharField(),
+            "created": serializers.DateTimeField(),
+        },
+    )
 
-    @extend_schema(responses=token_schema)
+    @staticmethod
+    def describe(token):
+        if not token:
+            return {"exists": False, "last4": None, "created": None}
+        return {"exists": True, "last4": token.key[-4:], "created": serializers.DateTimeField().to_representation(token.created)}
+
+    @extend_schema(responses=status_schema)
     def get(self, request):
-        token = Token.objects.filter(user=request.user).first()
-        return Response({"key": token.key if token else None})
+        return Response(self.describe(Token.objects.filter(user=request.user).first()))
 
-    @extend_schema(request=None, responses={201: token_schema})
+    @extend_schema(request=None, responses={201: created_schema})
     def post(self, request):
         Token.objects.filter(user=request.user).delete()
-        return Response({"key": Token.objects.create(user=request.user).key}, status=status.HTTP_201_CREATED)
+        token = Token.objects.create(user=request.user)
+        body = self.describe(token)
+        del body["exists"]
+        return Response({"key": token.key, **body}, status=status.HTTP_201_CREATED)
 
     @extend_schema(request=None, responses={204: None})
     def delete(self, request):

@@ -198,7 +198,7 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 | DELETE | `/me/avatar/` | logado | remove a foto |
 | POST | `/me/email/` | logado | troca e-mail (pede senha atual) |
 | POST | `/me/password/` | logado | troca senha (pede senha atual; continua logado) |
-| GET/POST/DELETE | `/me/token/` | D | ver / gerar (invalida o anterior) / revogar o token de API |
+| GET/POST/DELETE | `/me/token/` | D | ver se existe (sem a chave) / gerar (invalida o anterior; única resposta com a chave) / revogar |
 | GET | `/users/` | logado | usuários ativos (para o campo responsável) |
 
 ```jsonc
@@ -249,6 +249,17 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 
 // DELETE /api/v1/me/avatar/  → 200 com o mesmo corpo de GET /me/, com "avatar": null
 // (também 200 se não havia foto)
+
+// GET /api/v1/me/token/  → 200, sem token
+{"exists": false, "last4": null, "created": null}
+
+// GET /api/v1/me/token/  → 200, com token (a chave completa nunca volta no GET)
+{"exists": true, "last4": "9f3a", "created": "2026-11-21T16:30:12.345678-03:00"}
+
+// POST /api/v1/me/token/  → 201 (gera ou regenera; o anterior para de funcionar na hora)
+{"key": "<40 caracteres hex>", "last4": "9f3a", "created": "2026-11-21T16:30:12.345678-03:00"}
+// Mostre a chave só nesta resposta ("copie agora, ela não aparece de novo").
+// DELETE /api/v1/me/token/  → 204 sem corpo (revoga; GET seguinte volta exists: false)
 
 // GET /api/v1/users/  → 200
 {"count": 2, "next": null, "previous": null,
