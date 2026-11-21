@@ -15,8 +15,13 @@ describe("idioma", () => {
     await i18nReady;
     await i18n.changeLanguage("pt-BR");
     expect(formatMoney("1500")).toMatch(/R\$\s?1\.500,00/);
-    expect(formatMoney("1500", { currency: "USD" })).toMatch(/US\$\s?1\.500,00/);
+    expect(formatMoney("1500", { currency: "USD" })).toMatch(/\$\s?1\.500,00/);
     await i18n.changeLanguage("en");
     expect(formatMoney("1500", { currency: "USD" })).toBe("$1,500.00");
+    expect(formatMoney("1500")).toBe("R$1,500.00"); // símbolo, não "BRL"
+    await i18n.changeLanguage("es");
+    expect(formatMoney("1500")).not.toContain("BRL");
+    expect(formatMoney("1500")).toContain("R$");
+    await i18n.changeLanguage("en");
   });
 });

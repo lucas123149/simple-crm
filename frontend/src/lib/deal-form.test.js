@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftFromDeal, isDirty, missingRequired, normalizeDecimal, splitErrors, toPayload } from "./deal-form.js";
+import { canonicalMoney, draftFromDeal, isDirty, missingRequired, normalizeDecimal, splitErrors, toPayload } from "./deal-form.js";
 
 const fields = [
   { key: "plano", type: "select", required: true },
@@ -14,6 +14,18 @@ describe("formulário do negócio", () => {
     expect(normalizeDecimal("1,234.56")).toBe("1234.56");
     expect(normalizeDecimal("99,9")).toBe("99.9");
     expect(normalizeDecimal("")).toBe("0");
+  });
+
+  it("respeita os separadores do idioma na digitação ambígua", () => {
+    const pt = { decimal: ",", group: "." };
+    const en = { decimal: ".", group: "," };
+    expect(normalizeDecimal("2.062", pt)).toBe("2062"); // 3 dígitos depois do ponto = milhar em pt-BR
+    expect(normalizeDecimal("2,062", en)).toBe("2062");
+    expect(normalizeDecimal("2062,5", pt)).toBe("2062.5");
+    expect(normalizeDecimal("1.234.567,8", pt)).toBe("1234567.8");
+    expect(normalizeDecimal("R$ 10,50", pt)).toBe("10.50");
+    expect(canonicalMoney("2062,5", pt)).toBe("2062.50");
+    expect(canonicalMoney("7", pt)).toBe("7.00");
   });
 
   it("aponta só obrigatórios vazios (bool false vale como preenchido)", () => {

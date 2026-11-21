@@ -9,6 +9,7 @@ export function formatMoney(value, { currency = app.currency, compact = false } 
   return new Intl.NumberFormat(locale(), {
     style: "currency",
     currency,
+    currencyDisplay: "narrowSymbol", // "R$" em qualquer idioma (sem cair em "BRL")
     ...(compact && Math.abs(amount) >= 1_000_000 ? { notation: "compact", maximumFractionDigits: 1 } : {}),
   }).format(Number.isFinite(amount) ? amount : 0);
 }
@@ -39,5 +40,20 @@ export function formatRelative(iso, now = Date.now()) {
 
 /** Símbolo da moeda configurada no idioma ativo (ex.: "R$", "$", "€"). */
 export function currencySymbol(currency = app.currency) {
-  return new Intl.NumberFormat(locale(), { style: "currency", currency }).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
+  return new Intl.NumberFormat(locale(), { style: "currency", currency, currencyDisplay: "narrowSymbol" }).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
+}
+
+/** Decimal canônico da API ("2062.50") -> texto no idioma ativo ("2.062,50"), sempre com 2 casas. */
+export function formatDecimal(canonical) {
+  const amount = Number(canonical);
+  return new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number.isFinite(amount) ? amount : 0);
+}
+
+/** Separadores do idioma ativo (decimal e de milhar). */
+export function numberSeparators(lang = locale()) {
+  const parts = new Intl.NumberFormat(lang).formatToParts(1234567.5);
+  return {
+    decimal: parts.find((p) => p.type === "decimal")?.value ?? ".",
+    group: parts.find((p) => p.type === "group")?.value ?? ",",
+  };
 }

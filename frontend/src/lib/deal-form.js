@@ -1,16 +1,44 @@
+import { numberSeparators } from "@/lib/format.js";
+
 // Rascunho do negócio no modal: converte de/para a API e valida o formulário do funil.
 
 /** @typedef {import("@/lib/types.js").Deal} Deal */
 /** @typedef {import("@/lib/types.js").FormField} FormField */
 
-/** "1.234,56" ou "1234.56" -> "1234.56" (a API quer decimal com ponto). */
-export function normalizeDecimal(input) {
-  const raw = String(input ?? "").trim().replace(/\s/g, "");
-  if (!raw) return "0";
-  const lastComma = raw.lastIndexOf(",");
-  const lastDot = raw.lastIndexOf(".");
-  if (lastComma > lastDot) return raw.replace(/\./g, "").replace(",", ".");
-  return raw.replace(/,/g, "");
+/**
+ * Texto digitado -> decimal com ponto, que é o que a API quer. Aceita a digitação natural
+ * do idioma ("2.062,50" em pt-BR, "2,062.50" em en) e também o outro estilo quando não há ambiguidade.
+ * @param {string} input
+ * @param {{decimal: string, group: string}} [seps]  separadores do idioma (padrão: idioma ativo)
+ */
+export function normalizeDecimal(input, seps = numberSeparators()) {
+  const raw = String(input ?? "").replace(/[^\d.,-]/g, "");
+  if (!/\d/.test(raw)) return "0";
+  const negative = raw.startsWith("-");
+  const text = raw.replace(/-/g, "");
+  const lastComma = text.lastIndexOf(",");
+  const lastDot = text.lastIndexOf(".");
+  let decimalAt = -1;
+  if (lastComma >= 0 && lastDot >= 0) {
+    decimalAt = Math.max(lastComma, lastDot); // com os dois, o último é o decimal
+  } else {
+    const idx = Math.max(lastComma, lastDot);
+    if (idx >= 0) {
+      const sep = text[idx];
+      const count = text.split(sep).length - 1;
+      const digitsAfter = text.length - idx - 1;
+      if (count === 1 && (sep === seps.decimal || digitsAfter !== 3)) decimalAt = idx;
+    }
+  }
+  const whole = (decimalAt >= 0 ? text.slice(0, decimalAt) : text).replace(/\D/g, "") || "0";
+  const frac = decimalAt >= 0 ? text.slice(decimalAt + 1).replace(/\D/g, "") : "";
+  return `${negative ? "-" : ""}${whole}${frac ? `.${frac}` : ""}`;
+}
+
+/** Igual a `normalizeDecimal`, mas sempre com 2 casas ("2062.5" -> "2062.50"). */
+export function canonicalMoney(input, seps) {
+  const [whole, frac = ""] = normalizeDecimal(input, seps).split(".");
+  return `${whole}.${frac.padEnd(2, "0").slice(0, 2)}`;
 }
 
 export const emptyDraft = (stageId) => ({

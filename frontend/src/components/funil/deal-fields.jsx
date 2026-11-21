@@ -1,6 +1,7 @@
 import { Mail, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ContactPicker } from "@/components/funil/contact-picker";
+import { MoneyInput } from "@/components/funil/money-input";
 import { TagInput } from "@/components/funil/tag-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -62,7 +63,7 @@ export function DetailsFields({ draft, set, errors, readOnly, stages, users, sou
           <InputGroupAddon>
             <InputGroupText>{symbol}</InputGroupText>
           </InputGroupAddon>
-          <InputGroupInput id="deal-value" inputMode="decimal" value={draft.value} onChange={(e) => set("value", e.target.value)} disabled={readOnly} className="tabular-nums" {...inv(errors.value, "deal-value")} />
+          <MoneyInput id="deal-value" value={draft.value} onValueChange={(v) => set("value", v)} disabled={readOnly} className="tabular-nums" {...inv(errors.value, "deal-value")} />
         </InputGroup>
       </F>
 
@@ -71,7 +72,7 @@ export function DetailsFields({ draft, set, errors, readOnly, stages, users, sou
           <InputGroupAddon>
             <InputGroupText>{symbol}</InputGroupText>
           </InputGroupAddon>
-          <InputGroupInput id="deal-recurring" inputMode="decimal" value={draft.recurring_value} onChange={(e) => set("recurring_value", e.target.value)} disabled={readOnly} className="tabular-nums" {...inv(errors.recurring_value, "deal-recurring")} />
+          <MoneyInput id="deal-recurring" value={draft.recurring_value} onValueChange={(v) => set("recurring_value", v)} disabled={readOnly} className="tabular-nums" {...inv(errors.recurring_value, "deal-recurring")} />
           <InputGroupAddon align="inline-end">
             <InputGroupText>{t("card.perMonth")}</InputGroupText>
           </InputGroupAddon>
