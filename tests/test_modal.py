@@ -21,6 +21,7 @@ def test_board_opens_deal_in_modal_without_changing_route(client, user, stages):
     assert "modal-backdrop" in html and "Venda modal" in html
     assert "<html" not in html  # só o fragmento
     assert 'id="timeline"' in html and "Salvar alterações" in html
+    assert f'<option value="{stages[1].id}">Contato</option>' in html  # etapa sem o nome do funil
     # link direto continua abrindo a página inteira
     full = client.get(f"/negocios/{deal.id}/").content.decode()
     assert "<html" in full and "Venda modal" in full

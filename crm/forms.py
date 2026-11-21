@@ -67,6 +67,7 @@ class DealForm(forms.ModelForm):
         self.pipeline = pipeline
         self.fields["stage"].queryset = pipeline.stages.all()
         self.fields["stage"].empty_label = None
+        self.fields["stage"].label_from_instance = lambda stage: stage.name
         self.fields["contact"].queryset = Contact.objects.order_by("name")
         for name in ("value", "recurring_value"):
             self.fields[name].required = False
