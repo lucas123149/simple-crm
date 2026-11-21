@@ -1,0 +1,108 @@
+# Traduções das mensagens da API do simple-crm (msgid em pt-BR).
+# Atualize com: python manage.py makemessages -l en -l es --ignore=frontend --ignore=tests --no-location
+# e compile com: python manage.py compilemessages
+msgid ""
+msgstr ""
+"Project-Id-Version: simple-crm\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-21 14:22-0300\n"
+"PO-Revision-Date: 2026-11-21 14:30-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "O funil tem negócios; mova ou exclua os negócios antes."
+msgstr "El embudo tiene negocios; muévalos o elimínelos antes."
+
+#, python-format
+msgid "A etapa \"%(stage)s\" tem %(count)s negócio(s); mova-os antes de excluir."
+msgstr ""
+"La etapa \"%(stage)s\" tiene %(count)s negocio(s); muévalos antes de "
+"eliminarla."
+
+msgid "Senha atual incorreta."
+msgstr "La contraseña actual es incorrecta."
+
+msgid "Usuário ou senha inválidos."
+msgstr "Usuario o contraseña no válidos."
+
+msgid "Falha na verificação CSRF. Recarregue a página e tente de novo."
+msgstr "Falló la verificación CSRF. Recargue la página e inténtelo de nuevo."
+
+msgid "Use o formato E.164, ex.: +5511999990000."
+msgstr "Use el formato E.164, p. ej.: +5511999990000."
+
+msgid "Informe ao menos uma opção (uma por linha)."
+msgstr "Indique al menos una opción (una por línea)."
+
+msgid "O negócio já está fechado."
+msgstr "El negocio ya está cerrado."
+
+#, python-format
+msgid "A etapa \"%(stage)s\" não permite marcar ganho."
+msgstr "La etapa \"%(stage)s\" no permite marcar el negocio como ganado."
+
+#, python-format
+msgid "A etapa \"%(stage)s\" não permite marcar perda."
+msgstr "La etapa \"%(stage)s\" no permite marcar el negocio como perdido."
+
+msgid "Informe o motivo da perda."
+msgstr "Indique el motivo de la pérdida."
+
+msgid "O negócio já está em andamento."
+msgstr "El negocio ya está en curso."
+
+#, python-format
+msgid "A foto pode ter no máximo %(max)s MB."
+msgstr "La foto puede tener como máximo %(max)s MB."
+
+msgid "Use uma imagem JPEG, PNG ou WebP."
+msgstr "Use una imagen JPEG, PNG o WebP."
+
+#, python-format
+msgid "Eventos desconhecidos: %(events)s."
+msgstr "Eventos desconocidos: %(events)s."
+
+msgid "Token de API só é aceito para usuários com o papel Desenvolvedor."
+msgstr ""
+"El token de API solo se acepta para usuarios con el rol Desarrollador."
+
+msgid "Seu usuário não tem o papel necessário para esta operação."
+msgstr "Su usuario no tiene el rol necesario para esta operación."
+
+msgid "Envie um objeto {chave: valor}."
+msgstr "Envíe un objeto {clave: valor}."
+
+msgid "Preencha o formulário do funil."
+msgstr "Complete el formulario del embudo."
+
+msgid "Nome de tag vazio."
+msgstr "Nombre de etiqueta vacío."
+
+msgid "Nome de origem vazio."
+msgstr "Nombre de origen vacío."
+
+msgid "Já existe um contato com este telefone."
+msgstr "Ya existe un contacto con este teléfono."
+
+msgid "Não é possível mudar o funil de um campo."
+msgstr "No se puede cambiar el embudo de un campo."
+
+msgid "Informe ao menos uma opção para o tipo seleção."
+msgstr "Indique al menos una opción para el tipo selección."
+
+#, python-brace-format
+msgid "Mudança de etapa é registrada automaticamente; use /deals/{id}/move/."
+msgstr ""
+"El cambio de etapa se registra automáticamente; use /deals/{id}/move/."
+
+msgid "Informe contact ou deal."
+msgstr "Indique contact o deal."
+
+#, python-format
+msgid "Informe uma lista de eventos: %(events)s."
+msgstr "Indique una lista de eventos: %(events)s."

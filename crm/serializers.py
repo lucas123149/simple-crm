@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import Activity, Contact, Deal, FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
@@ -15,7 +16,7 @@ class TagNamesField(serializers.SlugRelatedField):
     def to_internal_value(self, data):
         name = str(data).strip()
         if not name:
-            raise serializers.ValidationError("Nome de tag vazio.")
+            raise serializers.ValidationError(_("Nome de tag vazio."))
         return Tag.objects.get_or_create(name=name[:50])[0]
 
 
@@ -28,7 +29,7 @@ class SourceNameField(serializers.SlugRelatedField):
     def to_internal_value(self, data):
         name = str(data).strip()
         if not name:
-            raise serializers.ValidationError("Nome de origem vazio.")
+            raise serializers.ValidationError(_("Nome de origem vazio."))
         return Source.objects.get_or_create(name=name[:80])[0]
 
 
@@ -57,12 +58,12 @@ class ContactSerializer(serializers.ModelSerializer):
         if not phone:
             return ""
         if not is_e164(phone):
-            raise serializers.ValidationError("Use o formato E.164, ex.: +5511999990000.")
+            raise serializers.ValidationError(_("Use o formato E.164, ex.: +5511999990000."))
         qs = Contact.objects.filter(phone=phone)
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise serializers.ValidationError("Já existe um contato com este telefone.")
+            raise serializers.ValidationError(_("Já existe um contato com este telefone."))
         return phone
 
 
@@ -92,11 +93,11 @@ class FormFieldSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         if self.instance and "pipeline" in attrs and attrs["pipeline"] != self.instance.pipeline:
-            raise serializers.ValidationError({"pipeline": "Não é possível mudar o funil de um campo."})
+            raise serializers.ValidationError({"pipeline": _("Não é possível mudar o funil de um campo.")})
         field_type = attrs.get("type", getattr(self.instance, "type", FormField.Type.TEXT))
         options = attrs.get("options", getattr(self.instance, "options", ""))
         if field_type == FormField.Type.SELECT and not options:
-            raise serializers.ValidationError({"options": "Informe ao menos uma opção para o tipo seleção."})
+            raise serializers.ValidationError({"options": _("Informe ao menos uma opção para o tipo seleção.")})
         return attrs
 
 
@@ -140,7 +141,7 @@ class DealSerializer(serializers.ModelSerializer):
     def validate_phone(self, value):
         phone = normalize_phone(value)
         if phone and not is_e164(phone):
-            raise serializers.ValidationError("Use o formato E.164, ex.: +5511999990000.")
+            raise serializers.ValidationError(_("Use o formato E.164, ex.: +5511999990000."))
         return phone
 
     def validate(self, attrs):
@@ -185,13 +186,13 @@ class ActivitySerializer(serializers.ModelSerializer):
 
     def validate_kind(self, value):
         if value == Activity.Kind.STAGE_CHANGE:
-            raise serializers.ValidationError("Mudança de etapa é registrada automaticamente; use /deals/{id}/move/.")
+            raise serializers.ValidationError(_("Mudança de etapa é registrada automaticamente; use /deals/{id}/move/."))
         return value
 
     def validate(self, attrs):
         deal = attrs.get("deal")
         if not attrs.get("contact") and not deal:
-            raise serializers.ValidationError("Informe contact ou deal.")
+            raise serializers.ValidationError(_("Informe contact ou deal."))
         if deal and not attrs.get("contact"):
             attrs["contact"] = deal.contact
         return attrs
@@ -213,7 +214,7 @@ class InboundMessageSerializer(serializers.Serializer):
     def validate(self, attrs):
         phone = normalize_phone(attrs["from"])
         if not is_e164(phone):
-            raise serializers.ValidationError({"from": "Telefone inválido; use E.164."})
+            raise serializers.ValidationError({"from": _("Use o formato E.164, ex.: +5511999990000.")})
         attrs["from"] = phone
         return attrs
 
@@ -235,10 +236,10 @@ class WebhookEndpointSerializer(serializers.ModelSerializer):
         from .webhooks import EVENTS
 
         if not isinstance(value, list) or not value:
-            raise serializers.ValidationError(f"Informe uma lista de eventos: {', '.join(EVENTS)}.")
+            raise serializers.ValidationError(_("Informe uma lista de eventos: %(events)s.") % {"events": ", ".join(EVENTS)})
         unknown = sorted(set(value) - set(EVENTS))
         if unknown:
-            raise serializers.ValidationError(f"Eventos desconhecidos: {', '.join(unknown)}.")
+            raise serializers.ValidationError(_("Eventos desconhecidos: %(events)s.") % {"events": ", ".join(unknown)})
         return value
 
 

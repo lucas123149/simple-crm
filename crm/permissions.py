@@ -6,6 +6,7 @@ Dois tipos de cliente usam a API:
   de cada rota, como nas telas (Vendedor, Supervisor, Configurador), sem exigir Desenvolvedor.
 """
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import permissions
 from rest_framework.authentication import TokenAuthentication
 
@@ -13,7 +14,7 @@ from .roles import CONFIGURATOR, DEVELOPER, SELLER, SUPERVISOR
 
 
 class TokenRequiresDeveloper(permissions.BasePermission):
-    message = "Token de API só é aceito para usuários com o papel Desenvolvedor."
+    message = _("Token de API só é aceito para usuários com o papel Desenvolvedor.")
 
     def has_permission(self, request, view):
         if isinstance(request.successful_authenticator, TokenAuthentication):
@@ -23,7 +24,7 @@ class TokenRequiresDeveloper(permissions.BasePermission):
 
 def _role(perm, safe_ok=False):
     class HasRole(permissions.BasePermission):
-        message = "Seu usuário não tem o papel necessário para esta operação."
+        message = _("Seu usuário não tem o papel necessário para esta operação.")
 
         def has_permission(self, request, view):
             if safe_ok and request.method in permissions.SAFE_METHODS:

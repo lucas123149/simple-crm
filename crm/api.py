@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q, Sum
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
@@ -73,7 +74,7 @@ class PipelineViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         pipeline = self.get_object()
         if pipeline.deals.exists():
-            return _conflict("O funil tem negócios; mova ou exclua os negócios antes.")
+            return _conflict(_("O funil tem negócios; mova ou exclua os negócios antes."))
         return super().destroy(request, *args, **kwargs)
 
 
@@ -95,7 +96,9 @@ class StageViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         stage = self.get_object()
         if n := stage.deals.count():
-            return _conflict(f"A etapa \"{stage.name}\" tem {n} negócio(s); mova-os antes de excluir.")
+            return _conflict(
+                _("A etapa \"%(stage)s\" tem %(count)s negócio(s); mova-os antes de excluir.") % {"stage": stage.name, "count": n}
+            )
         return super().destroy(request, *args, **kwargs)
 
 

@@ -1,0 +1,104 @@
+# Traduções das mensagens da API do simple-crm (msgid em pt-BR).
+# Atualize com: python manage.py makemessages -l en -l es --ignore=frontend --ignore=tests --no-location
+# e compile com: python manage.py compilemessages
+msgid ""
+msgstr ""
+"Project-Id-Version: simple-crm\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-21 14:22-0300\n"
+"PO-Revision-Date: 2026-11-21 14:30-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "O funil tem negócios; mova ou exclua os negócios antes."
+msgstr "The pipeline has deals; move or delete them first."
+
+#, python-format
+msgid "A etapa \"%(stage)s\" tem %(count)s negócio(s); mova-os antes de excluir."
+msgstr "The stage \"%(stage)s\" has %(count)s deal(s); move them before deleting."
+
+msgid "Senha atual incorreta."
+msgstr "Current password is incorrect."
+
+msgid "Usuário ou senha inválidos."
+msgstr "Invalid username or password."
+
+msgid "Falha na verificação CSRF. Recarregue a página e tente de novo."
+msgstr "CSRF verification failed. Reload the page and try again."
+
+msgid "Use o formato E.164, ex.: +5511999990000."
+msgstr "Use the E.164 format, e.g. +5511999990000."
+
+msgid "Informe ao menos uma opção (uma por linha)."
+msgstr "Provide at least one option (one per line)."
+
+msgid "O negócio já está fechado."
+msgstr "The deal is already closed."
+
+#, python-format
+msgid "A etapa \"%(stage)s\" não permite marcar ganho."
+msgstr "The stage \"%(stage)s\" does not allow marking the deal as won."
+
+#, python-format
+msgid "A etapa \"%(stage)s\" não permite marcar perda."
+msgstr "The stage \"%(stage)s\" does not allow marking the deal as lost."
+
+msgid "Informe o motivo da perda."
+msgstr "Provide the reason for the loss."
+
+msgid "O negócio já está em andamento."
+msgstr "The deal is already open."
+
+#, python-format
+msgid "A foto pode ter no máximo %(max)s MB."
+msgstr "The photo can be at most %(max)s MB."
+
+msgid "Use uma imagem JPEG, PNG ou WebP."
+msgstr "Use a JPEG, PNG or WebP image."
+
+#, python-format
+msgid "Eventos desconhecidos: %(events)s."
+msgstr "Unknown events: %(events)s."
+
+msgid "Token de API só é aceito para usuários com o papel Desenvolvedor."
+msgstr "API tokens are only accepted for users with the Developer role."
+
+msgid "Seu usuário não tem o papel necessário para esta operação."
+msgstr "Your user does not have the role required for this operation."
+
+msgid "Envie um objeto {chave: valor}."
+msgstr "Send an object {key: value}."
+
+msgid "Preencha o formulário do funil."
+msgstr "Fill in the pipeline form."
+
+msgid "Nome de tag vazio."
+msgstr "Empty tag name."
+
+msgid "Nome de origem vazio."
+msgstr "Empty source name."
+
+msgid "Já existe um contato com este telefone."
+msgstr "A contact with this phone already exists."
+
+msgid "Não é possível mudar o funil de um campo."
+msgstr "A field's pipeline cannot be changed."
+
+msgid "Informe ao menos uma opção para o tipo seleção."
+msgstr "Provide at least one option for the select type."
+
+#, python-brace-format
+msgid "Mudança de etapa é registrada automaticamente; use /deals/{id}/move/."
+msgstr "Stage changes are recorded automatically; use /deals/{id}/move/."
+
+msgid "Informe contact ou deal."
+msgstr "Provide contact or deal."
+
+#, python-format
+msgid "Informe uma lista de eventos: %(events)s."
+msgstr "Provide a list of events: %(events)s."

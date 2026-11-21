@@ -90,6 +90,9 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "pt-br"
+# Mensagens da API seguem o Accept-Language (LocaleMiddleware); fora destes, pt-BR.
+LANGUAGES = [("pt-br", "Português (Brasil)"), ("en", "English"), ("es", "Español")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = os.environ.get("TZ_NAME", "America/Sao_Paulo")
 USE_I18N = True
 USE_TZ = True
@@ -114,7 +117,7 @@ LOGOUT_REDIRECT_URL = "login"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.TokenAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
+        "crm.authentication.SessionAuthentication",
     ],
     # Token: só para o papel Desenvolvedor. Sessão (frontend): vale o papel de cada rota.
     # Veja crm/permissions.py.

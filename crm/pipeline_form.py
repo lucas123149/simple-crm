@@ -3,6 +3,7 @@ as respostas guardadas em Deal.form_data (usado pela UI e pela API)."""
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
 
 from .models import FormField
 
@@ -77,7 +78,7 @@ def validate_form_data(pipeline, data):
     """
     data = data or {}
     if not isinstance(data, dict):
-        raise ValidationError({"form_data": ["Envie um objeto {chave: valor}."]})
+        raise ValidationError({"form_data": [_("Envie um objeto {chave: valor}.")]})
     form = forms.Form(data={})
     pairs = add_fields(form, pipeline)
     form.data = {name: to_input(ff, data.get(ff.key)) for ff, name in pairs}
@@ -94,5 +95,5 @@ def error_message(pipeline, data):
     except ValidationError as exc:
         labels = {ff.key: ff.label for ff in pipeline.form_fields.all()}
         parts = [f"{labels.get(k, k)}: {' '.join(msgs)}" for k, msgs in exc.message_dict.items()]
-        return "Preencha o formulário do funil. " + " · ".join(parts)
+        return _("Preencha o formulário do funil.") + " " + " · ".join(parts)
     return ""

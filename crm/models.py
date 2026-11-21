@@ -7,6 +7,7 @@ from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import gettext as _
 
 from .phone import is_e164, normalize_phone
 from .roles import PERMISSIONS as ROLE_PERMISSIONS
@@ -76,7 +77,7 @@ class Contact(models.Model):
     def clean(self):
         self.phone = normalize_phone(self.phone)
         if self.phone and not is_e164(self.phone):
-            raise ValidationError({"phone": "Use o formato E.164, ex.: +5511999990000."})
+            raise ValidationError({"phone": _("Use o formato E.164, ex.: +5511999990000.")})
 
     def save(self, *args, **kwargs):
         self.phone = normalize_phone(self.phone)
@@ -141,7 +142,7 @@ class FormField(models.Model):
 
     def clean(self):
         if self.type == self.Type.SELECT and not self.option_list():
-            raise ValidationError({"options": "Informe ao menos uma opção (uma por linha)."})
+            raise ValidationError({"options": _("Informe ao menos uma opção (uma por linha).")})
 
     def save(self, *args, **kwargs):
         # A chave nasce do rótulo e não muda depois, para não perder as respostas já salvas.
@@ -218,7 +219,7 @@ class Deal(models.Model):
     def clean(self):
         self.phone = normalize_phone(self.phone)
         if self.phone and not is_e164(self.phone):
-            raise ValidationError({"phone": "Use o formato E.164, ex.: +5511999990000."})
+            raise ValidationError({"phone": _("Use o formato E.164, ex.: +5511999990000.")})
 
     @classmethod
     def from_db(cls, db, field_names, values):
@@ -277,9 +278,9 @@ class Deal(models.Model):
 
     def mark_won(self, actor=None):
         if self.status != self.Status.OPEN:
-            raise ValidationError("O negócio já está fechado.")
+            raise ValidationError(_("O negócio já está fechado."))
         if not self.stage.allows_won:
-            raise ValidationError(f"A etapa \"{self.stage.name}\" não permite marcar ganho.")
+            raise ValidationError(_("A etapa \"%(stage)s\" não permite marcar ganho.") % {"stage": self.stage.name})
         from .pipeline_form import error_message
 
         if problem := error_message(self.pipeline, self.form_data):
@@ -289,16 +290,16 @@ class Deal(models.Model):
     def mark_lost(self, reason, actor=None):
         reason = (reason or "").strip()
         if self.status != self.Status.OPEN:
-            raise ValidationError("O negócio já está fechado.")
+            raise ValidationError(_("O negócio já está fechado."))
         if not self.stage.allows_lost:
-            raise ValidationError(f"A etapa \"{self.stage.name}\" não permite marcar perda.")
+            raise ValidationError(_("A etapa \"%(stage)s\" não permite marcar perda.") % {"stage": self.stage.name})
         if not reason:
-            raise ValidationError("Informe o motivo da perda.")
+            raise ValidationError(_("Informe o motivo da perda."))
         self._set_status(self.Status.LOST, actor, f"Marcado como perdido: {reason}", reason[:255])
 
     def reopen(self, actor=None):
         if self.status == self.Status.OPEN:
-            raise ValidationError("O negócio já está em andamento.")
+            raise ValidationError(_("O negócio já está em andamento."))
         self._set_status(self.Status.OPEN, actor, "Negócio reaberto")
 
     def event_data(self):
@@ -366,10 +367,10 @@ def validate_avatar(file):
     """Foto de perfil: só JPEG/PNG/WebP e até AVATAR_MAX_MB."""
     max_mb = settings.AVATAR_MAX_MB
     if file.size > max_mb * 1024 * 1024:
-        raise ValidationError(f"A foto pode ter no máximo {max_mb} MB.")
+        raise ValidationError(_("A foto pode ter no máximo %(max)s MB.") % {"max": max_mb})
     image = getattr(file, "image", None)  # preenchido pelo ImageField (Pillow) no upload
     if image is not None and image.format not in AVATAR_TYPES:
-        raise ValidationError("Use uma imagem JPEG, PNG ou WebP.")
+        raise ValidationError(_("Use uma imagem JPEG, PNG ou WebP."))
 
 
 def avatar_path(instance, filename):
@@ -412,7 +413,7 @@ class WebhookEndpoint(models.Model):
     def clean(self):
         unknown = set(self.events or []) - set(EVENTS)
         if unknown:
-            raise ValidationError({"events": f"Eventos desconhecidos: {', '.join(sorted(unknown))}"})
+            raise ValidationError({"events": _("Eventos desconhecidos: %(events)s.") % {"events": ", ".join(sorted(unknown))}})
 
 
 class WebhookDelivery(models.Model):

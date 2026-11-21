@@ -8,7 +8,8 @@ from django.contrib.auth import authenticate, get_user_model, login, logout, pas
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from django.utils.translation import gettext as _
+from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import permissions, serializers, status, viewsets
 from rest_framework.authtoken.models import Token
@@ -16,6 +17,7 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .authentication import SessionAuthentication
 from .models import Profile
 from .permissions import BASE, IsDeveloper
 from .roles import CONFIGURATOR, DEVELOPER, SELLER, SUPERVISOR
@@ -77,7 +79,7 @@ class CurrentPasswordSerializer(serializers.Serializer):
 
     def validate_current_password(self, value):
         if not self.context["user"].check_password(value):
-            raise serializers.ValidationError("Senha atual incorreta.")
+            raise serializers.ValidationError(_("Senha atual incorreta."))
         return value
 
 
@@ -124,7 +126,6 @@ class CsrfView(APIView):
         return Response({"csrfToken": get_token(request)})
 
 
-@method_decorator(csrf_protect, name="post")
 class LoginView(APIView):
     """Login por sessão (frontend). Exige o header X-CSRFToken. Responde como GET /me/."""
 
@@ -133,11 +134,12 @@ class LoginView(APIView):
 
     @extend_schema(request=LoginSerializer, responses=MeSerializer)
     def post(self, request):
+        SessionAuthentication().enforce_csrf(request)  # 403 em JSON, traduzido
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = authenticate(request, **serializer.validated_data)
         if user is None:
-            return Response({"detail": "Usuário ou senha inválidos."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": _("Usuário ou senha inválidos.")}, status=status.HTTP_400_BAD_REQUEST)
         login(request, user)
         return _me(request)
 
