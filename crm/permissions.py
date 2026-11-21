@@ -1,8 +1,24 @@
-"""Permissões da API (DRF) baseadas nos papéis de crm/roles.py."""
+"""Permissões da API (DRF) baseadas nos papéis de crm/roles.py.
+
+Dois tipos de cliente usam a API:
+- integrações, autenticadas por token: o token só vale para quem tem o papel Desenvolvedor;
+- o frontend (React), autenticado pela sessão do navegador (cookie + CSRF): vale o papel
+  de cada rota, como nas telas (Vendedor, Supervisor, Configurador), sem exigir Desenvolvedor.
+"""
 
 from rest_framework import permissions
+from rest_framework.authentication import TokenAuthentication
 
 from .roles import CONFIGURATOR, DEVELOPER, SELLER, SUPERVISOR
+
+
+class TokenRequiresDeveloper(permissions.BasePermission):
+    message = "Token de API só é aceito para usuários com o papel Desenvolvedor."
+
+    def has_permission(self, request, view):
+        if isinstance(request.successful_authenticator, TokenAuthentication):
+            return request.user.has_perm(DEVELOPER)
+        return True
 
 
 def _role(perm, safe_ok=False):
@@ -18,9 +34,12 @@ def _role(perm, safe_ok=False):
     return HasRole
 
 
-# Toda a API (inclusive o inbound) exige o papel Desenvolvedor.
 IsDeveloper = _role(DEVELOPER)
-# Escritas em negócios/contatos/atividades exigem Vendedor; em configurações, Configurador.
+IsSeller = _role(SELLER)
+IsSupervisor = _role(SUPERVISOR)
+IsConfigurator = _role(CONFIGURATOR)
+# Leitura liberada para qualquer usuário autenticado; escrita exige o papel.
 SellerWrites = _role(SELLER, safe_ok=True)
 ConfiguratorWrites = _role(CONFIGURATOR, safe_ok=True)
-IsSupervisor = _role(SUPERVISOR)
+
+BASE = [permissions.IsAuthenticated, TokenRequiresDeveloper]

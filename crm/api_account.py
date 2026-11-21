@@ -1,0 +1,247 @@
+"""API da conta do usuário logado: login por sessão (frontend), /me, perfil, avatar, senha e token.
+
+O frontend usa sessão + CSRF (cookies `sessionid` e `csrftoken`, header `X-CSRFToken`).
+Tokens ficam para integrações e exigem o papel Desenvolvedor (crm/permissions.py).
+"""
+
+from django.contrib.auth import authenticate, get_user_model, login, logout, password_validation, update_session_auth_hash
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.middleware.csrf import get_token
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import permissions, serializers, status, viewsets
+from rest_framework.authtoken.models import Token
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .models import Profile
+from .permissions import BASE, IsDeveloper
+from .roles import CONFIGURATOR, DEVELOPER, SELLER, SUPERVISOR
+from .serializers import avatar_url
+
+User = get_user_model()
+ROLES = {"seller": SELLER, "supervisor": SUPERVISOR, "configurator": CONFIGURATOR, "developer": DEVELOPER}
+
+
+class MeSerializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField()
+    roles = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "first_name", "last_name", "name", "email", "avatar", "is_superuser", "roles"]
+        read_only_fields = ["id", "username", "email", "is_superuser"]
+
+    def get_name(self, user) -> str:
+        return user.get_full_name() or user.get_username()
+
+    def get_avatar(self, user) -> str | None:
+        return avatar_url(user)
+
+    def get_roles(self, user) -> dict[str, bool]:
+        return {name: user.has_perm(perm) for name, perm in ROLES.items()}
+
+
+class UserSerializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "name", "avatar"]
+
+    def get_name(self, user) -> str:
+        return user.get_full_name() or user.get_username()
+
+    def get_avatar(self, user) -> str | None:
+        return avatar_url(user)
+
+
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    password = serializers.CharField(style={"input_type": "password"})
+
+
+class CurrentPasswordField(serializers.CharField):
+    def __init__(self, **kwargs):
+        super().__init__(style={"input_type": "password"}, write_only=True, **kwargs)
+
+
+class CurrentPasswordSerializer(serializers.Serializer):
+    """Alterações críticas pedem a senha atual (conferida com check_password)."""
+
+    current_password = CurrentPasswordField()
+
+    def validate_current_password(self, value):
+        if not self.context["user"].check_password(value):
+            raise serializers.ValidationError("Senha atual incorreta.")
+        return value
+
+
+class EmailChangeSerializer(CurrentPasswordSerializer):
+    email = serializers.EmailField()
+
+
+class PasswordChangeSerializer(CurrentPasswordSerializer):
+    new_password = CurrentPasswordField()
+
+    def validate_new_password(self, value):
+        try:
+            password_validation.validate_password(value, self.context["user"])
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages)
+        return value
+
+
+class AvatarSerializer(serializers.Serializer):
+    avatar = serializers.ImageField(help_text="JPEG, PNG ou WebP (multipart/form-data)")
+
+    def validate_avatar(self, value):
+        for validator in Profile._meta.get_field("avatar").validators:
+            try:
+                validator(value)
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError(exc.messages)
+        return value
+
+
+def _me(request):
+    return Response(MeSerializer(request.user).data)
+
+
+@method_decorator(ensure_csrf_cookie, name="get")
+class CsrfView(APIView):
+    """Garante o cookie `csrftoken` (chame antes do login). Também devolve o valor no corpo."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(responses=inline_serializer("Csrf", {"csrfToken": serializers.CharField()}))
+    def get(self, request):
+        return Response({"csrfToken": get_token(request)})
+
+
+@method_decorator(csrf_protect, name="post")
+class LoginView(APIView):
+    """Login por sessão (frontend). Exige o header X-CSRFToken. Responde como GET /me/."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(request=LoginSerializer, responses=MeSerializer)
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = authenticate(request, **serializer.validated_data)
+        if user is None:
+            return Response({"detail": "Usuário ou senha inválidos."}, status=status.HTTP_400_BAD_REQUEST)
+        login(request, user)
+        return _me(request)
+
+
+class LogoutView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(request=None, responses={204: None})
+    def post(self, request):
+        logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MeView(APIView):
+    """Usuário logado, papéis e perfil (nome). E-mail, senha e foto têm rotas próprias."""
+
+    permission_classes = BASE
+
+    @extend_schema(responses=MeSerializer)
+    def get(self, request):
+        return _me(request)
+
+    @extend_schema(request=MeSerializer, responses=MeSerializer)
+    def patch(self, request):
+        serializer = MeSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return _me(request)
+
+
+class AvatarView(APIView):
+    permission_classes = BASE
+    parser_classes = [MultiPartParser, FormParser]
+
+    @extend_schema(request={"multipart/form-data": AvatarSerializer}, responses=MeSerializer)
+    def post(self, request):
+        serializer = AvatarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        if profile.avatar:
+            profile.avatar.delete(save=False)
+        profile.avatar = serializer.validated_data["avatar"]
+        profile.save()
+        return _me(request)
+
+    @extend_schema(request=None, responses=MeSerializer)
+    def delete(self, request):
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        if profile.avatar:
+            profile.avatar.delete(save=False)
+            profile.save()
+        return _me(request)
+
+
+class EmailView(APIView):
+    permission_classes = BASE
+
+    @extend_schema(request=EmailChangeSerializer, responses=MeSerializer)
+    def post(self, request):
+        serializer = EmailChangeSerializer(data=request.data, context={"user": request.user})
+        serializer.is_valid(raise_exception=True)
+        request.user.email = serializer.validated_data["email"]
+        request.user.save(update_fields=["email"])
+        return _me(request)
+
+
+class PasswordView(APIView):
+    permission_classes = BASE
+
+    @extend_schema(request=PasswordChangeSerializer, responses={204: None})
+    def post(self, request):
+        serializer = PasswordChangeSerializer(data=request.data, context={"user": request.user})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data["new_password"])
+        request.user.save()
+        update_session_auth_hash(request, request.user)  # a sessão continua válida
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class TokenView(APIView):
+    """Token de API do próprio usuário (papel Desenvolvedor). POST gera um novo e invalida o anterior."""
+
+    permission_classes = [*BASE, IsDeveloper]
+    token_schema = inline_serializer("ApiToken", {"key": serializers.CharField(allow_null=True)})
+
+    @extend_schema(responses=token_schema)
+    def get(self, request):
+        token = Token.objects.filter(user=request.user).first()
+        return Response({"key": token.key if token else None})
+
+    @extend_schema(request=None, responses={201: token_schema})
+    def post(self, request):
+        Token.objects.filter(user=request.user).delete()
+        return Response({"key": Token.objects.create(user=request.user).key}, status=status.HTTP_201_CREATED)
+
+    @extend_schema(request=None, responses={204: None})
+    def delete(self, request):
+        Token.objects.filter(user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class UserViewSet(viewsets.ReadOnlyModelViewSet):
+    """Usuários ativos (para escolher o responsável de um negócio)."""
+
+    permission_classes = BASE
+    serializer_class = UserSerializer
+    queryset = User.objects.filter(is_active=True).select_related("profile").order_by("first_name", "username")

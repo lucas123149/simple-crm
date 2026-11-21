@@ -1,18 +1,31 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from . import api
+from . import api, api_account
 
 router = DefaultRouter()
 router.register("contacts", api.ContactViewSet, basename="contact")
 router.register("deals", api.DealViewSet, basename="deal")
 router.register("pipelines", api.PipelineViewSet, basename="pipeline")
 router.register("stages", api.StageViewSet, basename="stage")
+router.register("form-fields", api.FormFieldViewSet, basename="formfield")
 router.register("tags", api.TagViewSet, basename="tag")
 router.register("sources", api.SourceViewSet, basename="source")
 router.register("activities", api.ActivityViewSet, basename="activity")
+router.register("webhooks", api.WebhookEndpointViewSet, basename="webhook")
+router.register("webhook-deliveries", api.WebhookDeliveryViewSet, basename="webhookdelivery")
+router.register("users", api_account.UserViewSet, basename="user")
 
 urlpatterns = [
+    path("auth/csrf/", api_account.CsrfView.as_view(), name="auth-csrf"),
+    path("auth/login/", api_account.LoginView.as_view(), name="auth-login"),
+    path("auth/logout/", api_account.LogoutView.as_view(), name="auth-logout"),
+    path("me/", api_account.MeView.as_view(), name="me"),
+    path("me/avatar/", api_account.AvatarView.as_view(), name="me-avatar"),
+    path("me/email/", api_account.EmailView.as_view(), name="me-email"),
+    path("me/password/", api_account.PasswordView.as_view(), name="me-password"),
+    path("me/token/", api_account.TokenView.as_view(), name="me-token"),
+    path("reports/deals/", api.ReportView.as_view(), name="report-deals"),
     path("inbound/messages/", api.InboundMessageView.as_view(), name="inbound-messages"),
     *router.urls,
 ]

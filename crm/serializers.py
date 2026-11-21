@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from .models import Activity, Contact, Deal, FormField, Pipeline, Source, Stage, Tag
+from .models import Activity, Contact, Deal, FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
 from .phone import is_e164, normalize_phone
 from .pipeline_form import validate_form_data
 
@@ -73,11 +73,31 @@ class StageSerializer(serializers.ModelSerializer):
 
 
 class FormFieldSerializer(serializers.ModelSerializer):
-    options = serializers.ListField(source="option_list", child=serializers.CharField(), read_only=True)
+    """Campo do formulário do funil. `options` (só para tipo select) é uma lista de textos."""
+
+    options = serializers.ListField(child=serializers.CharField(max_length=100), required=False)
 
     class Meta:
         model = FormField
-        fields = ["key", "label", "type", "options", "required"]
+        fields = ["id", "pipeline", "key", "label", "type", "options", "required", "order"]
+        read_only_fields = ["key"]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["options"] = instance.option_list()
+        return data
+
+    def validate_options(self, value):
+        return "\n".join(o.strip() for o in value if o.strip())
+
+    def validate(self, attrs):
+        if self.instance and "pipeline" in attrs and attrs["pipeline"] != self.instance.pipeline:
+            raise serializers.ValidationError({"pipeline": "Não é possível mudar o funil de um campo."})
+        field_type = attrs.get("type", getattr(self.instance, "type", FormField.Type.TEXT))
+        options = attrs.get("options", getattr(self.instance, "options", ""))
+        if field_type == FormField.Type.SELECT and not options:
+            raise serializers.ValidationError({"options": "Informe ao menos uma opção para o tipo seleção."})
+        return attrs
 
 
 class PipelineSerializer(serializers.ModelSerializer):
@@ -90,17 +110,31 @@ class PipelineSerializer(serializers.ModelSerializer):
         read_only_fields = ["created_at"]
 
 
+def avatar_url(user):
+    profile = getattr(user, "profile", None) if user else None
+    return profile.avatar.url if profile and profile.avatar else None
+
+
 class DealSerializer(serializers.ModelSerializer):
     tags = TagNamesField(many=True, required=False)
     source = SourceNameField(required=False, allow_null=True, help_text="Nome da origem; criada se não existir")
+    contact_name = serializers.CharField(source="contact.name", read_only=True, default=None)
+    owner_name = serializers.SerializerMethodField()
+    owner_avatar = serializers.SerializerMethodField()
 
     class Meta:
         model = Deal
         fields = [
-            "id", "title", "contact", "pipeline", "stage", "status", "closed_at", "lost_reason",
-            "source", "phone", "email", "value", "recurring_value", "owner", "tags", "form_data",
-            "created_at", "updated_at",
+            "id", "title", "contact", "contact_name", "pipeline", "stage", "status", "closed_at", "lost_reason",
+            "source", "phone", "email", "value", "recurring_value", "owner", "owner_name", "owner_avatar",
+            "tags", "form_data", "created_at", "updated_at",
         ]
+
+    def get_owner_name(self, deal) -> str | None:
+        return (deal.owner.get_full_name() or deal.owner.get_username()) if deal.owner else None
+
+    def get_owner_avatar(self, deal) -> str | None:
+        return avatar_url(deal.owner)
         read_only_fields = ["pipeline", "status", "closed_at", "lost_reason", "created_at", "updated_at"]
 
     def validate_phone(self, value):
@@ -135,12 +169,19 @@ class LoseDealSerializer(serializers.Serializer):
 
 
 class ActivitySerializer(serializers.ModelSerializer):
+    author_name = serializers.SerializerMethodField()
+
     class Meta:
         model = Activity
         fields = [
-            "id", "contact", "deal", "kind", "text", "payload", "channel", "external_id", "author", "created_at",
+            "id", "contact", "deal", "kind", "text", "payload", "channel", "external_id", "author", "author_name",
+            "created_at",
         ]
         read_only_fields = ["author", "created_at"]
+
+    def get_author_name(self, activity) -> str | None:
+        user = activity.author
+        return (user.get_full_name() or user.get_username()) if user else None
 
     def validate_kind(self, value):
         if value == Activity.Kind.STAGE_CHANGE:
@@ -182,3 +223,32 @@ class InboundResultSerializer(serializers.Serializer):
     contact_id = serializers.IntegerField()
     created = serializers.BooleanField()
     contact_created = serializers.BooleanField()
+
+
+class WebhookEndpointSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = WebhookEndpoint
+        fields = ["id", "url", "events", "secret", "active", "description", "created_at"]
+        read_only_fields = ["secret", "created_at"]
+
+    def validate_events(self, value):
+        from .webhooks import EVENTS
+
+        if not isinstance(value, list) or not value:
+            raise serializers.ValidationError(f"Informe uma lista de eventos: {', '.join(EVENTS)}.")
+        unknown = sorted(set(value) - set(EVENTS))
+        if unknown:
+            raise serializers.ValidationError(f"Eventos desconhecidos: {', '.join(unknown)}.")
+        return value
+
+
+class WebhookDeliverySerializer(serializers.ModelSerializer):
+    state = serializers.CharField(read_only=True, help_text="entregue | pendente | falhou")
+
+    class Meta:
+        model = WebhookDelivery
+        fields = [
+            "id", "endpoint", "event", "payload", "status_code", "response", "success", "state",
+            "attempts", "next_attempt_at", "last_attempt_at", "created_at",
+        ]
+        read_only_fields = fields

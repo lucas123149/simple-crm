@@ -1,21 +1,24 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Q
+from django.db.models import Q, Sum
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .inbound import ingest_message
-from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
+from .models import Activity, Contact, Deal, FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
 from .phone import normalize_phone
-from .permissions import ConfiguratorWrites, IsDeveloper, IsSupervisor, SellerWrites
+from .permissions import BASE, ConfiguratorWrites, IsConfigurator, IsDeveloper, IsSupervisor, SellerWrites
 from .pipeline_form import error_message
-from .reports import csv_response, filter_deals
+from .reports import FILTER_PARAMS, csv_response, filter_deals
+from .webhooks import schedule_resend
 from .serializers import (
     ActivitySerializer,
     ContactSerializer,
     DealSerializer,
+    FormFieldSerializer,
     InboundMessageSerializer,
     InboundResultSerializer,
     LoseDealSerializer,
@@ -24,16 +27,30 @@ from .serializers import (
     SourceSerializer,
     StageSerializer,
     TagSerializer,
+    WebhookDeliverySerializer,
+    WebhookEndpointSerializer,
 )
 
 TAG_PARAM = OpenApiParameter("tag", str, description="Filtra pelo nome da tag")
 SEARCH_PARAM = OpenApiParameter("search", str, description="Busca por texto")
 
 
-# Toda a API exige o papel Desenvolvedor; escrever em configurações exige também
-# Configurador, e em negócios/contatos/atividades, Vendedor.
-CONFIG_PERMISSIONS = [permissions.IsAuthenticated, IsDeveloper, ConfiguratorWrites]
-SELLER_PERMISSIONS = [permissions.IsAuthenticated, IsDeveloper, SellerWrites]
+# BASE: autenticado; se for por token, precisa do papel Desenvolvedor (crm/permissions.py).
+# Ler cadastros é livre para quem está logado; escrever em configurações exige Configurador
+# e em negócios/contatos/atividades, Vendedor.
+CONFIG_PERMISSIONS = [*BASE, ConfiguratorWrites]
+SELLER_PERMISSIONS = [*BASE, SellerWrites]
+
+
+class Pagination(PageNumberPagination):
+    """50 por página; o front pode pedir até 500 com ?page_size= (ex.: kanban)."""
+
+    page_size_query_param = "page_size"
+    max_page_size = 500
+
+
+def _conflict(message):
+    return Response({"detail": message}, status=status.HTTP_409_CONFLICT)
 
 
 class TagViewSet(viewsets.ModelViewSet):
@@ -50,8 +67,14 @@ class SourceViewSet(viewsets.ModelViewSet):
 
 class PipelineViewSet(viewsets.ModelViewSet):
     permission_classes = CONFIG_PERMISSIONS
-    queryset = Pipeline.objects.prefetch_related("stages")
+    queryset = Pipeline.objects.prefetch_related("stages", "form_fields")
     serializer_class = PipelineSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        pipeline = self.get_object()
+        if pipeline.deals.exists():
+            return _conflict("O funil tem negócios; mova ou exclua os negócios antes.")
+        return super().destroy(request, *args, **kwargs)
 
 
 class StageViewSet(viewsets.ModelViewSet):
@@ -65,6 +88,29 @@ class StageViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = Stage.objects.all()
+        if pipeline := self.request.query_params.get("pipeline"):
+            qs = qs.filter(pipeline_id=pipeline)
+        return qs
+
+    def destroy(self, request, *args, **kwargs):
+        stage = self.get_object()
+        if n := stage.deals.count():
+            return _conflict(f"A etapa \"{stage.name}\" tem {n} negócio(s); mova-os antes de excluir.")
+        return super().destroy(request, *args, **kwargs)
+
+
+class FormFieldViewSet(viewsets.ModelViewSet):
+    """Campos do formulário padrão de cada funil (respostas ficam em Deal.form_data[key])."""
+
+    permission_classes = CONFIG_PERMISSIONS
+    serializer_class = FormFieldSerializer
+
+    @extend_schema(parameters=[OpenApiParameter("pipeline", int)])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        qs = FormField.objects.all()
         if pipeline := self.request.query_params.get("pipeline"):
             qs = qs.filter(pipeline_id=pipeline)
         return qs
@@ -96,6 +142,7 @@ class ContactViewSet(viewsets.ModelViewSet):
 class DealViewSet(viewsets.ModelViewSet):
     permission_classes = SELLER_PERMISSIONS
     serializer_class = DealSerializer
+    pagination_class = Pagination
 
     @extend_schema(
         parameters=[
@@ -112,7 +159,7 @@ class DealViewSet(viewsets.ModelViewSet):
         return super().list(request, *args, **kwargs)
 
     def get_queryset(self):
-        qs = Deal.objects.select_related("stage", "contact", "source").prefetch_related("tags")
+        qs = Deal.objects.select_related("stage", "contact", "source", "owner__profile").prefetch_related("tags")
         params = self.request.query_params
         for field in ("pipeline", "stage", "contact"):
             if value := params.get(field):
@@ -162,7 +209,7 @@ class DealViewSet(viewsets.ModelViewSet):
         ],
         responses={(200, "text/csv"): str},
     )
-    @action(detail=False, methods=["get"], permission_classes=[permissions.IsAuthenticated, IsDeveloper, IsSupervisor])
+    @action(detail=False, methods=["get"], permission_classes=[*BASE, IsSupervisor])
     def export(self, request):
         """Exporta os negócios filtrados em CSV (mesmo formato do relatório da tela)."""
         return csv_response(filter_deals(request.query_params), "negocios.csv")
@@ -217,8 +264,80 @@ class ActivityViewSet(
         serializer.save(author=self.request.user)
 
 
+REPORT_PARAMETERS = [
+    OpenApiParameter("status", str, enum=["open", "won", "lost"]),
+    OpenApiParameter("pipeline", int),
+    OpenApiParameter("stage", int),
+    OpenApiParameter("tag", str, description="Nome da tag"),
+    OpenApiParameter("source", str, description="ID ou nome da origem"),
+    OpenApiParameter("date_field", str, enum=["created", "closed"]),
+    OpenApiParameter("date_from", str, description="AAAA-MM-DD"),
+    OpenApiParameter("date_to", str, description="AAAA-MM-DD"),
+    OpenApiParameter("page", int),
+    OpenApiParameter("page_size", int, description="até 500"),
+]
+
+
+class ReportView(APIView):
+    """Relatório de negócios (mesmos filtros da tela /relatorios/), paginado e com totais."""
+
+    permission_classes = [*BASE, IsSupervisor]
+
+    @extend_schema(parameters=REPORT_PARAMETERS, responses=DealSerializer(many=True))
+    def get(self, request):
+        qs = filter_deals(request.query_params)
+        totals = Deal.objects.filter(pk__in=qs.values("pk")).aggregate(
+            value=Sum("value"), recurring_value=Sum("recurring_value")
+        )
+        paginator = Pagination()
+        page = paginator.paginate_queryset(qs.select_related("owner__profile"), request, view=self)
+        response = paginator.get_paginated_response(DealSerializer(page, many=True).data)
+        response.data["totals"] = {k: f"{v or 0:.2f}" for k, v in totals.items()}
+        response.data["filters"] = {k: request.query_params.get(k, "") for k in FILTER_PARAMS}
+        return response
+
+
+class WebhookEndpointViewSet(viewsets.ModelViewSet):
+    """Webhooks de saída (somente Configurador). O segredo HMAC é gerado no servidor."""
+
+    permission_classes = [*BASE, IsConfigurator]
+    queryset = WebhookEndpoint.objects.order_by("id")
+    serializer_class = WebhookEndpointSerializer
+
+
+class WebhookDeliveryViewSet(viewsets.ReadOnlyModelViewSet):
+    """Histórico de entregas (mais recentes primeiro) e reenvio manual."""
+
+    permission_classes = [*BASE, IsConfigurator]
+    serializer_class = WebhookDeliverySerializer
+
+    @extend_schema(parameters=[OpenApiParameter("endpoint", int), OpenApiParameter("success", bool)])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        qs = WebhookDelivery.objects.all()
+        params = self.request.query_params
+        if endpoint := params.get("endpoint"):
+            qs = qs.filter(endpoint_id=endpoint)
+        if params.get("success") in ("true", "false"):
+            qs = qs.filter(success=params["success"] == "true")
+        return qs
+
+    @extend_schema(request=None, responses=WebhookDeliverySerializer)
+    @action(detail=True, methods=["post"])
+    def resend(self, request, pk=None):
+        """Agenda uma nova tentativa para agora (o worker envia em segundos)."""
+        delivery = self.get_object()
+        schedule_resend(delivery)
+        delivery.refresh_from_db()
+        return Response(WebhookDeliverySerializer(delivery).data)
+
+
 class InboundMessageView(APIView):
-    """Recebe uma mensagem de outro sistema (ex.: simple-whatsapp-api)."""
+    """Recebe uma mensagem de outro sistema (ex.: simple-whatsapp-api). Exige o papel Desenvolvedor."""
+
+    permission_classes = [permissions.IsAuthenticated, IsDeveloper]
 
     @extend_schema(request=InboundMessageSerializer, responses={200: InboundResultSerializer, 201: InboundResultSerializer})
     def post(self, request):

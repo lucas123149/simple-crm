@@ -53,7 +53,8 @@ def test_api_requires_form_fields(api, stages, form_fields):
     assert api.patch(f"/api/v1/deals/{deal_id}/", {"form_data": {"plano": ""}}, format="json").status_code == 400
 
     schema = api.get(f"/api/v1/pipelines/{stages[0].pipeline_id}/").json()["form_fields"]
-    assert schema[0] == {"key": "plano", "label": "Plano", "type": "select", "options": ["100 mega", "500 mega"], "required": True}
+    expected = {"key": "plano", "label": "Plano", "type": "select", "options": ["100 mega", "500 mega"], "required": True}
+    assert expected.items() <= schema[0].items()
 
 
 def test_move_blocked_until_form_filled(api, client, user, stages, form_fields):
