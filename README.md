@@ -31,7 +31,7 @@ Postgres 16 · gunicorn · HTMX + SortableJS (servidos pelo próprio app) · Doc
 - **Formulário padrão por funil:** campos de texto, número, data, seleção ou sim/não,
   obrigatórios ou não. Os obrigatórios precisam estar preenchidos para salvar, mover ou
   ganhar o negócio, na tela e na API.
-- **Configurações pela interface** (para quem tem permissão): funis, etapas (criar,
+- **Configurações pela interface** (papel Configurador): funis, etapas (criar,
   renomear, reordenar, excluir), formulário do funil, tags, origens e webhooks.
 - **Relatórios:** filtros por status, funil, etapa, tag, origem e período, totais e
   exportação completa em CSV.
@@ -115,27 +115,43 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `WEBHOOKS_SYNC` | `0` | `1` faz a primeira tentativa na própria requisição (testes/depuração) |
 | `AVATAR_MAX_MB` | `2` | tamanho máximo da foto de perfil |
 
-## Permissões
+## Permissões (papéis)
 
-O login é o do Django. Qualquer usuário autenticado usa o kanban, os negócios, os
-contatos e os relatórios. As telas de **Configurações** exigem permissão:
+O acesso é controlado por **4 permissões customizadas** do Django (`crm.role_*`), cada
+uma num grupo criado/atualizado automaticamente a cada `migrate`:
 
-| Tela | Permissão do Django |
+| Papel | Permissão | O que libera |
+|---|---|---|
+| **Vendedor** | `crm.role_seller` | criar, editar e mover negócios, ganhar/perder, reabrir e notas |
+| **Supervisor** | `crm.role_supervisor` | relatórios (`/relatorios/`), CSV e `GET /api/v1/deals/export/` |
+| **Configurador** | `crm.role_configurator` | funis, etapas, formulário do funil, tags, origens e webhooks (`/config/...`) |
+| **Desenvolvedor** | `crm.role_developer` | API REST com token (`/api/v1/*`, inclusive o inbound), tokens em `/config/api/` e configurações de IA (`/config/ia/`, por enquanto só uma página "em breve") |
+
+| Grupo | Papéis |
 |---|---|
-| Funis, etapas e formulário do funil | `crm.change_pipeline` |
-| Tags | `crm.change_tag` |
-| Origens | `crm.change_source` |
-| Webhooks (cadastro) | `crm.change_webhookendpoint` |
-| Reenviar entrega de webhook | `crm.change_webhookdelivery` |
+| Vendedores | Vendedor |
+| Supervisores | Vendedor + Supervisor |
+| Configuradores | Vendedor + Configurador |
+| Desenvolvedores | Vendedor + Desenvolvedor |
 
-O grupo **Gestores** é criado automaticamente (a cada `migrate`) com todas essas
-permissões. Para dar acesso a alguém, coloque o usuário nesse grupo (pelo
-`/admin/` › Usuários, ou `docker compose exec web python manage.py shell`). Superusuário
-sempre pode tudo. Sem permissão, as telas respondem **403** e os links/botões não aparecem.
+- **Todo usuário novo entra em Vendedores** automaticamente. Na atualização, os usuários
+  que já existiam também foram colocados em Vendedores.
+- Os papéis se somam: coloque o usuário em mais de um grupo (ex.: Supervisores +
+  Configuradores). Para dar acesso, use `/admin/` › Usuários › Grupos.
+- **Superusuário** tem tudo.
+- Sem o papel, a tela responde **403** e o link/botão some do menu. Quem não é
+  Vendedor vê o kanban e os negócios só para leitura.
+- **Migração do grupo antigo:** o grupo `Gestores` (versão anterior, baseado em
+  `change_*`) é removido no `migrate` e seus membros vão para **Configuradores**.
 
-Na API vale a mesma regra: qualquer token lê funis, etapas, tags e origens, mas criar,
-alterar ou excluir exige as permissões `add_`/`change_`/`delete_` do modelo. Tags e
-origens enviadas por nome num negócio ou contato continuam sendo criadas na hora.
+**API:** toda rota de `/api/v1/` exige token (ou sessão) de um usuário com o papel
+**Desenvolvedor**; sem ele a resposta é 403. Isso vale também para o
+`POST /api/v1/inbound/messages/`: o usuário de integração (ex.: o do
+simple-whatsapp-api) precisa estar em Desenvolvedores. Além disso, escritas em negócios,
+contatos e atividades exigem Vendedor, escritas em funis/etapas/tags/origens exigem
+Configurador e a exportação CSV exige Supervisor. Cada desenvolvedor gera ou revoga o
+próprio token em **Desenvolvedor › API e tokens** (`/config/api/`). A interface em
+templates não usa a API.
 
 ## Meu perfil
 
@@ -303,7 +319,7 @@ banco, nada se perde se o processo reiniciar.
 
 Em **Configurações › Webhooks** aparecem as últimas entregas (estado, tentativas,
 status HTTP, resposta e próxima tentativa) e o botão **Reenviar** para entregas que não
-deram certo (permissão `crm.change_webhookdelivery`). Para processar a fila uma vez, sem
+deram certo (papel Configurador). Para processar a fila uma vez, sem
 o worker: `docker compose exec web python manage.py webhook_worker --once`.
 
 ### Verificando a assinatura
@@ -398,7 +414,7 @@ compose:
 docker compose --profile test run --rm test
 ```
 
-Cobrem API, perfil (senha atual certa/errada para e-mail e senha, upload de foto),
+Cobrem os 4 papéis (permitido e negado, default de Vendedor), API, perfil (senha atual certa/errada para e-mail e senha, upload de foto),
 permissões das telas, ganho/perda por etapa, migração das etapas antigas,
 formulário obrigatório, modal, relatórios/CSV com filtros e a fila de webhooks com retry.
 O GitHub Actions (`.github/workflows/ci.yml`) roda os mesmos testes com um serviço
@@ -406,8 +422,8 @@ Postgres a cada push e pull request.
 
 ## Limitações conhecidas
 
-- Todo usuário autenticado vê e edita todos os negócios e contatos (sem "cada vendedor
-  vê os seus" e sem escopo por token ainda).
+- Todo Vendedor vê e edita todos os negócios e contatos (ainda não há "cada vendedor
+  vê os seus" nem escopo por token).
 - Contatos ainda são criados/editados pelo admin ou pela API (a tela de contatos é só
   leitura + notas).
 - Sem envio de mensagens pelo CRM (só o contrato documentado acima).
