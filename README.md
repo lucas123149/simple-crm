@@ -158,7 +158,7 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `AVATAR_MAX_MB` | `2` | tamanho máximo da foto de perfil |
 | `BRAND_APP_NAME` | `simple-crm` | nome do app exibido pelo front (`GET /api/v1/config/`) |
 | `BRAND_LOGO_URL` | vazio | URL do logo (vazio = logo padrão do front) |
-| `BRAND_COLOR` | `#2563eb` | cor principal em hex |
+| `BRAND_COLOR` | `#4F46E5` | cor principal em hex |
 | `BRAND_CURRENCY` | `BRL` | moeda ISO 4217 |
 | `BRAND_DEFAULT_LOCALE` | `pt-BR` | idioma sugerido ao front (`pt-BR`, `en`, `es`) |
 | `BRAND_LOGIN_FOOTER` | vazio | texto no rodapé da tela de login |

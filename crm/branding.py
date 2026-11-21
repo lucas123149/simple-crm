@@ -11,7 +11,7 @@ from django.conf import settings
 DEFAULTS = {
     "app_name": "simple-crm",
     "logo_url": None,
-    "brand_color": "#2563eb",
+    "brand_color": "#4F46E5",
     "currency": "BRL",
     "default_locale": "pt-BR",
     "login_footer": "",

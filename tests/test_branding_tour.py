@@ -13,7 +13,7 @@ def test_config_is_public_with_defaults():
     resp = APIClient().get("/api/v1/config/")
     assert resp.status_code == 200
     assert resp.json() == {
-        "app_name": "simple-crm", "logo_url": None, "brand_color": "#2563eb", "currency": "BRL",
+        "app_name": "simple-crm", "logo_url": None, "brand_color": "#4F46E5", "currency": "BRL",
         "default_locale": "pt-BR", "login_footer": "",
     }
 
@@ -28,7 +28,7 @@ def test_config_from_settings_and_invalid_values_fall_back(settings):
     assert data["currency"] == "USD"
     settings.BRAND = {"brand_color": "laranja", "currency": "reais", "logo_url": ""}
     data = APIClient().get("/api/v1/config/").json()
-    assert data["brand_color"] == "#2563eb" and data["currency"] == "BRL" and data["logo_url"] is None
+    assert data["brand_color"] == "#4F46E5" and data["currency"] == "BRL" and data["logo_url"] is None
 
 
 def test_tour_seen_defaults_false_and_persists(user):

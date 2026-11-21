@@ -143,7 +143,7 @@ SPECTACULAR_SETTINGS = {
 BRAND = {
     "app_name": os.environ.get("BRAND_APP_NAME", "simple-crm"),
     "logo_url": os.environ.get("BRAND_LOGO_URL", "") or None,
-    "brand_color": os.environ.get("BRAND_COLOR", "#2563eb"),
+    "brand_color": os.environ.get("BRAND_COLOR", "#4F46E5"),
     "currency": os.environ.get("BRAND_CURRENCY", "BRL"),
     "default_locale": os.environ.get("BRAND_DEFAULT_LOCALE", "pt-BR"),
     "login_footer": os.environ.get("BRAND_LOGIN_FOOTER", ""),

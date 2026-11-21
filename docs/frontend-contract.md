@@ -219,7 +219,7 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 {
   "app_name": "simple-crm",
   "logo_url": null,
-  "brand_color": "#2563eb",
+  "brand_color": "#4F46E5",
   "currency": "BRL",
   "default_locale": "pt-BR",
   "login_footer": ""
