@@ -190,6 +190,20 @@ def user_ref(user):
     return {"id": user.pk, "name": user.get_full_name() or user.get_username()} if user else None
 
 
+def duplicate_contact_q():
+    """Outro contato com o mesmo telefone (E.164) ou o mesmo e-mail (sem diferenciar maiúsculas)."""
+    from django.db.models import Exists, OuterRef, Q
+
+    same = (Q(phone=OuterRef("contact__phone")) & ~Q(phone="")) | (
+        Q(email__iexact=OuterRef("contact__email")) & ~Q(email="")
+    )
+    return Exists(Contact.objects.filter(same).exclude(pk=OuterRef("contact_id")))
+
+
+def with_duplicate_flag(qs):
+    return qs.annotate(duplicate_contact=duplicate_contact_q())
+
+
 class DealSerializer(serializers.ModelSerializer):
     tags = TagNamesField(many=True, required=False)
     campaign = CampaignField(required=False, allow_null=True, help_text="Código da campanha; lido como {id, code, name}")
@@ -197,13 +211,16 @@ class DealSerializer(serializers.ModelSerializer):
     contact_name = serializers.CharField(source="contact.name", read_only=True, default=None)
     owner_name = serializers.SerializerMethodField()
     owner_avatar = serializers.SerializerMethodField()
+    duplicate_contact = serializers.SerializerMethodField(
+        help_text="Outro contato tem o mesmo telefone ou e-mail do contato deste negócio"
+    )
 
     class Meta:
         model = Deal
         fields = [
             "id", "title", "contact", "contact_name", "pipeline", "stage", "status", "closed_at", "lost_reason",
             "source", "phone", "email", "value", "recurring_value", "owner", "owner_name", "owner_avatar",
-            "tags", "form_data", "campaign", "created_at", "updated_at",
+            "tags", "form_data", "campaign", "duplicate_contact", "created_at", "updated_at",
         ]
         read_only_fields = ["pipeline", "status", "closed_at", "lost_reason", "created_at", "updated_at"]
 
@@ -212,6 +229,13 @@ class DealSerializer(serializers.ModelSerializer):
 
     def get_owner_avatar(self, deal) -> str | None:
         return avatar_url(deal.owner)
+
+    def get_duplicate_contact(self, deal) -> bool:
+        if hasattr(deal, "duplicate_contact"):  # anotado nas listas (sem N+1)
+            return deal.duplicate_contact
+        if not deal.contact_id:
+            return False
+        return Deal.objects.filter(pk=deal.pk).annotate(d=duplicate_contact_q()).values_list("d", flat=True).first()
 
     def validate_phone(self, value):
         phone = normalize_phone(value)

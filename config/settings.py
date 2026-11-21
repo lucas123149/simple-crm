@@ -157,6 +157,9 @@ BRAND = {
 WEBHOOK_TIMEOUT = float(os.environ.get("WEBHOOK_TIMEOUT", "5"))
 WEBHOOKS_SYNC = env_bool("WEBHOOKS_SYNC")
 
+# Dias sem atualização para o front marcar um negócio aberto como "parado" (GET /api/v1/config/).
+CRM_STALE_DAYS = max(int(os.environ.get("CRM_STALE_DAYS", "14")), 1)
+
 # Captura pública de leads e rastreio de visitas de campanha (/api/v1/public/...).
 # Desligado por padrão: ligue só quando houver um formulário/landing page usando.
 PUBLIC_LEADS_ENABLED = env_bool("PUBLIC_LEADS_ENABLED")

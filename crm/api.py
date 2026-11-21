@@ -54,6 +54,7 @@ from .serializers import (
     TagSerializer,
     WebhookDeliverySerializer,
     WebhookEndpointSerializer,
+    with_duplicate_flag,
 )
 
 TAG_PARAM = OpenApiParameter("tag", str, description="Filtra pelo nome da tag")
@@ -248,7 +249,7 @@ class DealViewSet(viewsets.ModelViewSet):
             qs = qs.filter(status=deal_status)
         if search := params.get("search"):
             qs = qs.filter(Q(title__icontains=search) | Q(contact__name__icontains=search))
-        return qs.distinct()
+        return with_duplicate_flag(qs.distinct())
 
     def perform_create(self, serializer):
         serializer.save(owner=serializer.validated_data.get("owner") or self.request.user)
@@ -348,7 +349,7 @@ class ReportView(APIView):
             value=Sum("value"), recurring_value=Sum("recurring_value")
         )
         paginator = Pagination()
-        page = paginator.paginate_queryset(qs.select_related("owner__profile"), request, view=self)
+        page = paginator.paginate_queryset(with_duplicate_flag(qs.select_related("owner__profile")), request, view=self)
         response = paginator.get_paginated_response(DealSerializer(page, many=True).data)
         response.data["totals"] = {k: f"{v or 0:.2f}" for k, v in totals.items()}
         response.data["filters"] = {k: request.query_params.get(k, "") for k in FILTER_PARAMS}

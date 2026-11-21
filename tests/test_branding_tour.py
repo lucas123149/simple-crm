@@ -15,6 +15,7 @@ def test_config_is_public_with_defaults():
     assert resp.json() == {
         "app_name": "simple-crm", "logo_url": None, "brand_color": "#4F46E5", "currency": "BRL",
         "default_locale": "pt-BR", "login_footer": "", "public_leads_enabled": False,
+        "stale_days": 14,
     }
 
 

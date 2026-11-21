@@ -155,11 +155,18 @@ class ConfigView(APIView):
                 "default_locale": serializers.CharField(help_text="ex.: pt-BR"),
                 "login_footer": serializers.CharField(),
                 "public_leads_enabled": serializers.BooleanField(help_text="POST /public/leads/ e visitas ligados"),
+                "stale_days": serializers.IntegerField(help_text="Dias sem atualização para marcar negócio parado"),
             },
         )
     )
     def get(self, request):
-        return Response({**get_brand(request), "public_leads_enabled": settings.PUBLIC_LEADS_ENABLED})
+        return Response(
+            {
+                **get_brand(request),
+                "public_leads_enabled": settings.PUBLIC_LEADS_ENABLED,
+                "stale_days": settings.CRM_STALE_DAYS,
+            }
+        )
 
 
 @method_decorator(ensure_csrf_cookie, name="get")
