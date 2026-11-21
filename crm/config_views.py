@@ -1,5 +1,5 @@
-"""Telas de configuração. Funis, etapas, tags, origens, formulários e webhooks exigem o
-papel Configurador; tokens da API e IA exigem Desenvolvedor. Sem o papel: 403.
+"""Telas de configuração. Funis, etapas, tags, origens, formulários, webhooks e e-mail
+exigem o papel Configurador; tokens da API e IA exigem Desenvolvedor. Sem o papel: 403.
 """
 
 from django.contrib import messages
@@ -10,8 +10,18 @@ from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import FormFieldForm, PipelineForm, SourceForm, StageForm, TagForm, WebhookEndpointForm
-from .models import FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
+from .forms import (
+    EmailSettingsForm,
+    FormFieldForm,
+    PipelineForm,
+    SourceForm,
+    StageForm,
+    TagForm,
+    TestEmailForm,
+    WebhookEndpointForm,
+)
+from .mailer import active_config, describe_error, send_test
+from .models import EmailSettings, FormField, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
 from .roles import CONFIGURATOR, DEVELOPER, role_required
 from .webhooks import schedule_resend
 
@@ -296,3 +306,32 @@ def api_tokens(request):
 @role_required(DEVELOPER)
 def ai_settings(request):
     return render(request, "crm/config_ai.html")
+
+
+@login_required
+@role_required(CONFIGURATOR)
+def email_settings(request):
+    """Conexão de e-mail (SMTP) e envio de teste. A senha nunca volta para a tela."""
+    settings_obj = EmailSettings.load()
+    action = request.POST.get("action") if request.method == "POST" else None
+    form = EmailSettingsForm(request.POST if action == "save" else None, instance=settings_obj)
+    test_form = TestEmailForm(request.POST if action == "test" else None, initial={"to": request.user.email})
+    if action == "save" and form.is_valid():
+        form.save()
+        messages.success(request, "Configuração de e-mail salva.")
+        return redirect("email_settings")
+    if action == "test" and test_form.is_valid():
+        config = active_config()
+        try:
+            send_test(test_form.cleaned_data["to"])
+        except Exception as exc:  # mostra o erro traduzido, sem a senha
+            messages.error(request, describe_error(exc, config)[1])
+        else:
+            messages.success(request, f"E-mail de teste enviado para {test_form.cleaned_data['to']}.")
+        return redirect("email_settings")
+    return render(
+        request,
+        "crm/config_email.html",
+        {"form": form, "test_form": test_form, "settings_obj": settings_obj, "source": active_config().source},
+    )
+

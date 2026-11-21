@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Contact, Deal, FormField, Pipeline, Profile, Source, Stage, Tag, WebhookEndpoint
+from .models import Contact, Deal, EmailSettings, FormField, Pipeline, Profile, Source, Stage, Tag, WebhookEndpoint
 from .pipeline_form import add_fields, collect
 from .webhooks import EVENTS
 
@@ -125,3 +125,27 @@ class EmailChangeForm(CurrentPasswordMixin, forms.Form):
     def __init__(self, user, *args, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
+
+
+class EmailSettingsForm(forms.ModelForm):
+    password = forms.CharField(
+        label="Senha", required=False, strip=False, widget=forms.PasswordInput(render_value=False),
+        help_text="Deixe em branco para manter a senha atual.",
+    )
+    clear_password = forms.BooleanField(label="Apagar a senha salva", required=False)
+
+    class Meta:
+        model = EmailSettings
+        fields = ["enabled", "backend", "host", "port", "security", "username", "from_email", "from_name"]
+
+    def save(self, commit=True):
+        if self.cleaned_data.get("clear_password"):
+            self.instance.set_password("")
+        elif self.cleaned_data.get("password"):
+            self.instance.set_password(self.cleaned_data["password"])
+        return super().save(commit=commit)
+
+
+class TestEmailForm(forms.Form):
+    to = forms.EmailField(label="Enviar e-mail de teste para")
+

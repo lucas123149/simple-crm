@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from . import api, api_account
+from . import api, api_account, api_email
 
 router = DefaultRouter()
 router.register("contacts", api.ContactViewSet, basename="contact")
@@ -26,6 +26,8 @@ urlpatterns = [
     path("me/email/", api_account.EmailView.as_view(), name="me-email"),
     path("me/password/", api_account.PasswordView.as_view(), name="me-password"),
     path("me/token/", api_account.TokenView.as_view(), name="me-token"),
+    path("settings/email/", api_email.EmailSettingsView.as_view(), name="settings-email"),
+    path("settings/email/test/", api_email.EmailTestView.as_view(), name="settings-email-test"),
     path("reports/deals/", api.ReportView.as_view(), name="report-deals"),
     path("inbound/messages/", api.InboundMessageView.as_view(), name="inbound-messages"),
     *router.urls,

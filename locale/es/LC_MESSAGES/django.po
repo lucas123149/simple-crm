@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 14:22-0300\n"
+"POT-Creation-Date: 2026-11-21 15:21-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -30,8 +30,59 @@ msgstr "La contraseña actual es incorrecta."
 msgid "Usuário ou senha inválidos."
 msgstr "Usuario o contraseña no válidos."
 
+msgid "Informe uma porta entre 1 e 65535."
+msgstr "Introduce un puerto entre 1 y 65535."
+
 msgid "Falha na verificação CSRF. Recarregue a página e tente de novo."
 msgstr "Falló la verificación CSRF. Recargue la página e inténtelo de nuevo."
+
+msgid "Teste de e-mail do simple-crm"
+msgstr "Prueba de correo de simple-crm"
+
+msgid ""
+"Se você recebeu esta mensagem, a configuração de e-mail do simple-crm está "
+"funcionando."
+msgstr ""
+"Si recibiste este mensaje, la configuración de correo de simple-crm "
+"funciona."
+
+msgid "O servidor SMTP recusou o usuário ou a senha."
+msgstr "El servidor SMTP rechazó el usuario o la contraseña."
+
+msgid "O servidor SMTP recusou o remetente; confira o e-mail do remetente."
+msgstr ""
+"El servidor SMTP rechazó el remitente; revisa el correo del remitente."
+
+msgid "O servidor SMTP recusou o destinatário."
+msgstr "El servidor SMTP rechazó el destinatario."
+
+msgid ""
+"O servidor não suporta o modo pedido (STARTTLS ou autenticação); confira a "
+"segurança e a porta."
+msgstr ""
+"El servidor no admite el modo solicitado (STARTTLS o autenticación); revisa "
+"la seguridad y el puerto."
+
+msgid ""
+"Falha na conexão segura (TLS/SSL); confira a porta e o modo de segurança."
+msgstr ""
+"Falló la conexión segura (TLS/SSL); revisa el puerto y el modo de seguridad."
+
+#, python-format
+msgid "Tempo esgotado ao falar com o servidor SMTP %(host)s:%(port)s."
+msgstr "Se agotó el tiempo con el servidor SMTP %(host)s:%(port)s."
+
+#, python-format
+msgid "Não foi possível conectar ao servidor SMTP %(host)s:%(port)s."
+msgstr "No se pudo conectar al servidor SMTP %(host)s:%(port)s."
+
+#, python-format
+msgid "O servidor SMTP recusou o envio (%(code)s): %(error)s"
+msgstr "El servidor SMTP rechazó el envío (%(code)s): %(error)s"
+
+#, python-format
+msgid "Falha ao enviar o e-mail: %(error)s"
+msgstr "No se pudo enviar el correo: %(error)s"
 
 msgid "Use o formato E.164, ex.: +5511999990000."
 msgstr "Use el formato E.164, p. ej.: +5511999990000."
@@ -62,6 +113,12 @@ msgstr "La foto puede tener como máximo %(max)s MB."
 
 msgid "Use uma imagem JPEG, PNG ou WebP."
 msgstr "Use una imagen JPEG, PNG o WebP."
+
+msgid "Informe o servidor SMTP para habilitar o envio."
+msgstr "Introduce el servidor SMTP para habilitar el envío."
+
+msgid "Informe o e-mail do remetente para habilitar o envio."
+msgstr "Introduce el correo del remitente para habilitar el envío."
 
 #, python-format
 msgid "Eventos desconhecidos: %(events)s."

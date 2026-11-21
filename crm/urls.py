@@ -30,6 +30,7 @@ urlpatterns = [
     path("config/campos/<int:pk>/mover/", config_views.field_move, name="field_move"),
     path("config/api/", config_views.api_tokens, name="api_tokens"),
     path("config/ia/", config_views.ai_settings, name="ai_settings"),
+    path("config/email/", config_views.email_settings, name="email_settings"),
     path("config/webhooks/", config_views.webhook_list, name="webhook_list"),
     path("config/webhooks/<int:pk>/", config_views.webhook_edit, name="webhook_edit"),
     path("config/webhooks/<int:pk>/excluir/", config_views.webhook_delete, name="webhook_delete"),

@@ -1,0 +1,30 @@
+{% extends "crm/base.html" %}
+{% block title %}E-mail · Configurações{% endblock %}
+{% block content %}
+<h1>E-mail</h1>
+{% include "crm/_config_nav.html" %}
+<section class="panel">
+  <h2>Conexão SMTP</h2>
+  <p class="muted">
+    Em uso agora:
+    {% if source == "database" %}esta configuração{% elif source == "env" %}variáveis <code>EMAIL_*</code> do <code>.env</code>{% else %}console (os e-mails só aparecem no log){% endif %}.
+    Resend, Amazon SES, Mailgun, Brevo e similares funcionam pelo SMTP deles.
+  </p>
+  <form method="post" class="stack narrow-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save">
+    {{ form.as_div }}
+    <p class="muted">Senha salva: {% if settings_obj.has_password %}<strong>definida</strong>{% else %}não definida{% endif %}.</p>
+    <button>Salvar</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Testar envio</h2>
+  <form method="post" class="stack narrow-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="test">
+    {{ test_form.as_div }}
+    <button>Enviar e-mail de teste</button>
+  </form>
+</section>
+{% endblock %}

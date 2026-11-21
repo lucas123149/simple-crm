@@ -4,6 +4,7 @@
   <a href="{% url 'simple_list' 'tags' %}">Tags</a>
   <a href="{% url 'simple_list' 'origens' %}">Origens</a>
   <a href="{% url 'webhook_list' %}">Webhooks</a>
+  <a href="{% url 'email_settings' %}">E-mail</a>
   {% endif %}
   {% if perms.crm.role_developer %}
   <a href="{% url 'api_tokens' %}">API e tokens</a>

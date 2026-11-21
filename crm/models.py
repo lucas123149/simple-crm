@@ -394,6 +394,73 @@ class Profile(models.Model):
         return f"Perfil de {self.user}"
 
 
+class EmailSettings(models.Model):
+    """Conexão de e-mail da instalação (linha única, pk=1). A senha fica criptografada."""
+
+    class Backend(models.TextChoices):
+        SMTP = "smtp", "SMTP"
+        CONSOLE = "console", "console (só mostra no log)"
+
+    class Security(models.TextChoices):
+        NONE = "none", "nenhuma"
+        TLS = "tls", "STARTTLS"
+        SSL = "ssl", "SSL/TLS"
+
+    enabled = models.BooleanField("habilitado", default=False)
+    backend = models.CharField("backend", max_length=10, choices=Backend.choices, default=Backend.SMTP)
+    host = models.CharField("servidor SMTP", max_length=255, blank=True, default="")
+    port = models.PositiveIntegerField("porta", default=587)
+    username = models.CharField("usuário", max_length=255, blank=True, default="")
+    password_encrypted = models.TextField("senha (criptografada)", blank=True, default="", editable=False)
+    security = models.CharField("segurança", max_length=4, choices=Security.choices, default=Security.TLS)
+    from_email = models.EmailField("e-mail do remetente", blank=True, default="")
+    from_name = models.CharField("nome do remetente", max_length=100, blank=True, default="")
+    updated_at = models.DateTimeField("atualizado em", auto_now=True)
+
+    class Meta:
+        verbose_name = "configuração de e-mail"
+
+    def __str__(self):
+        return "Configuração de e-mail"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        return cls.objects.get_or_create(pk=1)[0]
+
+    @property
+    def has_password(self):
+        return bool(self.password_encrypted)
+
+    @classmethod
+    def required_errors(cls, enabled, backend, host, from_email):
+        """Para habilitar: servidor (no SMTP) e remetente. Usado pela tela e pela API."""
+        errors = {}
+        if enabled:
+            if backend == cls.Backend.SMTP and not host:
+                errors["host"] = [_("Informe o servidor SMTP para habilitar o envio.")]
+            if not from_email:
+                errors["from_email"] = [_("Informe o e-mail do remetente para habilitar o envio.")]
+        return errors
+
+    def clean(self):
+        if errors := self.required_errors(self.enabled, self.backend, self.host, self.from_email):
+            raise ValidationError(errors)
+
+    def set_password(self, raw):
+        from .crypto import encrypt
+
+        self.password_encrypted = encrypt(raw or "")
+
+    def get_password(self):
+        from .crypto import decrypt
+
+        return decrypt(self.password_encrypted)
+
+
 def new_secret():
     return secrets.token_hex(32)
 
