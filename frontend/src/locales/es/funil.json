@@ -1,1 +1,139 @@
-{}
+{
+  "toolbar": {
+    "pipeline": "Embudo",
+    "search": "Buscar negocio, contacto o teléfono",
+    "clearSearch": "Borrar la búsqueda",
+    "tagFilter": "Filtrar por etiqueta",
+    "allTags": "Todas las etiquetas",
+    "newDeal": "Nuevo negocio",
+    "noResults": {
+      "title": "No se encontraron negocios",
+      "description": "Nada coincide con la búsqueda o el filtro actual."
+    },
+    "clearFilters": "Borrar filtros"
+  },
+  "noPipelines": {
+    "title": "Aún no hay embudos",
+    "description": "Pide a un configurador que cree el primer embudo."
+  },
+  "board": {
+    "count_one": "{{count}} negocio",
+    "count_other": "{{count}} negocios",
+    "loadError": "No se pudieron cargar los negocios",
+    "retry": "Intentar de nuevo",
+    "emptyBoard": {
+      "title": "Tu embudo está vacío",
+      "description": "Crea el primer negocio y arrástralo entre las etapas.",
+      "readOnly": "Aún no hay negocios en curso en este embudo."
+    },
+    "emptyColumn": "Sin negocios",
+    "dropHere": "Suelta aquí",
+    "truncated": "Mostrando {{shown}} de {{total}} negocios en curso."
+  },
+  "card": {
+    "noContact": "Sin contacto",
+    "unassigned": "Sin responsable",
+    "perMonth": "/mes"
+  },
+  "dnd": {
+    "instructions": "Para mover el negocio, pulsa Espacio, usa las flechas izquierda y derecha para elegir la etapa y pulsa Espacio para soltar. Esc cancela.",
+    "pickedUp": "Negocio {{title}} seleccionado.",
+    "over": "{{title}} sobre la etapa {{stage}}.",
+    "dropped": "{{title}} movido a la etapa {{stage}}.",
+    "cancelled": "Movimiento cancelado.",
+    "openForm": "Abrir formulario"
+  },
+  "tabs": {
+    "details": "Detalles",
+    "form": "Formulario",
+    "timeline": "Línea de tiempo"
+  },
+  "status": {
+    "open": "En curso",
+    "won": "Ganado",
+    "lost": "Perdido"
+  },
+  "actions": {
+    "win": "Ganar",
+    "lose": "Perder",
+    "reopen": "Reabrir",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "create": "Crear negocio",
+    "backToBoard": "Volver al embudo"
+  },
+  "lose": {
+    "reason": "Motivo de la pérdida",
+    "placeholder": "¿Por qué se perdió este negocio?",
+    "confirm": "Marcar como perdido"
+  },
+  "toasts": {
+    "noteAdded": "Nota añadida.",
+    "created": "Negocio creado.",
+    "saved": "Cambios guardados.",
+    "moved": "Movido a {{stage}}.",
+    "won": "¡Negocio ganado! 🎉",
+    "lost": "Negocio marcado como perdido.",
+    "reopened": "Negocio reabierto."
+  },
+  "errors": {
+    "checkFields": "Revisa los campos resaltados.",
+    "titleRequired": "Ingresa el título del negocio.",
+    "required": "Este campo es obligatorio.",
+    "fillForm": "Completa los campos obligatorios del formulario del embudo.",
+    "hasErrors": "Hay campos con error"
+  },
+  "timeline": {
+    "addNote": "Añadir nota",
+    "notePlaceholder": "Escribe una nota sobre este negocio...",
+    "saveNote": "Guardar nota",
+    "empty": {
+      "title": "Aún no hay nada aquí",
+      "description": "Las notas y los cambios del negocio aparecen en esta línea de tiempo."
+    },
+    "kinds": {
+      "note": "Nota",
+      "stage_change": "Cambio de etapa",
+      "status_change": "Cambio de estado",
+      "message_in": "Mensaje recibido",
+      "message_out": "Mensaje enviado"
+    }
+  },
+  "deal": {
+    "loading": "Cargando negocio",
+    "newTitle": "Nuevo negocio",
+    "notFound": "Negocio no encontrado",
+    "notFoundHint": "Este negocio no existe o fue eliminado.",
+    "createdAt": "Creado el {{date}}",
+    "lostReason": "Motivo de la pérdida: {{reason}}",
+    "unsaved": "Cambios sin guardar",
+    "discardConfirm": "¿Descartar los cambios sin guardar?",
+    "removeTag": "Quitar la etiqueta {{name}}",
+    "tagsPlaceholder": "Escribe y pulsa Enter",
+    "tagsCreate": "Pulsa Enter para crear la etiqueta “{{name}}”",
+    "noContact": "Sin contacto",
+    "searchContact": "Buscar contacto",
+    "removeContact": "Quitar el contacto",
+    "noContactsFound": "No se encontraron contactos.",
+    "sourcePlaceholder": "Ej.: Sitio web, Referido",
+    "unassigned": "Sin responsable",
+    "fields": {
+      "title": "Título",
+      "contact": "Contacto",
+      "stage": "Etapa",
+      "value": "Valor de la venta",
+      "recurringValue": "Valor recurrente",
+      "phone": "Teléfono (formato E.164)",
+      "email": "Correo electrónico",
+      "source": "Origen",
+      "owner": "Responsable",
+      "tags": "Etiquetas"
+    },
+    "form": {
+      "empty": "Este embudo no tiene campos de formulario.",
+      "choose": "Elige una opción",
+      "yes": "Sí",
+      "hint": "Los campos con * son obligatorios para cambiar de etapa."
+    }
+  }
+}

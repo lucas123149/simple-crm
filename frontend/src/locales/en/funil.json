@@ -1,1 +1,139 @@
-{}
+{
+  "toolbar": {
+    "pipeline": "Pipeline",
+    "search": "Search deal, contact or phone",
+    "clearSearch": "Clear search",
+    "tagFilter": "Filter by tag",
+    "allTags": "All tags",
+    "newDeal": "New deal",
+    "noResults": {
+      "title": "No deals found",
+      "description": "Nothing matches the current search or filter."
+    },
+    "clearFilters": "Clear filters"
+  },
+  "noPipelines": {
+    "title": "No pipelines yet",
+    "description": "Ask a configurator to create the first pipeline."
+  },
+  "board": {
+    "count_one": "{{count}} deal",
+    "count_other": "{{count}} deals",
+    "loadError": "Could not load the deals",
+    "retry": "Try again",
+    "emptyBoard": {
+      "title": "Your pipeline is empty",
+      "description": "Create the first deal and drag it between stages.",
+      "readOnly": "There are no open deals in this pipeline yet."
+    },
+    "emptyColumn": "No deals",
+    "dropHere": "Drop here",
+    "truncated": "Showing {{shown}} of {{total}} open deals."
+  },
+  "card": {
+    "noContact": "No contact",
+    "unassigned": "Unassigned",
+    "perMonth": "/mo"
+  },
+  "dnd": {
+    "instructions": "To move the deal, press Space, use the left and right arrow keys to pick the stage and press Space to drop. Esc cancels.",
+    "pickedUp": "Deal {{title}} picked up.",
+    "over": "{{title}} over stage {{stage}}.",
+    "dropped": "{{title}} moved to stage {{stage}}.",
+    "cancelled": "Move cancelled.",
+    "openForm": "Open form"
+  },
+  "tabs": {
+    "details": "Details",
+    "form": "Form",
+    "timeline": "Timeline"
+  },
+  "status": {
+    "open": "In progress",
+    "won": "Won",
+    "lost": "Lost"
+  },
+  "actions": {
+    "win": "Win",
+    "lose": "Lose",
+    "reopen": "Reopen",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "create": "Create deal",
+    "backToBoard": "Back to the pipeline"
+  },
+  "lose": {
+    "reason": "Reason for losing",
+    "placeholder": "Why was this deal lost?",
+    "confirm": "Mark as lost"
+  },
+  "toasts": {
+    "noteAdded": "Note added.",
+    "created": "Deal created.",
+    "saved": "Changes saved.",
+    "moved": "Moved to {{stage}}.",
+    "won": "Deal won! 🎉",
+    "lost": "Deal marked as lost.",
+    "reopened": "Deal reopened."
+  },
+  "errors": {
+    "checkFields": "Check the highlighted fields.",
+    "titleRequired": "Enter the deal title.",
+    "required": "This field is required.",
+    "fillForm": "Fill in the required fields of the pipeline form.",
+    "hasErrors": "Some fields have errors"
+  },
+  "timeline": {
+    "addNote": "Add note",
+    "notePlaceholder": "Write a note about this deal...",
+    "saveNote": "Save note",
+    "empty": {
+      "title": "Nothing here yet",
+      "description": "Notes and changes to the deal show up on this timeline."
+    },
+    "kinds": {
+      "note": "Note",
+      "stage_change": "Stage change",
+      "status_change": "Status change",
+      "message_in": "Message received",
+      "message_out": "Message sent"
+    }
+  },
+  "deal": {
+    "loading": "Loading deal",
+    "newTitle": "New deal",
+    "notFound": "Deal not found",
+    "notFoundHint": "This deal doesn't exist or was removed.",
+    "createdAt": "Created on {{date}}",
+    "lostReason": "Reason for losing: {{reason}}",
+    "unsaved": "Unsaved changes",
+    "discardConfirm": "Discard unsaved changes?",
+    "removeTag": "Remove tag {{name}}",
+    "tagsPlaceholder": "Type and press Enter",
+    "tagsCreate": "Press Enter to create the tag “{{name}}”",
+    "noContact": "No contact",
+    "searchContact": "Search contact",
+    "removeContact": "Remove the contact",
+    "noContactsFound": "No contacts found.",
+    "sourcePlaceholder": "E.g.: Website, Referral",
+    "unassigned": "Unassigned",
+    "fields": {
+      "title": "Title",
+      "contact": "Contact",
+      "stage": "Stage",
+      "value": "Deal value",
+      "recurringValue": "Recurring value",
+      "phone": "Phone (E.164 format)",
+      "email": "Email",
+      "source": "Source",
+      "owner": "Owner",
+      "tags": "Tags"
+    },
+    "form": {
+      "empty": "This pipeline has no form fields.",
+      "choose": "Choose an option",
+      "yes": "Yes",
+      "hint": "Fields marked * are required to move to another stage."
+    }
+  }
+}

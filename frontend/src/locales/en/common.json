@@ -95,15 +95,6 @@
     "forbidden": {
       "title": "You don't have access to this screen",
       "description": "Ask an administrator for the role needed to open it."
-    },
-    "funil": {
-      "title": "Sales pipeline",
-      "description": "The board with your pipeline stages is being built.",
-      "items": [
-        "Drag deals between stages",
-        "Open a deal without leaving the board",
-        "Win, lose or reopen with one click"
-      ]
     }
   }
 }

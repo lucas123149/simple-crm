@@ -1,1 +1,139 @@
-{}
+{
+  "toolbar": {
+    "pipeline": "Funil",
+    "search": "Buscar negócio, contato ou telefone",
+    "clearSearch": "Limpar a busca",
+    "tagFilter": "Filtrar por tag",
+    "allTags": "Todas as tags",
+    "newDeal": "Novo negócio",
+    "noResults": {
+      "title": "Nenhum negócio encontrado",
+      "description": "Nada combina com a busca ou o filtro atual."
+    },
+    "clearFilters": "Limpar filtros"
+  },
+  "noPipelines": {
+    "title": "Nenhum funil ainda",
+    "description": "Peça a um configurador para criar o primeiro funil."
+  },
+  "board": {
+    "count_one": "{{count}} negócio",
+    "count_other": "{{count}} negócios",
+    "loadError": "Não foi possível carregar os negócios",
+    "retry": "Tentar de novo",
+    "emptyBoard": {
+      "title": "Seu funil está vazio",
+      "description": "Crie o primeiro negócio e arraste-o entre as etapas.",
+      "readOnly": "Ainda não há negócios em andamento neste funil."
+    },
+    "emptyColumn": "Sem negócios",
+    "dropHere": "Solte aqui",
+    "truncated": "Mostrando {{shown}} de {{total}} negócios em andamento."
+  },
+  "card": {
+    "noContact": "Sem contato",
+    "unassigned": "Sem responsável",
+    "perMonth": "/mês"
+  },
+  "dnd": {
+    "instructions": "Para mover o negócio, pressione Espaço, use as setas esquerda e direita para escolher a etapa e pressione Espaço para soltar. Esc cancela.",
+    "pickedUp": "Negócio {{title}} selecionado.",
+    "over": "{{title}} sobre a etapa {{stage}}.",
+    "dropped": "{{title}} movido para a etapa {{stage}}.",
+    "cancelled": "Movimento cancelado.",
+    "openForm": "Abrir formulário"
+  },
+  "tabs": {
+    "details": "Detalhes",
+    "form": "Formulário",
+    "timeline": "Linha do tempo"
+  },
+  "status": {
+    "open": "Em andamento",
+    "won": "Ganho",
+    "lost": "Perdido"
+  },
+  "actions": {
+    "win": "Ganhar",
+    "lose": "Perder",
+    "reopen": "Reabrir",
+    "save": "Salvar alterações",
+    "cancel": "Cancelar",
+    "create": "Criar negócio",
+    "backToBoard": "Voltar ao funil"
+  },
+  "lose": {
+    "reason": "Motivo da perda",
+    "placeholder": "Por que este negócio foi perdido?",
+    "confirm": "Marcar como perdido"
+  },
+  "toasts": {
+    "noteAdded": "Nota adicionada.",
+    "created": "Negócio criado.",
+    "saved": "Alterações salvas.",
+    "moved": "Movido para {{stage}}.",
+    "won": "Negócio ganho! 🎉",
+    "lost": "Negócio marcado como perdido.",
+    "reopened": "Negócio reaberto."
+  },
+  "errors": {
+    "checkFields": "Confira os campos destacados.",
+    "titleRequired": "Informe o título do negócio.",
+    "required": "Este campo é obrigatório.",
+    "fillForm": "Preencha os campos obrigatórios do formulário do funil.",
+    "hasErrors": "Há campos com erro"
+  },
+  "timeline": {
+    "addNote": "Adicionar nota",
+    "notePlaceholder": "Escreva uma nota sobre este negócio...",
+    "saveNote": "Salvar nota",
+    "empty": {
+      "title": "Nada por aqui ainda",
+      "description": "Notas e mudanças do negócio aparecem nesta linha do tempo."
+    },
+    "kinds": {
+      "note": "Nota",
+      "stage_change": "Mudança de etapa",
+      "status_change": "Mudança de status",
+      "message_in": "Mensagem recebida",
+      "message_out": "Mensagem enviada"
+    }
+  },
+  "deal": {
+    "loading": "Carregando negócio",
+    "newTitle": "Novo negócio",
+    "notFound": "Negócio não encontrado",
+    "notFoundHint": "Este negócio não existe ou foi removido.",
+    "createdAt": "Criado em {{date}}",
+    "lostReason": "Motivo da perda: {{reason}}",
+    "unsaved": "Alterações não salvas",
+    "discardConfirm": "Descartar as alterações não salvas?",
+    "removeTag": "Remover a tag {{name}}",
+    "tagsPlaceholder": "Digite e pressione Enter",
+    "tagsCreate": "Enter para criar a tag “{{name}}”",
+    "noContact": "Sem contato",
+    "searchContact": "Buscar contato",
+    "removeContact": "Remover o contato",
+    "noContactsFound": "Nenhum contato encontrado.",
+    "sourcePlaceholder": "Ex.: Site, Indicação",
+    "unassigned": "Sem responsável",
+    "fields": {
+      "title": "Título",
+      "contact": "Contato",
+      "stage": "Etapa",
+      "value": "Valor da venda",
+      "recurringValue": "Valor recorrente",
+      "phone": "Telefone (formato E.164)",
+      "email": "E-mail",
+      "source": "Origem",
+      "owner": "Responsável",
+      "tags": "Tags"
+    },
+    "form": {
+      "empty": "Este funil não tem campos de formulário.",
+      "choose": "Escolha uma opção",
+      "yes": "Sim",
+      "hint": "Campos com * são obrigatórios para avançar de etapa."
+    }
+  }
+}

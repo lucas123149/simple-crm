@@ -95,15 +95,6 @@
     "forbidden": {
       "title": "No tienes acceso a esta pantalla",
       "description": "Pide a un administrador el rol necesario para abrirla."
-    },
-    "funil": {
-      "title": "Embudo de negocios",
-      "description": "El tablero con las etapas de tu embudo se está construyendo.",
-      "items": [
-        "Arrastra los negocios entre etapas",
-        "Abre el negocio sin salir del tablero",
-        "Gana, pierde o reabre con un clic"
-      ]
     }
   }
 }

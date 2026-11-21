@@ -95,15 +95,6 @@
     "forbidden": {
       "title": "Você não tem acesso a esta tela",
       "description": "Peça a um administrador o papel necessário para abri-la."
-    },
-    "funil": {
-      "title": "Funil de negócios",
-      "description": "O quadro com as etapas do seu funil está sendo montado.",
-      "items": [
-        "Arraste os negócios entre as etapas",
-        "Abra o negócio sem sair do quadro",
-        "Ganhe, perca ou reabra com um clique"
-      ]
     }
   }
 }
