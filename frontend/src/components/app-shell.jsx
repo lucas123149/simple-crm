@@ -39,8 +39,8 @@ export function AppShell() {
             <ThemeToggle />
           </div>
         </header>
-        <main id="conteudo" tabIndex={-1} className="flex flex-1 flex-col p-4 outline-none md:p-6">
-          <div key={pathname.split("/")[1]} className="animate-crm-rise flex flex-1 flex-col">
+        <main id="conteudo" tabIndex={-1} className="flex min-w-0 flex-1 flex-col p-4 outline-none md:p-6">
+          <div key={pathname.split("/")[1]} className="animate-crm-rise flex min-w-0 flex-1 flex-col">
             <Outlet />
           </div>
         </main>
