@@ -169,6 +169,11 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `DEFAULT_FROM_EMAIL` | `simple-crm <no-reply@localhost>` | remetente do SMTP de reserva |
 | `EMAIL_ENCRYPTION_KEY` | vazio | chave para cifrar a senha SMTP salva no banco (vazio = derivada do `DJANGO_SECRET_KEY`) |
 | `MAILPIT_UI_PORT` | `8025` | porta da interface do mailpit (profile `mail`) |
+| `CRM_STALE_DAYS` | `14` | dias sem atualização para o front marcar negócio "parado" (`/api/v1/config/`) |
+| `PUBLIC_LEADS_ENABLED` | `0` | liga `POST /api/v1/public/leads/` e as visitas de campanha (sem login) |
+| `PUBLIC_THROTTLE_RATE` | `20/min` | limite por IP nos endpoints públicos |
+| `API_NUM_PROXIES` | `0` | proxies na frente do Django que acrescentam `X-Forwarded-For` (atrás do nginx do front: `1`) |
+| `CAMPAIGN_VISIT_SALT` | vazio | salt do hash de visitas (vazio = derivado do `DJANGO_SECRET_KEY`) |
 
 ## E-mail
 
@@ -310,7 +315,35 @@ do funil.
 
 O mesmo CSV sai pela API em `GET /api/v1/deals/export/`, com os parâmetros `status`
 (`open`/`won`/`lost`), `pipeline`, `stage`, `tag` (nome), `source` (id ou nome),
-`date_field` (`created`/`closed`), `date_from` e `date_to` (`AAAA-MM-DD`).
+`date_field` (`created`/`closed`), `date_from` e `date_to` (`AAAA-MM-DD`), além de
+`campaign` (código), `team` (id do supervisor: ele e quem tem ele como supervisor
+direto), `ordering` e `ids=1,2,3` (só os selecionados).
+
+Na API há também o painel `GET /api/v1/dashboard/` (papel Supervisor): KPIs do período
+contra o anterior, série diária/semanal e quebras por responsável, origem e campanha.
+Detalhes em `docs/frontend-contract.md`.
+
+## Campanhas e captura pública de leads
+
+Campanhas (`/api/v1/campaigns/`, cadastro pelo papel Configurador; `/admin/` também) são
+códigos de atribuição: cada negócio pode ter uma campanha, e o relatório, o CSV e o painel
+filtram/quebram por ela. Não há desconto nem checkout.
+
+Para landing pages há dois endpoints sem login, **desligados por padrão**
+(`PUBLIC_LEADS_ENABLED=1` para ligar):
+
+- `POST /api/v1/public/campaigns/<código>/visit/` conta uma visita por IP e dia. O IP não é
+  salvo: fica só um hash SHA-256 com salt (`CAMPAIGN_VISIT_SALT`).
+- `POST /api/v1/public/leads/` (`name`, `phone` ou `email`, `message`, `campaign`) cria o
+  contato e o negócio na primeira etapa do primeiro funil, com responsável e origem da
+  campanha. Respeita ativa/período/`max_uses` (com trava no banco) e tem honeypot (`website`).
+
+Os dois têm limite por IP (`PUBLIC_THROTTLE_RATE`). O contador do limite fica na memória de
+cada processo; com vários workers, o limite efetivo é por worker. Atrás de proxy, ajuste
+`API_NUM_PROXIES`.
+
+Cada usuário pode ter um **supervisor** direto (`PATCH /api/v1/users/<id>/`, papel
+Configurador). Serve para o filtro `team` de relatório e painel; não muda permissões.
 
 ## API
 
@@ -328,7 +361,8 @@ request/response e erros, em [`docs/frontend-contract.md`](docs/frontend-contrac
 | Recurso | Rota | Filtros |
 |---|---|---|
 | Contatos | `/api/v1/contacts/` | `tag`, `phone`, `search` |
-| Negócios | `/api/v1/deals/` | `tag`, `pipeline`, `stage`, `contact`, `status`, `source`, `search` |
+| Negócios | `/api/v1/deals/` | `tag`, `pipeline`, `stage`, `contact`, `status`, `source`, `campaign`, `search` |
+| Anotações do negócio | `/api/v1/deals/{id}/notes/` (+ `{note_id}/` para apagar) | |
 | Mover negócio | `POST /api/v1/deals/{id}/move/` | |
 | Ganhar / perder / reabrir | `POST /api/v1/deals/{id}/win/`, `lose/` (`{"reason": "..."}`), `reopen/` | |
 | Exportar CSV | `GET /api/v1/deals/export/` | ver [Relatórios e CSV](#relatórios-e-csv) |
@@ -339,11 +373,14 @@ request/response e erros, em [`docs/frontend-contract.md`](docs/frontend-contrac
 | Formulário do funil | `/api/v1/form-fields/` | `pipeline` |
 | Atividades | `/api/v1/activities/` (listar, ler, criar) | `contact`, `deal` |
 | Relatório (paginado, com totais) | `GET /api/v1/reports/deals/` | mesmos do CSV |
+| Painel | `GET /api/v1/dashboard/` | `from`, `to`, `pipeline`, `team` |
+| Campanhas | `/api/v1/campaigns/` | |
+| Visita e lead (públicos) | `POST /api/v1/public/campaigns/{code}/visit/`, `POST /api/v1/public/leads/` | |
 | Webhooks e entregas | `/api/v1/webhooks/`, `/api/v1/webhook-deliveries/` (+ `{id}/resend/`) | `endpoint`, `success` |
-| Usuários (responsável) | `GET /api/v1/users/` | |
+| Usuários (responsável, supervisor) | `GET /api/v1/users/`, `PATCH /api/v1/users/{id}/` | |
 | Marca do app (público) | `GET /api/v1/config/` | |
 | Sessão do front | `GET auth/csrf/`, `POST auth/login/`, `POST auth/logout/` | |
-| Usuário logado e perfil | `/api/v1/me/` (GET/PATCH), `me/avatar/`, `me/email/`, `me/password/`, `me/token/` | |
+| Usuário logado e perfil | `/api/v1/me/` (GET/PATCH), `me/avatar/`, `me/email/`, `me/password/`, `me/token/`, `me/saved-views/` | |
 | Entrada de mensagens | `POST /api/v1/inbound/messages/` | |
 
 Tags e origem são enviadas por nome; um nome que ainda não existe é criado na hora.

@@ -188,18 +188,21 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 
 | Método | Rota | Papel | Uso |
 |---|---|---|---|
-| GET | `/config/` | público | marca do app (nome, logo, cor, moeda, idioma, rodapé do login) |
+| GET | `/config/` | público | marca do app (nome, logo, cor, moeda, idioma, rodapé do login), `public_leads_enabled`, `stale_days` |
 | GET | `/auth/csrf/` | público | cookie `csrftoken` |
 | POST | `/auth/login/` | público | login por sessão |
 | POST | `/auth/logout/` | público | logout |
-| GET | `/me/` | logado | usuário, foto, papéis e `tour_seen` |
+| GET | `/me/` | logado | usuário, foto, papéis, `tour_seen` e `supervisor` |
 | PATCH | `/me/` | logado | `first_name`, `last_name`, `tour_seen` |
 | POST | `/me/avatar/` | logado | foto (multipart, campo `avatar`) |
 | DELETE | `/me/avatar/` | logado | remove a foto |
 | POST | `/me/email/` | logado | troca e-mail (pede senha atual) |
 | POST | `/me/password/` | logado | troca senha (pede senha atual; continua logado) |
 | GET/POST/DELETE | `/me/token/` | D | ver se existe (sem a chave) / gerar (invalida o anterior; única resposta com a chave) / revogar |
-| GET | `/users/` | logado | usuários ativos (para o campo responsável) |
+| GET | `/users/`, `/users/{id}/` | logado | usuários ativos (campo responsável), com `supervisor` |
+| PATCH | `/users/{id}/` | C | `{"supervisor": id \| null}` (só esse campo; PUT dá 405) |
+| GET/POST | `/me/saved-views/` | logado | filtros salvos do próprio usuário (`?scope=board\|report`) |
+| PATCH/DELETE | `/me/saved-views/{id}/` | logado | edita / apaga (de outra pessoa → 404) |
 
 ```jsonc
 // GET /api/v1/me/  → 200
@@ -207,7 +210,8 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
   "id": 1, "username": "demo", "first_name": "Lucas", "last_name": "", "name": "Lucas",
   "email": "demo@exemplo.com", "avatar": "/media/avatars/1-3f2a9c.png", "is_superuser": true,
   "roles": {"seller": true, "supervisor": true, "configurator": true, "developer": true},
-  "tour_seen": false
+  "tour_seen": false,
+  "supervisor": {"id": 3, "name": "Carla"}   // ou null
 }
 
 // PATCH /api/v1/me/ {"tour_seen": true}  → 200 (mesmo corpo de GET /me/, com "tour_seen": true)
@@ -222,8 +226,14 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
   "brand_color": "#4F46E5",
   "currency": "BRL",
   "default_locale": "pt-BR",
-  "login_footer": ""
+  "login_footer": "",
+  "public_leads_enabled": false,
+  "stale_days": 14
 }
+// public_leads_enabled: PUBLIC_LEADS_ENABLED do .env (padrão false). Desligado, os
+// endpoints /public/... respondem 403 (veja "Campanhas e captura pública").
+// stale_days: CRM_STALE_DAYS do .env (padrão 14, mínimo 1). O front marca como "parado" o
+// negócio aberto com updated_at mais antigo que isso (o cálculo fica no front).
 // Valores vêm das variáveis BRAND_* do .env (veja .env.example). logo_url null = use o
 // logo padrão do front; brand_color é sempre hex válido e currency sempre ISO 4217
 // (valor inválido no .env volta para o padrão). default_locale é a sugestão de idioma
@@ -263,7 +273,29 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 
 // GET /api/v1/users/  → 200
 {"count": 2, "next": null, "previous": null,
- "results": [{"id": 1, "username": "demo", "name": "Lucas", "avatar": null}]}
+ "results": [{"id": 1, "username": "demo", "name": "Lucas", "avatar": null, "supervisor": null},
+             {"id": 7, "username": "ana", "name": "Ana", "avatar": null, "supervisor": {"id": 3, "name": "Carla"}}]}
+
+// PATCH /api/v1/users/7/ {"supervisor": 3}  → 200 com o usuário no formato acima (papel C)
+// {"supervisor": null} remove. Vendedor/Supervisor sem papel C → 403.
+// PATCH /api/v1/users/7/ {"supervisor": 7}  → 400
+{"supervisor": ["Um usuário não pode ser supervisor de si mesmo."]}
+// en: "A user cannot be their own supervisor." · es: "Un usuario no puede ser supervisor de sí mismo."
+// ciclo (o escolhido está abaixo deste usuário, em qualquer nível) → 400
+{"supervisor": ["Esse supervisor está abaixo deste usuário na equipe (ciclo)."]}
+// en: "That supervisor is below this user in the team (cycle)." · es: "Ese supervisor está por debajo de este usuario en el equipo (ciclo)."
+// Supervisor é só organização (filtro team no relatório e no painel). Não muda papéis nem
+// o que cada um vê: as regras de permissão continuam as mesmas. Se o supervisor for
+// desativado/apagado, o campo volta a null.
+
+// GET /api/v1/me/saved-views/  → 200 (lista sem paginação; ordem: scope, position, id)
+[{"id": 4, "name": "Quentes", "scope": "board", "query": "pipeline=1&tag=quente", "position": 0},
+ {"id": 5, "name": "Ganhos do mês", "scope": "report", "query": "status=won&date_field=closed&date_from=2026-11-01", "position": 0}]
+// POST /api/v1/me/saved-views/ {"name": "Quentes", "scope": "board", "query": "?pipeline=1&tag=quente", "position": 0}
+// → 201 com o objeto (o "?" do começo é removido). scope: board | report (outro → 400:
+//   "\"grid\" não é um escolha válida."). query: até 2000 caracteres, guardada como veio.
+// PATCH /api/v1/me/saved-views/4/ {"position": 2}  → 200 · DELETE → 204
+// Cada usuário só enxerga os próprios; id de outra pessoa → 404.
 ```
 
 ### Funis, etapas, formulário do funil, tags e origens
@@ -316,13 +348,16 @@ Leitura: **logado**. Escrita e ações: **V**.
 
 | Método | Rota | Uso |
 |---|---|---|
-| GET | `/deals/` | filtros: `pipeline`, `stage`, `status` (`open`/`won`/`lost`), `tag`, `source`, `contact`, `search`, `page_size` |
+| GET | `/deals/` | filtros: `pipeline`, `stage`, `status` (`open`/`won`/`lost`), `tag`, `source`, `contact`, `campaign` (código), `search`, `page_size` |
 | POST | `/deals/` | cria (responsável = usuário logado se `owner` vier vazio) |
 | GET/PATCH/PUT/DELETE | `/deals/{id}/` | detalhe / edição |
 | POST | `/deals/{id}/move/` | `{"stage": id}` (arrastar no kanban) |
 | POST | `/deals/{id}/win/` | marca ganho (a etapa precisa permitir) |
 | POST | `/deals/{id}/lose/` | `{"reason": "..."}` (obrigatório; a etapa precisa permitir) |
 | POST | `/deals/{id}/reopen/` | volta para em andamento |
+| GET | `/deals/{id}/notes/` | anotações do negócio (mais novas primeiro) |
+| POST | `/deals/{id}/notes/` | `{"text": "..."}` cria anotação (**V**) |
+| DELETE | `/deals/{id}/notes/{note_id}/` | apaga: só o autor ou papel **S** |
 | GET | `/activities/?deal={id}` | linha do tempo (mais recentes primeiro) |
 | POST | `/activities/` | nota: `{"deal": id, "kind": "note", "text": "..."}` |
 | GET/POST/PATCH | `/contacts/` | contatos (`search`, `tag`, `phone`) |
@@ -342,8 +377,18 @@ ganhar ou salvar sem preencher dá `400`: dá para testar o bloqueio de verdade.
   "value": "1200.00", "recurring_value": "99.90",
   "owner": 1, "owner_name": "Lucas", "owner_avatar": "/media/avatars/1-3f2a9c.png",
   "tags": ["quente"], "form_data": {"plano": "300 mega"},
+  "campaign": {"id": 2, "code": "black-friday", "name": "Black Friday"},   // ou null
+  "duplicate_contact": false,
   "created_at": "2026-11-21T13:10:00Z", "updated_at": "2026-11-21T13:20:00Z"
 }
+// campaign: escreva o código ({"campaign": "black-friday"}, sem diferenciar maiúsculas) ou
+// null; leia o objeto. Código que não existe → 400 {"campaign": ["Objeto com code=x não existe."]}.
+// No modal dá para ligar qualquer campanha (inclusive inativa/esgotada): é correção de
+// atribuição; as regras de validade/limite valem só para a captura pública.
+// duplicate_contact (só leitura): true quando OUTRO contato tem o mesmo telefone E.164 ou o
+// mesmo e-mail (sem diferenciar maiúsculas), ignorando vazios. Vem em /deals/ (kanban),
+// no detalhe, nas respostas de criar/editar e no /reports/deals/. Como o telefone do contato
+// é único no banco, na prática o alerta vem do e-mail.
 
 // POST /api/v1/deals/
 {"title": "Novo lead", "stage": 1, "source": "Site", "phone": "+5517999990000",
@@ -366,6 +411,18 @@ ganhar ou salvar sem preencher dá `400`: dá para testar o bloqueio de verdade.
 // POST /api/v1/deals/12/reopen/ em negócio aberto → 400
 {"detail": "O negócio já está em andamento."}
 
+// GET /api/v1/deals/12/notes/  → 200 (lista, sem paginação)
+[{"id": 41, "text": "Ligar amanhã às 10h", "author": {"id": 1, "name": "Lucas", "avatar": "/media/avatars/1-3f2a9c.png"},
+  "created_at": "2026-11-21T19:40:00-03:00"}]
+// POST /api/v1/deals/12/notes/ {"text": "Ligar amanhã às 10h"}  → 201 com o objeto acima
+// texto vazio → 400 {"text": ["Este campo não pode estar em branco."]}; até 5000 caracteres.
+// DELETE /api/v1/deals/12/notes/41/  → 204. Outra pessoa sem papel S → 403
+{"detail": "Só o autor ou um supervisor pode apagar esta anotação."}
+// en: "Only the author or a supervisor can delete this note." · es: "Solo el autor o un supervisor puede borrar esta nota."
+// Nota inexistente, de outro negócio ou que não é nota → 404.
+// Reaproveita o model Activity (kind "note"): a mesma nota aparece em /activities/?deal=12.
+// Ler: logado; criar: Vendedor (como as demais escritas em negócio).
+
 // GET /api/v1/activities/?deal=12  → 200 (kind: note | stage_change | status_change | message_in | message_out)
 {"count": 2, "next": null, "previous": null, "results": [
   {"id": 30, "contact": 5, "deal": 12, "kind": "status_change", "text": "Marcado como ganho",
@@ -383,7 +440,18 @@ ganhar ou salvar sem preencher dá `400`: dá para testar o bloqueio de verdade.
 
 Filtros (iguais à tela `/relatorios/`): `status`, `pipeline`, `stage`, `tag` (nome),
 `source` (id ou nome), `date_field` (`created` ou `closed`), `date_from`, `date_to`
-(`AAAA-MM-DD`, inclusive), `page`, `page_size`.
+(`AAAA-MM-DD`, inclusive), `campaign` (código), `team` (id do supervisor), `page`, `page_size`.
+
+`team=<id>`: negócios cujo responsável é o próprio supervisor **ou** tem ele como supervisor
+direto (um nível; quem está abaixo de um subordinado não entra). Vale também no
+`/deals/export/` e no `/dashboard/`. O relatório continua exigindo o papel **S** e mostrando
+tudo; `team` só filtra.
+
+Exportar só os selecionados: `/deals/export/?ids=1,2,3` (combina com os filtros e o
+`ordering`; ids que não existem ou não batem com os filtros somem do CSV; `ids=` vazio =
+sem seleção). Formato inválido → 400:
+`{"ids": ["Use IDs numéricos separados por vírgula, ex.: 1,2,3."]}`
+(en: "Use numeric IDs separated by commas, e.g. 1,2,3." · es: "Usa IDs numéricos separados por comas, p. ej.: 1,2,3.").
 
 Ordenação (`ordering`, vale para `/reports/deals/` e `/deals/export/`): **um** campo, com
 `-` na frente para decrescente. Campos aceitos, exatamente:
@@ -400,7 +468,7 @@ pelo `id` no mesmo sentido; em `closed_at`, negócios abertos (sem data) ficam s
   "results": [ /* negócios no mesmo formato de /deals/ */ ],
   "totals": {"value": "9600.00", "recurring_value": "799.20"},
   "filters": {"status": "won", "pipeline": "", "stage": "", "tag": "", "source": "",
-              "date_field": "closed", "date_from": "2026-11-01", "date_to": ""}
+              "date_field": "closed", "date_from": "2026-11-01", "date_to": "", "team": "", "campaign": ""}
 }
 ```
 
@@ -416,6 +484,164 @@ pelo `id` no mesmo sentido; em `closed_at`, negócios abertos (sem data) ficam s
 
 Para baixar o CSV, abra `/api/v1/deals/export/?<mesmos filtros>&ordering=<campo>` (link
 normal; a sessão vai no cookie).
+
+### Painel (dashboard)
+
+`GET /dashboard/` — papel **S** (a mesma regra do relatório: Supervisor vê tudo; Vendedor
+recebe 403). Nada mudou nas permissões.
+
+Parâmetros: `from`, `to` (`AAAA-MM-DD`, inclusivos, fuso do servidor
+`America/Sao_Paulo`), `pipeline` (id), `team` (id do supervisor, mesma regra do relatório).
+Sem `from`/`to`: últimos 30 dias até hoje (inclusive). Só `to`: 30 dias até ele. Só `from`:
+de `from` até hoje. Máximo 3660 dias.
+
+- **Período anterior**: mesmo número de dias, terminando no dia anterior a `from`.
+- **KPIs** (`current` / `previous`):
+  - `new_deals`: negócios criados no período (`created_at`).
+  - `won_deals` / `won_value`: negócios com status ganho e `closed_at` no período (soma de `value`).
+  - `new_recurring`: soma de `recurring_value` desses ganhos.
+  - `conversion_rate`: **percentual** = `ganhos / (ganhos + perdidos) × 100`, contando os
+    negócios com `closed_at` no período, 2 casas (`"66.67"`); `"0.00"` quando não houve fechamento.
+  - Contadores são inteiros; valores e taxa são strings decimais.
+- **Série**: `granularity` = `"day"` até 92 dias; acima disso `"week"` (blocos de 7 dias a
+  partir de `from`; `date` = início do bloco; o último pode ser menor). `previous_series`
+  tem o mesmo tamanho e casa por índice.
+- **Quebras** (ordenadas por `won_value` desc, depois `deals` desc): `deals` = criados no
+  período; `won`/`won_value` = ganhos no período. `by_owner` e `by_source` incluem a linha
+  `id: null` ("Sem responsável" / "Sem origem", traduzidos). `by_campaign` lista só
+  campanhas com negócios ou visitas no período e traz `code`, `visits` (visitas únicas no
+  período) e `leads` (dos negócios criados no período, os que vieram da captura pública).
+  `visits` é da campanha inteira: não filtra por `pipeline`/`team`.
+
+```jsonc
+// GET /api/v1/dashboard/?from=2026-11-01&to=2026-11-10&pipeline=1  → 200
+{
+  "period": {"from": "2026-11-01", "to": "2026-11-10", "days": 10},
+  "previous_period": {"from": "2026-10-22", "to": "2026-10-31"},
+  "granularity": "day",
+  "filters": {"pipeline": 1, "team": null},
+  "kpis": {
+    "new_deals": {"current": 3, "previous": 3},
+    "won_deals": {"current": 2, "previous": 1},
+    "won_value": {"current": "150.50", "previous": "30.00"},
+    "new_recurring": {"current": "15.00", "previous": "0.00"},
+    "conversion_rate": {"current": "66.67", "previous": "33.33"}
+  },
+  "series": [
+    {"date": "2026-11-01", "new_deals": 2, "won_deals": 0, "won_value": "0.00"},
+    {"date": "2026-11-02", "new_deals": 1, "won_deals": 0, "won_value": "0.00"}
+    /* ... um ponto por dia (ou semana) ... */
+  ],
+  "previous_series": [ /* mesmo tamanho, a partir de 2026-10-22 */ ],
+  "by_owner": [
+    {"id": 7, "name": "Ana", "deals": 2, "won": 1, "won_value": "100.00"},
+    {"id": null, "name": "Sem responsável", "deals": 1, "won": 1, "won_value": "50.50"}
+  ],
+  "by_source": [
+    {"id": 1, "name": "Instagram", "deals": 2, "won": 1, "won_value": "100.00"},
+    {"id": null, "name": "Sem origem", "deals": 1, "won": 1, "won_value": "50.50"}
+  ],
+  "by_campaign": [
+    {"id": 2, "name": "Black Friday", "code": "black-friday", "deals": 2, "won": 1,
+     "won_value": "100.00", "visits": 140, "leads": 2}
+  ]
+}
+
+// Erros → 400 (traduzidos)
+{"from": ["Use a data no formato AAAA-MM-DD."]}      // en: "Use the YYYY-MM-DD date format." · es: "Usa la fecha en formato AAAA-MM-DD."
+{"to": ["A data final não pode ser antes da inicial."]}  // en: "The end date cannot be before the start date." · es: "La fecha final no puede ser anterior a la inicial."
+{"pipeline": ["Informe um ID numérico."], "team": ["Informe um ID numérico."]}  // en: "Enter a numeric ID." · es: "Indica un ID numérico."
+{"from": ["O período pode ter no máximo 3660 dias."]}
+```
+
+### Campanhas e captura pública
+
+Código de campanha = **atribuição** (de onde veio o lead). Não tem desconto nem checkout.
+
+| Método | Rota | Papel | Uso |
+|---|---|---|---|
+| GET | `/campaigns/`, `/campaigns/{id}/` | logado | lista/detalhe com contadores (para o select do modal) |
+| POST/PATCH/PUT/DELETE | `/campaigns/`, `/campaigns/{id}/` | C | cadastro (como funis, tags e origens) |
+| POST | `/public/campaigns/{code}/visit/` | público | conta uma visita da landing page |
+| POST | `/public/leads/` | público | formulário de lead da landing page |
+
+Campos: `code` (normalizado: minúsculas, números e hífens, ex. `"  Natal 2026 "` → `natal-2026`;
+único), `name`, `description`, `owner` (id do usuário que recebe os leads, opcional),
+`source` (id da origem, opcional), `valid_from` / `valid_until` (datas inclusivas, opcionais),
+`max_uses` (limite de leads pela captura pública; null = ilimitado), `active` (padrão true),
+`created_at`. Só leitura: `visits` (visitas únicas, IP+dia), `leads` (negócios criados
+pela captura pública), `won` (negócios ganhos com a campanha, por qualquer caminho).
+Os contadores vêm anotados na consulta (sem N+1).
+
+```jsonc
+// GET /api/v1/campaigns/  → 200 (paginado)
+{"count": 1, "next": null, "previous": null, "results": [
+  {"id": 2, "code": "black-friday", "name": "Black Friday", "description": "",
+   "owner": 7, "source": 1, "valid_from": "2026-11-20", "valid_until": "2026-11-30",
+   "max_uses": 500, "active": true, "created_at": "2026-11-21T19:00:00-03:00",
+   "visits": 140, "leads": 12, "won": 3}
+]}
+// POST /api/v1/campaigns/ {"code": "Black-Friday", "name": "x"} com código já usado → 400
+{"code": ["Já existe uma campanha com este código."]}   // en: "A campaign with this code already exists." · es: "Ya existe una campaña con este código."
+{"code": ["Use letras, números ou hífens no código."]}  // ex.: "!!!" · en: "Use letters, numbers or hyphens in the code." · es: "Usa letras, números o guiones en el código."
+{"valid_until": ["A data final não pode ser antes da inicial."]}
+```
+
+**Endpoints públicos** (sem login, sem cookie, sem CSRF):
+
+- Só funcionam com `PUBLIC_LEADS_ENABLED=1` no `.env` (padrão desligado; o front sabe por
+  `public_leads_enabled` no `/config/`). Desligado → **403**
+  `{"detail": "A captura pública de leads está desativada."}` (en: "Public lead capture is
+  disabled." · es: "La captura pública de leads está desactivada.").
+- Limite por IP (`AnonRateThrottle`, `PUBLIC_THROTTLE_RATE`, padrão `20/min`, somando os dois
+  endpoints) → **429** `{"detail": "Pedido foi limitado. Disponível em 42 segundos."}`
+  (en: "Request was throttled. Expected available in 42 seconds."), com header `Retry-After`.
+- IP: por padrão o da conexão (`API_NUM_PROXIES=0`). Atrás do nginx do front ou de outro
+  proxy, use `API_NUM_PROXIES=1` para pegar o IP real do `X-Forwarded-For`.
+
+Visita — `POST /public/campaigns/{code}/visit/` (sem corpo):
+- Conta só se a campanha existe, está ativa e dentro do período (o limite `max_uses` não
+  bloqueia visita). Senão **404** `{"detail": "Campanha não encontrada ou fora do período."}`
+  (en: "Campaign not found or outside its period." · es: "Campaña no encontrada o fuera de su período.").
+- Uma por IP por dia (fuso do servidor): `200 {"counted": true}` na primeira,
+  `200 {"counted": false}` nas repetidas. O IP **nunca é salvo**: guardamos só
+  `SHA-256(salt:campanha:dia:ip)`, com salt de `CAMPAIGN_VISIT_SALT` (ou derivado do
+  `DJANGO_SECRET_KEY`); o hash muda a cada dia.
+
+Lead — `POST /public/leads/`:
+```jsonc
+{"name": "Joana", "phone": "+55 (11) 98888-7777", "email": "joana@exemplo.com",
+ "message": "Quero 500 mega", "campaign": "black-friday", "website": ""}
+// → 201 {"ok": true}   (não devolve ids: o endpoint é público)
+```
+- `name` obrigatório; `phone` **ou** `email` obrigatório; `phone` passa pela mesma
+  normalização do CRM (E.164); `message` até 2000 caracteres; `campaign` opcional (código,
+  sem diferenciar maiúsculas).
+- **Honeypot** `website`: deixe o campo no formulário escondido (CSS) e vazio. Se vier
+  preenchido, a resposta é a mesma `201 {"ok": true}`, mas **nada é gravado** (o bot não
+  percebe).
+- Cria/reaproveita o contato (mesmo telefone → o contato existente; sem telefone → contato
+  novo) e um negócio na **primeira etapa do primeiro funil** (menor id), com título = nome,
+  `owner` = `campaign.owner`, `source` = `campaign.source`, `campaign` = a campanha. A
+  mensagem vira uma atividade `message_in` com `channel: "public_form"` (é ela que marca o
+  negócio como "lead" nos contadores). Os webhooks `contact.created`/`deal.created` saem normalmente.
+- O formulário do funil não é exigido na criação (como na entrada de mensagens); quem for
+  mover o negócio depois preenche.
+- `max_uses` é checado com a campanha travada no banco (`SELECT … FOR UPDATE`): dois envios
+  simultâneos não passam do limite.
+
+```jsonc
+// Erros → 400 (traduzidos pelo Accept-Language)
+{"phone": ["Informe um telefone ou um e-mail."]}          // en: "Enter a phone number or an email." · es: "Indica un teléfono o un correo."
+{"phone": ["Use o formato E.164, ex.: +5511999990000."]}
+{"campaign": ["Código de campanha inválido."]}             // en: "Invalid campaign code." · es: "Código de campaña no válido."
+{"campaign": ["Esta campanha não está ativa."]}            // en: "This campaign is not active." · es: "Esta campaña no está activa."
+{"campaign": ["Esta campanha ainda não começou."]}         // en: "This campaign has not started yet." · es: "Esta campaña aún no ha comenzado."
+{"campaign": ["Esta campanha expirou."]}                   // en: "This campaign has expired." · es: "Esta campaña ha expirado."
+{"campaign": ["Esta campanha atingiu o limite de leads."]} // en: "This campaign has reached its lead limit." · es: "Esta campaña alcanzó su límite de leads."
+// Nenhum funil/etapa cadastrado → 503
+{"detail": "Nenhum funil configurado para receber leads."} // en: "No pipeline is set up to receive leads." · es: "No hay ningún embudo configurado para recibir leads."
+```
 
 ### Webhooks
 
