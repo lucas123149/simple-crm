@@ -12,6 +12,8 @@ def test_board_opens_deal_in_modal_without_changing_route(client, user, stages):
     board = client.get("/funil/").content.decode()
     assert f'hx-get="/negocios/{deal.id}/"' in board and 'hx-target="#modal"' in board
     assert 'id="modal"' in board
+    # os cards não podem herdar o hx-select/hx-swap do #board (senão o modal vem vazio)
+    assert 'hx-disinherit="*"' in board
 
     frag = client.get(f"/negocios/{deal.id}/", **HX)
     html = frag.content.decode()

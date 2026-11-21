@@ -22,7 +22,8 @@
 <p class="empty">Nenhum funil cadastrado.{% if perms.crm.change_pipeline %} Crie um em <a href="{% url 'config' %}">Configurações</a>{% else %} Peça a um gestor para criar um{% endif %} ou rode <code>python manage.py seed_demo</code>.</p>
 {% else %}
 <div id="board" class="board" data-move-url="{% url 'deal_move' %}"
-     hx-get="{{ request.get_full_path }}" hx-trigger="dealsChanged from:body" hx-select="#board" hx-swap="outerHTML">
+     hx-get="{{ request.get_full_path }}" hx-trigger="dealsChanged from:body" hx-select="#board" hx-swap="outerHTML"
+     hx-disinherit="*">
   {% for col in columns %}
   <section class="column">
     <header style="border-top-color: {{ col.stage.color }}">
