@@ -11,8 +11,8 @@ from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import PipelineForm, SourceForm, StageForm, TagForm
-from .models import Pipeline, Source, Stage, Tag
+from .forms import FormFieldForm, PipelineForm, SourceForm, StageForm, TagForm
+from .models import FormField, Pipeline, Source, Stage, Tag
 
 CONFIG_PERMS = ["crm.change_pipeline", "crm.change_tag", "crm.change_source"]
 can_edit_pipelines = permission_required("crm.change_pipeline", raise_exception=True)
@@ -48,8 +48,17 @@ def pipeline_create(request):
 def pipeline_edit(request, pk):
     pipeline = get_object_or_404(Pipeline, pk=pk)
     form, stage_form = PipelineForm(instance=pipeline), StageForm(initial={"allows_lost": True})
+    field_form = FormFieldForm()
     if request.method == "POST":
-        if "add_stage" in request.POST:
+        if "add_field" in request.POST:
+            field_form = FormFieldForm(request.POST, instance=FormField(pipeline=pipeline))
+            if field_form.is_valid():
+                field = field_form.save(commit=False)
+                field.order = pipeline.form_fields.count()
+                field.save()
+                messages.success(request, f"Campo \"{field.label}\" adicionado ao formulário.")
+                return redirect("pipeline_edit", pk=pk)
+        elif "add_stage" in request.POST:
             stage_form = StageForm(request.POST)
             if stage_form.is_valid():
                 stage = stage_form.save(commit=False)
@@ -68,7 +77,14 @@ def pipeline_edit(request, pk):
     return render(
         request,
         "crm/config_pipeline.html",
-        {"pipeline": pipeline, "form": form, "stage_form": stage_form, "stages": stages},
+        {
+            "pipeline": pipeline,
+            "form": form,
+            "stage_form": stage_form,
+            "stages": stages,
+            "field_form": field_form,
+            "fields": pipeline.form_fields.all(),
+        },
     )
 
 
@@ -111,21 +127,56 @@ def stage_delete(request, pk):
     return redirect("pipeline_edit", pk=stage.pipeline_id)
 
 
+def _move(obj, siblings, direction):
+    """Sobe ou desce `obj` uma posição entre `siblings` e renumera o campo `order`."""
+    items = list(siblings)
+    i = items.index(obj)
+    j = i - 1 if direction == "up" else i + 1
+    if 0 <= j < len(items):
+        items[i], items[j] = items[j], items[i]
+    for order, item in enumerate(items):
+        if item.order != order:
+            type(item).objects.filter(pk=item.pk).update(order=order)
+
+
 @login_required
 @can_edit_pipelines
 @require_POST
 def stage_move(request, pk):
-    """Sobe ou desce a etapa uma posição e renumera a ordem do funil."""
     stage = get_object_or_404(Stage, pk=pk)
-    stages = list(stage.pipeline.stages.all())
-    i = stages.index(stage)
-    j = i - 1 if request.POST.get("direction") == "up" else i + 1
-    if 0 <= j < len(stages):
-        stages[i], stages[j] = stages[j], stages[i]
-    for order, s in enumerate(stages):
-        if s.order != order:
-            Stage.objects.filter(pk=s.pk).update(order=order)
+    _move(stage, stage.pipeline.stages.all(), request.POST.get("direction"))
     return redirect("pipeline_edit", pk=stage.pipeline_id)
+
+
+@login_required
+@can_edit_pipelines
+def field_edit(request, pk):
+    field = get_object_or_404(FormField.objects.select_related("pipeline"), pk=pk)
+    form = FormFieldForm(request.POST or None, instance=field)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, f"Campo \"{field.label}\" salvo.")
+        return redirect("pipeline_edit", pk=field.pipeline_id)
+    return render(request, "crm/config_field.html", {"field": field, "form": form})
+
+
+@login_required
+@can_edit_pipelines
+@require_POST
+def field_delete(request, pk):
+    field = get_object_or_404(FormField, pk=pk)
+    field.delete()
+    messages.success(request, f"Campo \"{field.label}\" removido (respostas antigas continuam guardadas nos negócios).")
+    return redirect("pipeline_edit", pk=field.pipeline_id)
+
+
+@login_required
+@can_edit_pipelines
+@require_POST
+def field_move(request, pk):
+    field = get_object_or_404(FormField, pk=pk)
+    _move(field, field.pipeline.form_fields.all(), request.POST.get("direction"))
+    return redirect("pipeline_edit", pk=field.pipeline_id)
 
 
 # Cadastros simples (nome/cor): tags e origens usam as mesmas telas.

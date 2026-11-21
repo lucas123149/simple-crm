@@ -67,7 +67,7 @@
         onAdd: async (evt) => {
           const body = new URLSearchParams({ deal: evt.item.dataset.dealId, stage: evt.to.dataset.stageId });
           const resp = await fetch(board.dataset.moveUrl, { method: "POST", headers: { "X-CSRFToken": csrfToken() }, body });
-          if (!resp.ok) { alert("Não foi possível mover o negócio."); location.reload(); return; }
+          if (!resp.ok) { alert((await resp.text()) || "Não foi possível mover o negócio."); location.reload(); return; }
           htmx.ajax("GET", location.href, { target: "#board", select: "#board", swap: "outerHTML" });
         },
       });

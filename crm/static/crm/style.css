@@ -76,3 +76,4 @@ button:disabled { opacity: .4; cursor: default; }
 button.link.danger-link { color: #dc2626; margin-left: 8px; }
 input[type=color] { padding: 2px; width: 44px; height: 32px; }
 .errorlist { color: #b91c1c; margin: 0; padding-left: 16px; }
+.field-form textarea { min-width: 220px; }

@@ -41,6 +41,43 @@
       <button>Adicionar etapa</button>
     </form>
     {% if stage_form.errors %}<div class="error">{{ stage_form.errors }}</div>{% endif %}
+
+    <h2 id="formulario">Formulário do funil</h2>
+    <p class="muted">Campos que todo negócio deste funil precisa ter. Os obrigatórios precisam estar preenchidos para salvar, mover ou ganhar o negócio (na tela e na API).</p>
+    <table class="table">
+      <thead><tr><th>Ordem</th><th>Campo</th><th>Tipo</th><th>Obrigatório</th><th>Chave (API)</th><th></th></tr></thead>
+      <tbody>
+        {% for f in fields %}
+        <tr>
+          <td class="nowrap">
+            <form method="post" action="{% url 'field_move' f.id %}" class="inline">{% csrf_token %}
+              <button class="secondary small" name="direction" value="up" title="Subir" {% if forloop.first %}disabled{% endif %}>↑</button>
+              <button class="secondary small" name="direction" value="down" title="Descer" {% if forloop.last %}disabled{% endif %}>↓</button>
+            </form>
+          </td>
+          <td>{{ f.label }}{% if f.type == "select" %}<div class="muted">{{ f.option_list|join:", " }}</div>{% endif %}</td>
+          <td>{{ f.get_type_display }}</td>
+          <td>{{ f.required|yesno:"sim,não" }}</td>
+          <td><code>{{ f.key }}</code></td>
+          <td class="nowrap">
+            <a href="{% url 'field_edit' f.id %}">Editar</a>
+            <form method="post" action="{% url 'field_delete' f.id %}" class="inline" onsubmit="return confirm('Remover o campo {{ f.label|escapejs }}?')">{% csrf_token %}
+              <button class="link danger-link">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="muted">Sem formulário: os negócios deste funil só têm os campos padrão.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <h2>Novo campo</h2>
+    <form method="post" class="inline add-row field-form">
+      {% csrf_token %}
+      <input type="hidden" name="add_field" value="1">
+      {{ field_form.label }} {{ field_form.type }} {{ field_form.options }}
+      <label class="check">{{ field_form.required }} obrigatório</label>
+      <button>Adicionar campo</button>
+    </form>
+    {% if field_form.errors %}<div class="error">{{ field_form.errors }}</div>{% endif %}
   </section>
   <section class="panel">
     <h2>Dados do funil</h2>

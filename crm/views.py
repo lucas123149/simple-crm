@@ -10,6 +10,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .models import Activity, Contact, Deal, Pipeline, Stage, Tag
+from .pipeline_form import error_message
 
 
 def _int_param(request, name):
@@ -55,6 +56,8 @@ def board(request):
 def deal_move(request):
     deal = get_object_or_404(Deal, pk=request.POST.get("deal"))
     stage = get_object_or_404(Stage, pk=request.POST.get("stage"))
+    if problem := error_message(stage.pipeline, deal.form_data):
+        return HttpResponse(problem, status=400, content_type="text/plain; charset=utf-8")
     deal._actor = request.user
     deal.stage = stage
     deal.save()
@@ -70,7 +73,9 @@ def deal_create(request):
     pipeline = get_object_or_404(Pipeline, pk=request.POST.get("pipeline"))
     stage = pipeline.stages.first()
     title = request.POST.get("title", "").strip()
-    if stage and title:
+    if problem := error_message(pipeline, {}):
+        messages.error(request, problem)
+    elif stage and title:
         try:
             value = Decimal(request.POST.get("value") or 0)
         except InvalidOperation:

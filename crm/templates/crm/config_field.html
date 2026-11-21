@@ -1,0 +1,14 @@
+{% extends "crm/base.html" %}
+{% block title %}Campo {{ field.label }} · Configurações{% endblock %}
+{% block content %}
+<p><a href="{% url 'pipeline_edit' field.pipeline_id %}#formulario">← {{ field.pipeline.name }}</a></p>
+<section class="panel narrow">
+  <h1>Campo: {{ field.label }}</h1>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <p class="muted">Chave na API e no CSV: <code>{{ field.key }}</code> (não muda ao renomear).</p>
+    <button>Salvar campo</button>
+  </form>
+</section>
+{% endblock %}

@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from .inbound import ingest_message
 from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
 from .phone import normalize_phone
+from .pipeline_form import error_message
 from .serializers import (
     ActivitySerializer,
     ContactSerializer,
@@ -135,8 +136,11 @@ class DealViewSet(viewsets.ModelViewSet):
         deal = self.get_object()
         serializer = MoveDealSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        stage = serializer.validated_data["stage"]
+        if problem := error_message(stage.pipeline, deal.form_data):
+            return Response({"detail": problem}, status=status.HTTP_400_BAD_REQUEST)
         deal._actor = request.user
-        deal.stage = serializer.validated_data["stage"]
+        deal.stage = stage
         deal.save()
         return Response(DealSerializer(deal, context=self.get_serializer_context()).data)
 

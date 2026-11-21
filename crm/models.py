@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.text import slugify
 
 from .phone import is_e164, normalize_phone
 from .webhooks import EVENTS, emit
@@ -95,6 +96,51 @@ class Pipeline(models.Model):
         return self.name
 
 
+class FormField(models.Model):
+    """Campo do formulário padrão de um funil. As respostas ficam em Deal.form_data[key]."""
+
+    class Type(models.TextChoices):
+        TEXT = "text", "texto"
+        NUMBER = "number", "número"
+        DATE = "date", "data"
+        SELECT = "select", "seleção"
+        BOOL = "bool", "sim/não"
+
+    pipeline = models.ForeignKey(Pipeline, on_delete=models.CASCADE, related_name="form_fields", verbose_name="funil")
+    label = models.CharField("rótulo", max_length=100)
+    key = models.SlugField("chave", max_length=50, editable=False)
+    type = models.CharField("tipo", max_length=10, choices=Type.choices, default=Type.TEXT)
+    options = models.TextField("opções", blank=True, default="", help_text="Para seleção: uma opção por linha.")
+    required = models.BooleanField("obrigatório", default=True)
+    order = models.PositiveIntegerField("ordem", default=0)
+
+    class Meta:
+        ordering = ["pipeline_id", "order", "id"]
+        verbose_name = "campo do formulário"
+        verbose_name_plural = "campos do formulário"
+        constraints = [models.UniqueConstraint(fields=["pipeline", "key"], name="uniq_formfield_key")]
+
+    def __str__(self):
+        return self.label
+
+    def option_list(self):
+        return [line.strip() for line in self.options.splitlines() if line.strip()]
+
+    def clean(self):
+        if self.type == self.Type.SELECT and not self.option_list():
+            raise ValidationError({"options": "Informe ao menos uma opção (uma por linha)."})
+
+    def save(self, *args, **kwargs):
+        # A chave nasce do rótulo e não muda depois, para não perder as respostas já salvas.
+        if not self.key:
+            base = slugify(self.label).replace("-", "_")[:40] or "campo"
+            key, n = base, 2
+            while FormField.objects.filter(pipeline_id=self.pipeline_id, key=key).exists():
+                key, n = f"{base}_{n}", n + 1
+            self.key = key
+        super().save(*args, **kwargs)
+
+
 class Stage(models.Model):
     pipeline = models.ForeignKey(Pipeline, on_delete=models.CASCADE, related_name="stages", verbose_name="funil")
     name = models.CharField("nome", max_length=100)
@@ -145,6 +191,7 @@ class Deal(models.Model):
     status = models.CharField("status", max_length=4, choices=Status.choices, default=Status.OPEN)
     closed_at = models.DateTimeField("fechado em", null=True, blank=True)
     lost_reason = models.CharField("motivo da perda", max_length=255, blank=True, default="")
+    form_data = models.JSONField("formulário do funil", default=dict, blank=True)
     created_at = models.DateTimeField("criado em", auto_now_add=True)
     updated_at = models.DateTimeField("atualizado em", auto_now=True)
 
@@ -220,6 +267,10 @@ class Deal(models.Model):
             raise ValidationError("O negócio já está fechado.")
         if not self.stage.allows_won:
             raise ValidationError(f"A etapa \"{self.stage.name}\" não permite marcar ganho.")
+        from .pipeline_form import error_message
+
+        if problem := error_message(self.pipeline, self.form_data):
+            raise ValidationError(problem)
         self._set_status(self.Status.WON, actor, "Marcado como ganho")
 
     def mark_lost(self, reason, actor=None):
@@ -254,6 +305,7 @@ class Deal(models.Model):
             "contact": self.contact.event_data() if self.contact else None,
             "owner": self.owner.get_username() if self.owner else None,
             "tags": [t.name for t in self.tags.all()],
+            "form_data": self.form_data,
         }
 
 

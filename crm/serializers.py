@@ -1,7 +1,9 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from .models import Activity, Contact, Deal, Pipeline, Source, Stage, Tag
+from .models import Activity, Contact, Deal, FormField, Pipeline, Source, Stage, Tag
 from .phone import is_e164, normalize_phone
+from .pipeline_form import validate_form_data
 
 
 class TagNamesField(serializers.SlugRelatedField):
@@ -70,12 +72,21 @@ class StageSerializer(serializers.ModelSerializer):
         fields = ["id", "pipeline", "name", "order", "color", "allows_won", "allows_lost"]
 
 
+class FormFieldSerializer(serializers.ModelSerializer):
+    options = serializers.ListField(source="option_list", child=serializers.CharField(), read_only=True)
+
+    class Meta:
+        model = FormField
+        fields = ["key", "label", "type", "options", "required"]
+
+
 class PipelineSerializer(serializers.ModelSerializer):
     stages = StageSerializer(many=True, read_only=True)
+    form_fields = FormFieldSerializer(many=True, read_only=True)
 
     class Meta:
         model = Pipeline
-        fields = ["id", "name", "stages", "created_at"]
+        fields = ["id", "name", "stages", "form_fields", "created_at"]
         read_only_fields = ["created_at"]
 
 
@@ -87,7 +98,8 @@ class DealSerializer(serializers.ModelSerializer):
         model = Deal
         fields = [
             "id", "title", "contact", "pipeline", "stage", "status", "closed_at", "lost_reason",
-            "source", "phone", "email", "value", "recurring_value", "owner", "tags", "created_at", "updated_at",
+            "source", "phone", "email", "value", "recurring_value", "owner", "tags", "form_data",
+            "created_at", "updated_at",
         ]
         read_only_fields = ["pipeline", "status", "closed_at", "lost_reason", "created_at", "updated_at"]
 
@@ -96,6 +108,22 @@ class DealSerializer(serializers.ModelSerializer):
         if phone and not is_e164(phone):
             raise serializers.ValidationError("Use o formato E.164, ex.: +5511999990000.")
         return phone
+
+    def validate(self, attrs):
+        """Todo negócio precisa ter o formulário do funil preenchido (campos obrigatórios)."""
+        stage = attrs.get("stage") or getattr(self.instance, "stage", None)
+        if stage is None:
+            return attrs
+        data = dict(getattr(self.instance, "form_data", None) or {})
+        if isinstance(attrs.get("form_data"), dict):
+            data.update(attrs["form_data"])  # PATCH parcial: mescla com as respostas existentes
+        elif "form_data" in attrs:
+            data = attrs["form_data"]
+        try:
+            attrs["form_data"] = validate_form_data(stage.pipeline, data)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"form_data": exc.message_dict})
+        return attrs
 
 
 class MoveDealSerializer(serializers.Serializer):

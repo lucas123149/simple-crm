@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Pipeline, Source, Stage, Tag, WebhookEndpoint
+from .models import FormField, Pipeline, Source, Stage, Tag, WebhookEndpoint
 from .webhooks import EVENTS
 
 COLOR = forms.TextInput(attrs={"type": "color"})
@@ -41,3 +41,10 @@ class WebhookEndpointForm(forms.ModelForm):
     class Meta:
         model = WebhookEndpoint
         fields = ["url", "description", "events", "secret", "active"]
+
+
+class FormFieldForm(forms.ModelForm):
+    class Meta:
+        model = FormField
+        fields = ["label", "type", "options", "required"]
+        widgets = {"options": forms.Textarea(attrs={"rows": 3, "placeholder": "Uma opção por linha (só para seleção)"})}
