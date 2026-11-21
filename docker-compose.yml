@@ -82,6 +82,18 @@ services:
       web:
         condition: service_started
 
+  # SMTP de teste com caixa de entrada web (opcional): docker compose --profile mail up -d mailpit
+  # No CRM: servidor "mailpit", porta 1025, segurança "nenhuma". Interface: http://localhost:8025
+  mailpit:
+    profiles: ["mail"]
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+
   # Testes: docker compose --profile test run --rm test
   test:
     profiles: ["test"]
