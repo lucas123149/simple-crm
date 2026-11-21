@@ -4,12 +4,20 @@ import csv
 from collections import Counter
 from datetime import date
 
+from django.db.models import F
 from django.http import HttpResponse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from .models import Deal, FormField
 
 FILTER_PARAMS = ["status", "pipeline", "stage", "tag", "source", "date_field", "date_from", "date_to"]
+ORDERING_FIELDS = ["title", "value", "recurring_value", "created_at", "closed_at", "status", "updated_at"]
+DEFAULT_ORDERING = "-created_at"
+
+
+class InvalidOrdering(ValueError):
+    """`ordering` com campo desconhecido; a mensagem já vem traduzida."""
 
 
 def _date(value):
@@ -41,6 +49,23 @@ def filter_deals(params):
     if end := _date(params.get("date_to")):
         qs = qs.filter(**{f"{field}__date__lte": end})
     return qs.distinct().order_by("-created_at", "-id")
+
+
+def order_deals(qs, ordering=None):
+    """Ordena por um campo de ORDERING_FIELDS (prefixo "-" = decrescente; vazio = -created_at).
+
+    Empates saem pelo id no mesmo sentido; closed_at vazio (negócio aberto) fica sempre no fim.
+    """
+    ordering = (ordering or "").strip() or DEFAULT_ORDERING
+    name = ordering.removeprefix("-")
+    if name not in ORDERING_FIELDS:
+        raise InvalidOrdering(
+            _("Ordenação inválida: “%(value)s”. Use um destes campos (com “-” na frente para decrescente): %(fields)s.")
+            % {"value": ordering, "fields": ", ".join(ORDERING_FIELDS)}
+        )
+    if ordering.startswith("-"):
+        return qs.order_by(F(name).desc(nulls_last=True), "-id")
+    return qs.order_by(F(name).asc(nulls_last=True), "id")
 
 
 def _money(value):

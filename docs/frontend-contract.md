@@ -385,6 +385,14 @@ Filtros (iguais à tela `/relatorios/`): `status`, `pipeline`, `stage`, `tag` (n
 `source` (id ou nome), `date_field` (`created` ou `closed`), `date_from`, `date_to`
 (`AAAA-MM-DD`, inclusive), `page`, `page_size`.
 
+Ordenação (`ordering`, vale para `/reports/deals/` e `/deals/export/`): **um** campo, com
+`-` na frente para decrescente. Campos aceitos, exatamente:
+`title`, `value`, `recurring_value`, `created_at`, `closed_at`, `status`, `updated_at`.
+Sem o parâmetro (ou vazio) o padrão é `-created_at` (mais novos primeiro). Empates saem
+pelo `id` no mesmo sentido; em `closed_at`, negócios abertos (sem data) ficam sempre no fim.
+`status` ordena pelo valor bruto (`lost` < `open` < `won`). Não aceita lista
+(`title,value`), maiúsculas nem outros campos. O CSV sai na mesma ordem.
+
 ```jsonc
 // GET /api/v1/reports/deals/?status=won&date_field=closed&date_from=2026-11-01  → 200
 {
@@ -396,8 +404,18 @@ Filtros (iguais à tela `/relatorios/`): `status`, `pipeline`, `stage`, `tag` (n
 }
 ```
 
-Para baixar o CSV, abra `/api/v1/deals/export/?<mesmos filtros>` (link normal; a sessão
-vai no cookie).
+```jsonc
+// GET /api/v1/reports/deals/?ordering=-value         → maior valor primeiro
+// GET /api/v1/reports/deals/?status=won&ordering=closed_at  → ganhos, fechados há mais tempo primeiro
+// GET /api/v1/deals/export/?tag=quente&ordering=title  → CSV em ordem alfabética
+// GET /api/v1/reports/deals/?ordering=pipeline  → 400 (mesmo erro no /deals/export/)
+{"ordering": ["Ordenação inválida: “pipeline”. Use um destes campos (com “-” na frente para decrescente): title, value, recurring_value, created_at, closed_at, status, updated_at."]}
+// en: "Invalid ordering: “pipeline”. Use one of these fields (with “-” in front for descending): ..."
+// es: "Orden no válido: “pipeline”. Usa uno de estos campos (con “-” delante para descendente): ..."
+```
+
+Para baixar o CSV, abra `/api/v1/deals/export/?<mesmos filtros>&ordering=<campo>` (link
+normal; a sessão vai no cookie).
 
 ### Webhooks
 

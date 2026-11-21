@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 15:21-0300\n"
+"POT-Creation-Date: 2026-11-21 16:29-0300\n"
 "PO-Revision-Date: 2026-11-21 14:30-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -136,6 +136,14 @@ msgstr "Envíe un objeto {clave: valor}."
 
 msgid "Preencha o formulário do funil."
 msgstr "Complete el formulario del embudo."
+
+#, python-format
+msgid ""
+"Ordenação inválida: “%(value)s”. Use um destes campos (com “-” na frente "
+"para decrescente): %(fields)s."
+msgstr ""
+"Orden no válido: “%(value)s”. Usa uno de estos campos (con “-” delante para "
+"descendente): %(fields)s."
 
 msgid "Nome de tag vazio."
 msgstr "Nombre de etiqueta vacío."

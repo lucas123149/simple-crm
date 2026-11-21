@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q, Sum
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import mixins, permissions, status, viewsets
+from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -13,7 +13,15 @@ from .models import Activity, Contact, Deal, FormField, Pipeline, Source, Stage,
 from .phone import normalize_phone
 from .permissions import BASE, ConfiguratorWrites, IsConfigurator, IsDeveloper, IsSupervisor, SellerWrites
 from .pipeline_form import error_message
-from .reports import FILTER_PARAMS, csv_response, filter_deals
+from .reports import (
+    DEFAULT_ORDERING,
+    FILTER_PARAMS,
+    ORDERING_FIELDS,
+    InvalidOrdering,
+    csv_response,
+    filter_deals,
+    order_deals,
+)
 from .webhooks import schedule_resend
 from .serializers import (
     ActivitySerializer,
@@ -41,6 +49,29 @@ SEARCH_PARAM = OpenApiParameter("search", str, description="Busca por texto")
 # e em negócios/contatos/atividades, Vendedor.
 CONFIG_PERMISSIONS = [*BASE, ConfiguratorWrites]
 SELLER_PERMISSIONS = [*BASE, SellerWrites]
+
+FILTER_PARAMETERS = [
+    OpenApiParameter("status", str, enum=["open", "won", "lost"]),
+    OpenApiParameter("pipeline", int),
+    OpenApiParameter("stage", int),
+    OpenApiParameter("tag", str, description="Nome da tag"),
+    OpenApiParameter("source", str, description="ID ou nome da origem"),
+    OpenApiParameter("date_field", str, enum=["created", "closed"], description="Campo do período (padrão: created)"),
+    OpenApiParameter("date_from", str, description="AAAA-MM-DD"),
+    OpenApiParameter("date_to", str, description="AAAA-MM-DD"),
+]
+ORDERING_PARAMETER = OpenApiParameter(
+    "ordering", str, enum=[*ORDERING_FIELDS, *(f"-{f}" for f in ORDERING_FIELDS)],
+    description=f"Um campo; \"-\" na frente = decrescente. Padrão: {DEFAULT_ORDERING}",
+)
+
+
+def report_queryset(request):
+    """Filtros + `ordering` do relatório e do CSV; ordering inválido vira 400 traduzido."""
+    try:
+        return order_deals(filter_deals(request.query_params), request.query_params.get("ordering"))
+    except InvalidOrdering as exc:
+        raise serializers.ValidationError({"ordering": [str(exc)]}) from exc
 
 
 class Pagination(PageNumberPagination):
@@ -199,23 +230,11 @@ class DealViewSet(viewsets.ModelViewSet):
         deal.save()
         return Response(DealSerializer(deal, context=self.get_serializer_context()).data)
 
-    @extend_schema(
-        parameters=[
-            OpenApiParameter("status", str, enum=["open", "won", "lost"]),
-            OpenApiParameter("pipeline", int),
-            OpenApiParameter("stage", int),
-            OpenApiParameter("tag", str, description="Nome da tag"),
-            OpenApiParameter("source", str, description="ID ou nome da origem"),
-            OpenApiParameter("date_field", str, enum=["created", "closed"], description="Campo do período (padrão: created)"),
-            OpenApiParameter("date_from", str, description="AAAA-MM-DD"),
-            OpenApiParameter("date_to", str, description="AAAA-MM-DD"),
-        ],
-        responses={(200, "text/csv"): str},
-    )
+    @extend_schema(parameters=[*FILTER_PARAMETERS, ORDERING_PARAMETER], responses={(200, "text/csv"): str})
     @action(detail=False, methods=["get"], permission_classes=[*BASE, IsSupervisor])
     def export(self, request):
         """Exporta os negócios filtrados em CSV (mesmo formato do relatório da tela)."""
-        return csv_response(filter_deals(request.query_params), "negocios.csv")
+        return csv_response(report_queryset(request), "negocios.csv")
 
     def _change_status(self, request, method, *args):
         deal = self.get_object()
@@ -268,14 +287,8 @@ class ActivityViewSet(
 
 
 REPORT_PARAMETERS = [
-    OpenApiParameter("status", str, enum=["open", "won", "lost"]),
-    OpenApiParameter("pipeline", int),
-    OpenApiParameter("stage", int),
-    OpenApiParameter("tag", str, description="Nome da tag"),
-    OpenApiParameter("source", str, description="ID ou nome da origem"),
-    OpenApiParameter("date_field", str, enum=["created", "closed"]),
-    OpenApiParameter("date_from", str, description="AAAA-MM-DD"),
-    OpenApiParameter("date_to", str, description="AAAA-MM-DD"),
+    *FILTER_PARAMETERS,
+    ORDERING_PARAMETER,
     OpenApiParameter("page", int),
     OpenApiParameter("page_size", int, description="até 500"),
 ]
@@ -288,7 +301,7 @@ class ReportView(APIView):
 
     @extend_schema(parameters=REPORT_PARAMETERS, responses=DealSerializer(many=True))
     def get(self, request):
-        qs = filter_deals(request.query_params)
+        qs = report_queryset(request)
         totals = Deal.objects.filter(pk__in=qs.values("pk")).aggregate(
             value=Sum("value"), recurring_value=Sum("recurring_value")
         )
