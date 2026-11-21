@@ -81,7 +81,8 @@
     "titleRequired": "Informe o título do negócio.",
     "required": "Este campo é obrigatório.",
     "fillForm": "Preencha os campos obrigatórios do formulário do funil.",
-    "hasErrors": "Há campos com erro"
+    "hasErrors": "Há campos com erro",
+    "phone": "Use o formato E.164 com DDI, ex.: {{example}}."
   },
   "timeline": {
     "addNote": "Adicionar nota",
@@ -127,7 +128,8 @@
       "email": "E-mail",
       "source": "Origem",
       "owner": "Responsável",
-      "tags": "Tags"
+      "tags": "Tags",
+      "phoneHint": "Com DDI. Ex.: {{example}}"
     },
     "form": {
       "empty": "Este funil não tem campos de formulário.",

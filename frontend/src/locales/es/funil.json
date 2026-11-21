@@ -81,7 +81,8 @@
     "titleRequired": "Ingresa el título del negocio.",
     "required": "Este campo es obligatorio.",
     "fillForm": "Completa los campos obligatorios del formulario del embudo.",
-    "hasErrors": "Hay campos con error"
+    "hasErrors": "Hay campos con error",
+    "phone": "Use el formato E.164 con prefijo de país, p. ej.: {{example}}."
   },
   "timeline": {
     "addNote": "Añadir nota",
@@ -127,7 +128,8 @@
       "email": "Correo electrónico",
       "source": "Origen",
       "owner": "Responsable",
-      "tags": "Etiquetas"
+      "tags": "Etiquetas",
+      "phoneHint": "Con prefijo de país. P. ej.: {{example}}"
     },
     "form": {
       "empty": "Este embudo no tiene campos de formulario.",

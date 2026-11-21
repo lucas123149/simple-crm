@@ -1,18 +1,20 @@
 import { Mail, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 import { ContactPicker } from "@/components/funil/contact-picker";
 import { MoneyInput } from "@/components/funil/money-input";
 import { TagInput } from "@/components/funil/tag-input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { currencySymbol } from "@/lib/format.js";
+import { PHONE_EXAMPLE, defaultDdi, normalizePhone } from "@/lib/phone.js";
 
 const NONE = "__none";
 
-function F({ id, label, error, required, className, children }) {
+function F({ id, label, error, required, hint, className, children }) {
   return (
     <Field data-invalid={!!error || undefined} className={className}>
       <FieldLabel htmlFor={id}>
@@ -20,6 +22,7 @@ function F({ id, label, error, required, className, children }) {
         {required && <span aria-hidden="true"> *</span>}
       </FieldLabel>
       {children}
+      {hint && !error && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   );
@@ -79,12 +82,12 @@ export function DetailsFields({ draft, set, errors, readOnly, stages, users, sou
         </InputGroup>
       </F>
 
-      <F id="deal-phone" label={t("deal.fields.phone")} error={errors.phone}>
+      <F id="deal-phone" label={t("deal.fields.phone")} error={errors.phone} hint={t("deal.fields.phoneHint", { example: PHONE_EXAMPLE })}>
         <InputGroup>
           <InputGroupAddon>
             <Phone />
           </InputGroupAddon>
-          <InputGroupInput id="deal-phone" type="tel" inputMode="tel" placeholder="+5511999990000" value={draft.phone} onChange={(e) => set("phone", e.target.value)} disabled={readOnly} {...inv(errors.phone, "deal-phone")} />
+          <InputGroupInput id="deal-phone" type="tel" inputMode="tel" placeholder={PHONE_EXAMPLE} autoComplete="tel" value={draft.phone} onChange={(e) => set("phone", e.target.value)} onBlur={() => draft.phone.trim() && set("phone", normalizePhone(draft.phone, defaultDdi(i18n.resolvedLanguage)))} disabled={readOnly} {...inv(errors.phone, "deal-phone")} />
         </InputGroup>
       </F>
 

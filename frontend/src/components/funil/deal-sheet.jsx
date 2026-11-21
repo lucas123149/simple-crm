@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { PHONE_EXAMPLE, isValidPhone, normalizePhone } from "@/lib/phone.js";
 import { draftFromDeal, emptyDraft, isDirty, missingRequired, splitErrors, toPayload } from "@/lib/deal-form.js";
 import { formatDateTime } from "@/lib/format.js";
 import { useDeal, useDealStatus, useMoveDeal, useSaveDeal, useSources, useTags, useUsers } from "@/lib/queries.js";
@@ -149,6 +150,7 @@ export default function DealSheet() {
   function validateLocal() {
     const errors = {};
     if (!draft.title.trim()) errors.title = t("errors.titleRequired");
+    if (!isValidPhone(normalizePhone(draft.phone))) errors.phone = t("errors.phone", { example: PHONE_EXAMPLE });
     const missing = missingRequired(pipeline.form_fields, draft.form_data);
     const formMissing = Object.fromEntries(missing.map((k) => [k, t("errors.required")]));
     setFieldErrors(errors);
@@ -156,10 +158,10 @@ export default function DealSheet() {
     if (missing.length) {
       setTab("form");
       toast.error(t("errors.fillForm"));
-    } else if (errors.title) {
+    } else if (errors.title || errors.phone) {
       setTab("details");
     }
-    return !errors.title && !missing.length;
+    return !errors.title && !errors.phone && !missing.length;
   }
 
   function save() {

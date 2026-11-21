@@ -81,7 +81,8 @@
     "titleRequired": "Enter the deal title.",
     "required": "This field is required.",
     "fillForm": "Fill in the required fields of the pipeline form.",
-    "hasErrors": "Some fields have errors"
+    "hasErrors": "Some fields have errors",
+    "phone": "Use the E.164 format with country code, e.g. {{example}}."
   },
   "timeline": {
     "addNote": "Add note",
@@ -127,7 +128,8 @@
       "email": "Email",
       "source": "Source",
       "owner": "Owner",
-      "tags": "Tags"
+      "tags": "Tags",
+      "phoneHint": "With country code. E.g. {{example}}"
     },
     "form": {
       "empty": "This pipeline has no form fields.",

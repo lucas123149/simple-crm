@@ -1,4 +1,5 @@
 import { numberSeparators } from "@/lib/format.js";
+import { normalizePhone } from "@/lib/phone.js";
 
 // Rascunho do negócio no modal: converte de/para a API e valida o formulário do funil.
 
@@ -85,7 +86,7 @@ export function toPayload(draft, { create = false } = {}) {
     title: draft.title.trim(),
     contact: draft.contact,
     source: draft.source.trim() || null,
-    phone: draft.phone.trim(),
+    phone: normalizePhone(draft.phone),
     email: draft.email.trim(),
     value: normalizeDecimal(draft.value),
     recurring_value: normalizeDecimal(draft.recurring_value),
