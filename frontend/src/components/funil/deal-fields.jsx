@@ -30,7 +30,7 @@ function F({ id, label, error, required, hint, className, children }) {
 
 const inv = (error, id) => ({ "aria-invalid": !!error || undefined, "aria-describedby": error ? `${id}-error` : undefined });
 
-export function DetailsFields({ draft, set, errors, readOnly, stages, users, sources, campaigns = [], tags, tagColors, onStageChange, stageBusy }) {
+export function DetailsFields({ draft, set, errors, readOnly, stages, users, sources, campaigns = [], ownerLock = null, tags, tagColors, onStageChange, stageBusy }) {
   const { t } = useTranslation("funil");
   const symbol = currencySymbol();
   return (
@@ -130,15 +130,15 @@ export function DetailsFields({ draft, set, errors, readOnly, stages, users, sou
         </Select>
       </F>
 
-      <F id="deal-owner" label={t("deal.fields.owner")} error={errors.owner}>
-        <Select value={draft.owner ? String(draft.owner) : NONE} onValueChange={(v) => set("owner", v === NONE ? null : Number(v))} disabled={readOnly}>
+      <F id="deal-owner" label={t("deal.fields.owner")} error={errors.owner} hint={ownerLock ? t("deal.ownerLocked") : undefined}>
+        <Select value={ownerLock ? String(ownerLock.id) : draft.owner ? String(draft.owner) : NONE} onValueChange={(v) => set("owner", v === NONE ? null : Number(v))} disabled={readOnly || !!ownerLock}>
           <SelectTrigger id="deal-owner" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value={NONE}>{t("deal.unassigned")}</SelectItem>
-              {users.map((u) => (
+              {!ownerLock && <SelectItem value={NONE}>{t("deal.unassigned")}</SelectItem>}
+              {(ownerLock ? users.filter((u) => u.id === ownerLock.id) : users).map((u) => (
                 <SelectItem key={u.id} value={String(u.id)}>
                   {u.name || u.username}
                 </SelectItem>

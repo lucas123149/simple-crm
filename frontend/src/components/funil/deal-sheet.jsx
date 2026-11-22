@@ -1,4 +1,4 @@
-import { Check, RotateCcw, Trophy, XCircle } from "lucide-react";
+import { Check, RotateCcw, SearchX, Trophy, XCircle } from "lucide-react";
 import { m } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +16,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { PHONE_EXAMPLE, isValidPhone, normalizePhone } from "@/lib/phone.js";
+import { useAuth } from "@/lib/auth.jsx";
+import { ownerLocked } from "@/lib/roles.js";
 import { draftFromDeal, emptyDraft, isDirty, missingRequired, splitErrors, toPayload } from "@/lib/deal-form.js";
 import { formatDateTime } from "@/lib/format.js";
 import { useDeal, useDealStatus, useMoveDeal, useSaveDeal, useCampaigns, useSources, useTags, useUsers } from "@/lib/queries.js";
@@ -85,6 +87,8 @@ export default function DealSheet() {
   const dealQuery = useDeal(dealId);
   const deal = dealQuery.data;
   const users = useUsers().data ?? [];
+  const { me } = useAuth();
+  const ownerLock = ownerLocked(me) ? me : null; // vendedor puro: o negócio é sempre dele (a API recusa outro responsável)
   const tags = useTags().data ?? [];
   const sources = useSources().data ?? [];
   const campaigns = useCampaigns().data ?? [];
@@ -105,9 +109,9 @@ export default function DealSheet() {
   const [stageBusy, setStageBusy] = useState(false);
 
   const original = useMemo(() => {
-    if (create) return emptyDraft(Number(search.get("stage")) || stages[0]?.id);
+    if (create) return { ...emptyDraft(Number(search.get("stage")) || stages[0]?.id), owner: ownerLock?.id ?? null };
     return deal ? draftFromDeal(deal) : null;
-  }, [create, deal, stages, search]);
+  }, [create, deal, stages, search, ownerLock?.id]);
   const lastOriginal = useRef(null);
   useEffect(() => {
     if (!original) return;
@@ -315,7 +319,9 @@ export default function DealSheet() {
 
         {failed && (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-            <p className="text-sm text-muted-foreground">{dealQuery.error.status === 404 ? t("deal.notFoundHint") : dealQuery.error.message}</p>
+            {dealQuery.error.status === 404 ? <SearchX className="size-8 text-muted-foreground" aria-hidden="true" /> : null}
+            {dealQuery.error.status === 404 && <p className="font-medium">{t("deal.notFound")}</p>}
+            <p className="max-w-xs text-sm text-muted-foreground">{dealQuery.error.status === 404 ? t("deal.notFoundHint") : dealQuery.error.message}</p>
             <Button variant="outline" onClick={() => close(true)}>
               {t("actions.backToBoard")}
             </Button>
@@ -346,7 +352,7 @@ export default function DealSheet() {
               ) : (
                 <>
                   <TabsContent value="details">
-                    <DetailsFields draft={draft} set={set} errors={fieldErrors} readOnly={readOnly} stages={stages} users={users} sources={sources} campaigns={campaigns} tags={tags} tagColors={tagColors} onStageChange={changeStage} stageBusy={stageBusy} />
+                    <DetailsFields draft={draft} set={set} errors={fieldErrors} readOnly={readOnly} stages={stages} users={users} sources={sources} campaigns={campaigns} ownerLock={ownerLock} tags={tags} tagColors={tagColors} onStageChange={changeStage} stageBusy={stageBusy} />
                   </TabsContent>
                   <TabsContent value="form" className="flex flex-col gap-3">
                     {requiredPending && <p className="text-xs text-muted-foreground">{t("deal.form.hint")}</p>}

@@ -38,6 +38,7 @@
   },
   "nav": {
     "label": "Seções das configurações",
+    "equipe": "Equipe",
     "funis": "Funis",
     "etapas": "Etapas",
     "formulario": "Formulário",
@@ -46,6 +47,15 @@
     "campanhas": "Campanhas",
     "webhooks": "Webhooks",
     "email": "E-mail"
+  },
+  "team": {
+    "title": "Equipe",
+    "description": "Defina quem supervisiona quem. É só organização: alimenta o filtro de equipe no relatório e no painel e não muda papéis nem o que cada um vê.",
+    "none": "Sem supervisor",
+    "supervisorOf": "Supervisor de {{name}}",
+    "saved": "Supervisor de {{name}} atualizado.",
+    "emptyTitle": "Nenhum usuário",
+    "emptyText": "Os usuários ativos aparecem aqui."
   },
   "campaigns": {
     "title": "Campanhas",

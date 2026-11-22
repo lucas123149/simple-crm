@@ -1,4 +1,5 @@
 {
+  "supervisor": "Supervisor: {{name}}",
   "photo": {
     "title": "Foto",
     "description": "JPG, PNG o WebP de hasta {{max}} MB.",

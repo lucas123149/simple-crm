@@ -21,6 +21,7 @@ const EtapasSection = lazy(() => import("@/pages/config/etapas.jsx"));
 const FormularioSection = lazy(() => import("@/pages/config/formulario.jsx"));
 const TagsSection = lazy(() => import("@/pages/config/tags.jsx"));
 const OrigensSection = lazy(() => import("@/pages/config/origens.jsx"));
+const EquipeSection = lazy(() => import("@/pages/config/equipe.jsx"));
 const CampanhasSection = lazy(() => import("@/pages/config/campanhas.jsx"));
 const WebhooksSection = lazy(() => import("@/pages/config/webhooks.jsx"));
 const EmailSection = lazy(() => import("@/pages/config/email.jsx"));
@@ -114,6 +115,7 @@ export default function App() {
             <Route path="tags" element={<TagsSection />} />
             <Route path="origens" element={<OrigensSection />} />
             <Route path="campanhas" element={<CampanhasSection />} />
+            <Route path="equipe" element={<EquipeSection />} />
             <Route path="webhooks" element={<WebhooksSection />} />
             <Route path="email" element={<EmailSection />} />
             <Route path="*" element={<Navigate to="funis" replace />} />

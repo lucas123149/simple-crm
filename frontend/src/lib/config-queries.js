@@ -48,6 +48,8 @@ export const useDeleteSource = () => useRemove("/sources/", [qk.sources]);
 // Contadores e a campanha do card mudam junto com o cadastro.
 export const useSaveCampaign = () => useSave("/campaigns/", [qk.campaigns, ["dashboard"], ...BOARD]);
 export const useDeleteCampaign = () => useRemove("/campaigns/", [qk.campaigns, ["dashboard"], ...BOARD]);
+// Supervisor é só organização: muda as opções do filtro `team` (relatório e painel) e o /me/ de quem foi alterado.
+export const useSaveSupervisor = () => useSave("/users/", [qk.users, ["me"], ["report"], ["dashboard"]]);
 export const useSaveWebhook = () => useSave("/webhooks/", [cqk.webhooks]);
 export const useDeleteWebhook = () => useRemove("/webhooks/", [cqk.webhooks, ["deliveries"]]);
 

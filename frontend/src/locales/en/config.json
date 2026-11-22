@@ -38,6 +38,7 @@
   },
   "nav": {
     "label": "Settings sections",
+    "equipe": "Team",
     "funis": "Pipelines",
     "etapas": "Stages",
     "formulario": "Form",
@@ -46,6 +47,15 @@
     "campanhas": "Campaigns",
     "webhooks": "Webhooks",
     "email": "Email"
+  },
+  "team": {
+    "title": "Team",
+    "description": "Set who supervises whom. This is organisation only: it feeds the team filter in the report and dashboard and does not change roles or what each person sees.",
+    "none": "No supervisor",
+    "supervisorOf": "{{name}}'s supervisor",
+    "saved": "{{name}}'s supervisor updated.",
+    "emptyTitle": "No users",
+    "emptyText": "Active users show up here."
   },
   "campaigns": {
     "title": "Campaigns",

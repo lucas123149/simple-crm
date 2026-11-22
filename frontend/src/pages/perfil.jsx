@@ -224,6 +224,7 @@ export function PerfilPage() {
         <div className="min-w-0">
           <h2 className="truncate text-xl font-semibold tracking-tight">{me.name}</h2>
           <p className="truncate text-sm text-muted-foreground">{me.email || `@${me.username}`}</p>
+          {me.supervisor?.name && <p className="truncate text-sm text-muted-foreground">{t("supervisor", { name: me.supervisor.name })}</p>}
           <div className="mt-1 flex flex-wrap gap-1">
             {roles.map((role) => (
               <Badge key={role} variant="secondary">

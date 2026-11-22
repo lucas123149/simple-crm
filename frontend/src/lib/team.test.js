@@ -9,6 +9,15 @@ const users = [
 ];
 
 describe("equipe", () => {
+  it("aceita o supervisor como objeto {id, name}", () => {
+    const objs = [
+      { id: 1, name: "Ana", supervisor: null },
+      { id: 2, name: "Bia", supervisor: { id: 1, name: "Ana" } },
+    ];
+    expect(supervisorsOf(objs).map((u) => u.name)).toEqual(["Ana"]);
+    expect(supervisorName(objs[1], [])).toBe("Ana");
+    expect(supervisorCandidates(objs[0], objs).map((u) => u.name)).toEqual([]);
+  });
   it("lista só quem supervisiona alguém", () => {
     expect(supervisorsOf(users).map((u) => u.name)).toEqual(["Ana", "Bia"]);
     expect(supervisorsOf([{ id: 1, supervisor: null }])).toEqual([]);

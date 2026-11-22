@@ -14,7 +14,7 @@ import "@/index.css";
 const Toaster = lazy(() => import("@/components/ui/sonner.jsx").then((m) => ({ default: m.Toaster })));
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 30_000 } },
+  defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 30_000, retry: (count, error) => !(error?.status >= 400 && error.status < 500) && count < 2 } /* 4xx (ex.: 404 de negócio alheio) é resposta final: não insiste */ },
 });
 
 trackVisualViewport();
