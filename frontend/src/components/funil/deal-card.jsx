@@ -25,7 +25,7 @@ export function DealCardView({ deal, tagColors, dragging = false, className, ...
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 rounded-lg border bg-card p-3 text-left text-card-foreground shadow-xs transition-shadow",
+        "relative flex flex-col gap-2 rounded-lg border bg-card p-3 text-left text-card-foreground shadow-xs transition-shadow",
         dragging ? "rotate-2 cursor-grabbing shadow-xl ring-2 ring-primary/40" : "hover:shadow-md",
         className,
       )}
