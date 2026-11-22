@@ -107,7 +107,7 @@ export function FunilPage() {
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>
-          <InputGroupInput type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("toolbar.search")} aria-label={t("toolbar.search")} />
+          <InputGroupInput type="search" className="[&::-webkit-search-cancel-button]:hidden" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("toolbar.search")} aria-label={t("toolbar.search")} />
           {search && (
             <InputGroupAddon align="inline-end">
               <InputGroupButton size="icon-xs" aria-label={t("toolbar.clearSearch")} onClick={() => setSearch("")}>
