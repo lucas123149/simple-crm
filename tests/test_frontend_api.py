@@ -6,7 +6,7 @@ from rest_framework.test import APIClient
 
 from crm.models import Deal, FormField, WebhookDelivery, WebhookEndpoint
 from tests.conftest import make_user
-from tests.test_profile import image_file
+from tests.conftest import image_file
 
 pytestmark = pytest.mark.django_db
 PASSWORD = "senha-de-teste-123"
@@ -105,7 +105,7 @@ def test_deal_actions_and_timeline(user, stages):
     assert api.get("/api/v1/users/").json()["results"][0]["username"] == "vendedor"
 
 
-def test_profile_email_password_and_avatar(user):
+def test_profile_email_password_and_avatar(user, settings):
     api = session(user)
     wrong = api.post("/api/v1/me/email/", {"email": "a@b.com", "current_password": "x"}, format="json")
     assert wrong.status_code == 400 and wrong.json() == {"current_password": ["Senha atual incorreta."]}
@@ -120,6 +120,10 @@ def test_profile_email_password_and_avatar(user):
 
     bad = api.post("/api/v1/me/avatar/", {"avatar": image_file("GIF", "x.gif")}, format="multipart")
     assert bad.status_code == 400 and "avatar" in bad.json()
+    settings.AVATAR_MAX_MB = 0.001  # ~1 KB
+    big = api.post("/api/v1/me/avatar/", {"avatar": image_file(size=(400, 400))}, format="multipart")
+    assert big.status_code == 400 and "avatar" in big.json()
+    settings.AVATAR_MAX_MB = 2
     me = api.post("/api/v1/me/avatar/", {"avatar": image_file()}, format="multipart").json()
     assert me["avatar"].startswith("/media/avatars/")
     assert api.get(me["avatar"]).status_code == 200

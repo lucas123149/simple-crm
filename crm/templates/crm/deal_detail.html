@@ -1,8 +1,0 @@
-{% extends "crm/base.html" %}
-{% block title %}{% if deal.pk %}{{ deal.title }}{% else %}Novo negócio{% endif %} · simple-crm{% endblock %}
-{% block content %}
-<p><a href="{% url 'board' %}?pipeline={{ form.pipeline.id }}">← Funil</a></p>
-<section class="panel page-panel">
-  {% include "crm/_deal_panel.html" %}
-</section>
-{% endblock %}

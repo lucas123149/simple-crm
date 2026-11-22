@@ -5,7 +5,7 @@ from rest_framework.test import APIClient
 
 from crm.models import Deal, FormField
 from tests.conftest import make_user
-from tests.test_profile import image_file
+from tests.conftest import image_file
 
 pytestmark = pytest.mark.django_db
 PASSWORD = "senha-de-teste-123"

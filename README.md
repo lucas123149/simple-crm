@@ -11,22 +11,22 @@ Também tem um endpoint de entrada de mensagens pensado para integrar com o
 não integrado).
 
 **Stack:** Python 3.12 · Django 5.2 · Django REST Framework · drf-spectacular ·
-Postgres 16 · gunicorn · HTMX + SortableJS (servidos pelo próprio app) · Docker Compose.
-Front novo em React (Vite) no container `frontend`, em construção.
+Postgres 16 · gunicorn · Docker Compose. Interface em React (Vite) no container `frontend`.
 
 ## Arquitetura
 
 ```
 navegador ─► frontend :5180  (React; nginx com proxy de /api e /media para o web)
-navegador ─► web      :8100  (Django: telas atuais em templates, API /api/v1/, /admin)
+navegador ─► web      :8100  (Django: API /api/v1/, /admin, /contas; "/" redireciona ao front)
              worker          (fila de webhooks)        db (Postgres 16)
 ```
 
-- **Django (`web`)** é o backend: API REST completa em `/api/v1/` e as telas atuais
-  (templates + HTMX), que continuam sendo a interface principal até o React ter paridade.
-- **React (`frontend`)** fala com a API pela mesma origem (proxy), com **sessão + CSRF**.
-  Hoje é só uma prova de integração (login, usuário e papéis, logout); as telas serão
-  refeitas por outro time a partir do contrato em
+- **Django (`web`)** é só o backend: API REST em `/api/v1/` (OpenAPI em `/api/schema/`,
+  Swagger em `/api/docs/`), `/admin/`, `/contas/` (login, logout e reset de senha do
+  Django) e `/media/`. As telas antigas em templates foram removidas; `/` redireciona
+  para `FRONTEND_URL`.
+- **React (`frontend`)** é a interface: fala com a API pela mesma origem (proxy), com
+  **sessão + CSRF**, seguindo o contrato em
   [`docs/frontend-contract.md`](docs/frontend-contract.md).
 - Tokens de API são para **integrações** (papel Desenvolvedor); o front usa a sessão.
 
@@ -36,8 +36,7 @@ navegador ─► web      :8100  (Django: telas atuais em templates, API /api/v1
   negócio, contato ou telefone. O kanban mostra os negócios em andamento.
 - **Negócio em modal:** clicar num card abre um modal com todos os detalhes, sem sair do
   kanban: edição dos campos, formulário do funil, tags, linha do tempo com notas e as
-  ações de ganho/perda. Fechar (✕, Esc ou clique fora) volta ao kanban, que se atualiza
-  sozinho. O link `/negocios/<id>/` continua abrindo a página do negócio.
+  ações de ganho/perda.
 - **Campos do negócio:** título, contato, etapa, **origem** (Instagram, indicação...),
   **telefone principal**, **e-mail principal**, **valor da venda**, **valor recorrente
   (mensal)**, responsável, tags e as respostas do formulário do funil.
@@ -52,9 +51,8 @@ navegador ─► web      :8100  (Django: telas atuais em templates, API /api/v1
   renomear, reordenar, excluir), formulário do funil, tags, origens, webhooks e e-mail (SMTP).
 - **Relatórios:** filtros por status, funil, etapa, tag, origem e período, totais e
   exportação completa em CSV.
-- **Meu perfil:** cada usuário edita o próprio nome, foto, e-mail e senha em `/perfil/`
-  (link com o nome no topo). A foto aparece no topo, nos cards e no modal do negócio
-  (responsável).
+- **Meu perfil:** cada usuário edita o próprio nome, foto, e-mail e senha. A foto aparece
+  nos cards e no negócio (responsável).
 - **Contatos** com telefone E.164, tags e linha do tempo.
 - **API REST** em `/api/v1/` com token; OpenAPI em `/api/schema/` e Swagger em `/api/docs/`.
 - **Webhooks de saída** com assinatura HMAC-SHA256, fila no banco, nova tentativa com
@@ -72,8 +70,9 @@ cp .env.example .env        # edite DJANGO_SECRET_KEY e POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
-Acesse <http://localhost:8100> (telas atuais; porta `WEB_PORT`) ou
-<http://localhost:5180> (front React; porta `FRONTEND_PORT`). As migrações rodam
+Acesse <http://localhost:5180> (front React; porta `FRONTEND_PORT`). Em
+<http://localhost:8100> (porta `WEB_PORT`) ficam a API, o admin e o login do Django; a
+raiz redireciona para o front (`FRONTEND_URL`). As migrações rodam
 sozinhas quando o container `web` sobe. O compose sobe quatro serviços:
 
 | Serviço | O que faz |
@@ -147,7 +146,8 @@ Depois rode `docker compose up -d` de novo para aplicar.
 | `DJANGO_DEBUG` | `0` | `1` só em desenvolvimento |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | hosts aceitos, separados por vírgula |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | vazio | origens para login/formulários fora de localhost |
-| `WEB_PORT` | `8100` | porta do Django (telas atuais, API, admin) no host |
+| `WEB_PORT` | `8100` | porta do Django (API, admin, login/reset de senha) no host |
+| `FRONTEND_URL` | `http://localhost:5180` | endereço do front no navegador: destino de `/` e do fim do login/logout em `/contas/` |
 | `FRONTEND_PORT` | `5180` | porta do front React no host (5180 para não colidir com o Vite do HUB, na 5173) |
 | `FRONTEND_ALLOWED_HOSTS` | `localhost,127.0.0.1` | só no modo dev do front: hosts aceitos pelo Vite |
 | `POSTGRES_DB`/`POSTGRES_USER`/`POSTGRES_PASSWORD` | `simplecrm` | banco |
@@ -178,8 +178,8 @@ Depois rode `docker compose up -d` de novo para aplicar.
 
 ## E-mail
 
-A conexão de saída é configurada em **Configurações › E-mail** (`/config/email/`, papel
-Configurador) ou pela API (`GET/PUT /api/v1/settings/email/`): servidor, porta, segurança
+A conexão de saída é configurada em **Configurações › E-mail** no front (papel
+Configurador), pela API (`GET/PUT /api/v1/settings/email/`): servidor, porta, segurança
 (nenhuma, STARTTLS ou SSL), usuário, senha, remetente e nome do remetente, mais um botão
 "Enviar e-mail de teste" (`POST /api/v1/settings/email/test/`) que mostra o erro do servidor
 traduzido, se houver.
@@ -214,9 +214,9 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
 | Papel | Permissão | O que libera |
 |---|---|---|
 | **Vendedor** | `crm.role_seller` | criar, editar e mover negócios, ganhar/perder, reabrir e notas |
-| **Supervisor** | `crm.role_supervisor` | ver e atribuir todos os negócios, relatórios (`/relatorios/`), CSV, painel e `GET /api/v1/deals/export/` |
-| **Configurador** | `crm.role_configurator` | funis, etapas, formulário do funil, tags, origens, webhooks e e-mail (`/config/...`) |
-| **Desenvolvedor** | `crm.role_developer` | uso da API por **token** (integrações, inclusive o inbound), tokens em `/config/api/` e configurações de IA (`/config/ia/`, por enquanto só uma página "em breve") |
+| **Supervisor** | `crm.role_supervisor` | ver e atribuir todos os negócios, relatórios, CSV, painel e `GET /api/v1/deals/export/` |
+| **Configurador** | `crm.role_configurator` | ver e atribuir todos os negócios; funis, etapas, formulário do funil, tags, origens, campanhas, webhooks e e-mail |
+| **Desenvolvedor** | `crm.role_developer` | ver e atribuir todos os negócios; uso da API por **token** (integrações, inclusive o inbound) e o próprio token (`/api/v1/me/token/`) |
 
 | Grupo | Papéis |
 |---|---|
@@ -234,7 +234,7 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
   vê os negócios em que é o responsável**, nas telas e na API. Negócio de outro
   responde 404. Ao criar, o responsável do vendedor puro é ele mesmo; os outros três
   papéis atribuem a qualquer pessoa. Contatos continuam compartilhados.
-- Sem o papel, a tela responde **403** e o link/botão some do menu. Quem não é
+- Sem o papel, a API responde **403** (o front esconde o link/botão). Quem não é
   Vendedor vê o kanban e os negócios só para leitura.
 - **Migração do grupo antigo:** o grupo `Gestores` (versão anterior, baseado em
   `change_*`) é removido no `migrate` e seus membros vão para **Configuradores**.
@@ -245,19 +245,19 @@ uma num grupo criado/atualizado automaticamente a cada `migrate`:
   **Desenvolvedor**; sem ele, qualquer rota responde 403. O usuário de integração (ex.:
   o do simple-whatsapp-api) precisa estar em Desenvolvedores.
 - **Sessão** (o front React, logado pelo navegador): não precisa de Desenvolvedor; vale o
-  papel de cada rota, como nas telas.
+  papel de cada rota.
 
 Em ambos: ler cadastros exige só estar logado, e ler negócios segue o escopo acima
 (vendedor puro, só os próprios; o token exige Desenvolvedor, então integrações veem tudo); escritas em negócios, contatos e
 atividades exigem Vendedor; escritas em funis/etapas/formulário/tags/origens e tudo de
 webhooks e da configuração de e-mail exigem Configurador; relatório e CSV exigem Supervisor; o token próprio
 (`/api/v1/me/token/`) exige Desenvolvedor. O `POST /api/v1/inbound/messages/` exige
-Desenvolvedor sempre. Cada desenvolvedor também gera ou revoga o próprio token em
-**Desenvolvedor › API e tokens** (`/config/api/`). As telas em templates não usam a API.
+Desenvolvedor sempre. Cada desenvolvedor gera ou revoga o próprio token no front
+(`POST`/`DELETE /api/v1/me/token/`).
 
 ## Meu perfil
 
-Em `/perfil/` (clique no seu nome no topo), qualquer usuário logado altera:
+No perfil do front (API `/api/v1/me/...`), qualquer usuário logado altera:
 
 - **nome e sobrenome**;
 - **foto**: JPEG, PNG ou WebP de até `AVATAR_MAX_MB` (padrão 2 MB). O arquivo é
@@ -290,14 +290,13 @@ com *permite perda*.
 
 ## Formulário do funil
 
-Na tela do funil, em **Formulário do funil**, adicione campos com rótulo, tipo
+Em **Configurações › Formulário do funil** no front (ou `/api/v1/form-fields/`), adicione campos com rótulo, tipo
 (texto, número, data, seleção com uma opção por linha, sim/não) e se é obrigatório.
 Cada campo ganha uma **chave** gerada a partir do rótulo (ex.: `plano_de_interesse`),
 que não muda ao renomear.
 
-- **Na tela:** os campos aparecem no modal do negócio; faltando um obrigatório, o
-  negócio não é salvo e o campo fica destacado. Arrastar no kanban um negócio com
-  formulário incompleto é recusado com a mensagem do que falta.
+- Faltando um obrigatório, o negócio não é salvo e mover no kanban é recusado com a
+  mensagem do que falta.
 - **Na API:** as respostas vão em `form_data` como `{"chave": valor}`. Datas em
   `AAAA-MM-DD`, sim/não como `true`/`false`, números como número ou texto. Um `PATCH`
   com `form_data` mescla com as respostas existentes. Erros voltam como
@@ -568,8 +567,8 @@ Os testes do front (vitest) rodam no build da imagem `frontend` e com `npm test`
 
 Cobrem os 4 papéis (permitido e negado, default de Vendedor), API por token e por sessão
 (login com CSRF, `/me`, perfil, configurações, relatório), perfil (senha atual certa/errada para e-mail e senha, upload de foto),
-permissões das telas, ganho/perda por etapa, migração das etapas antigas,
-formulário obrigatório, modal, relatórios/CSV com filtros, a fila de webhooks com retry e a
+escopo de negócios por papel, ganho/perda por etapa, migração das etapas antigas,
+formulário obrigatório, relatórios/CSV com filtros, rotas do Django (raiz → front, telas antigas → 404), a fila de webhooks com retry e a
 configuração de e-mail (senha cifrada e só de escrita, fallback para o `.env`, erros SMTP traduzidos).
 O GitHub Actions (`.github/workflows/ci.yml`) roda os mesmos testes com um serviço
 Postgres a cada push e pull request.
@@ -578,17 +577,13 @@ Postgres a cada push e pull request.
 
 - Contatos são compartilhados entre todos os vendedores; tokens não têm escopo próprio
   (valem as regras do usuário dono do token).
-- Contatos ainda são criados/editados pelo admin ou pela API (a tela de contatos é só
-  leitura + notas).
+- Contatos ainda são criados/editados pelo admin ou pela API.
 - Sem envio de mensagens pelo CRM (só o contrato documentado acima).
 - E-mail: só a conexão e o envio de teste; nenhum aviso automático é enviado ainda.
 - Cards não têm ordem manual dentro da etapa.
-- O front React ainda é só a prova de integração; as telas de uso são as do Django.
 
 ## Roadmap
 
-- Telas em React com paridade (time de front, pelo contrato em `docs/frontend-contract.md`)
-  e, depois disso, remoção dos templates Django num commit separado.
 - Tokens com escopo; visão da equipe para supervisores (hoje Supervisor vê tudo).
 - Cadastro e edição de contatos pela interface; importação/exportação de contatos em CSV.
 - Integração de envio com o simple-whatsapp-api (responder de dentro do negócio, com status).

@@ -57,40 +57,14 @@ def test_api_requires_form_fields(api, stages, form_fields):
     assert expected.items() <= schema[0].items()
 
 
-def test_move_blocked_until_form_filled(api, client, user, stages, form_fields):
+def test_move_blocked_until_form_filled(api, user, stages, form_fields):
     deal = Deal.objects.create(title="Antigo", stage=stages[0], owner=user)  # criado antes do formulário existir
     resp = api.post(f"/api/v1/deals/{deal.id}/move/", {"stage": stages[1].id}, format="json")
-    assert resp.status_code == 400 and "Plano" in resp.json()["detail"]
-    client.force_login(user)
-    resp = client.post("/funil/mover/", {"deal": deal.id, "stage": stages[1].id})
-    assert resp.status_code == 400 and "Preencha o formulário do funil" in resp.content.decode()
+    assert resp.status_code == 400 and "Preencha o formulário do funil" in resp.json()["detail"]
+    assert "Plano" in resp.json()["detail"]
 
     deal.form_data = {"plano": "100 mega", "data_de_instalacao": "2026-12-01", "tem_fidelidade": True}
     deal.save()
-    assert client.post("/funil/mover/", {"deal": deal.id, "stage": stages[3].id}).status_code == 204
+    assert api.post(f"/api/v1/deals/{deal.id}/move/", {"stage": stages[3].id}, format="json").status_code == 200
     deal.refresh_from_db()
     deal.mark_won()
-
-
-def test_manager_builds_form_in_ui(client, manager, pipeline):
-    client.force_login(manager)
-    url = f"/config/funis/{pipeline.id}/"
-    client.post(url, {"add_field": "1", "label": "Plano", "type": "select", "options": "", "required": "on"})
-    assert not pipeline.form_fields.exists()  # seleção sem opções é rejeitada
-    client.post(url, {"add_field": "1", "label": "Plano", "type": "select", "options": "A\nB", "required": "on"})
-    client.post(url, {"add_field": "1", "label": "CPF", "type": "text", "options": ""})
-    assert [(f.label, f.required, f.order) for f in pipeline.form_fields.all()] == [("Plano", True, 0), ("CPF", False, 1)]
-    cpf = pipeline.form_fields.get(key="cpf")
-    client.post(f"/config/campos/{cpf.id}/mover/", {"direction": "up"})
-    assert list(pipeline.form_fields.values_list("key", flat=True)) == ["cpf", "plano"]
-    client.post(f"/config/campos/{cpf.id}/", {"label": "CPF/CNPJ", "type": "text", "options": "", "required": "on"})
-    cpf.refresh_from_db()
-    assert cpf.label == "CPF/CNPJ" and cpf.key == "cpf" and cpf.required
-    client.post(f"/config/campos/{cpf.id}/excluir/")
-    assert list(pipeline.form_fields.values_list("key", flat=True)) == ["plano"]
-
-
-def test_regular_user_cannot_edit_form(client, user, pipeline, form_fields):
-    client.force_login(user)
-    assert client.get(f"/config/campos/{form_fields[0].id}/").status_code == 403
-    assert client.post(f"/config/campos/{form_fields[0].id}/excluir/").status_code == 403

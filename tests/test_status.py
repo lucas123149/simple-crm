@@ -57,22 +57,6 @@ def test_api_win_lose_reopen(api, user, stages, django_capture_on_commit_callbac
     assert api.get("/api/v1/deals/?status=lost").json()["count"] == 1
 
 
-def test_ui_win_and_lose_buttons(client, user, stages):
-    client.force_login(user)
-    deal = Deal.objects.create(title="Negócio XYZ", stage=stages[0], owner=user)
-    page = client.get(f"/negocios/{deal.id}/").content.decode()
-    assert "Ganhar" not in page and "Perder" not in page
-    deal.stage = stages[3]
-    deal.save()
-    page = client.get(f"/negocios/{deal.id}/").content.decode()
-    assert "Ganhar" in page and "Perder" in page
-    client.post(f"/negocios/{deal.id}/perder/", {"reason": "concorrente"})
-    deal.refresh_from_db()
-    assert deal.status == "lost" and deal.lost_reason == "concorrente"
-    # Fechados saem do kanban
-    assert "Negócio XYZ" not in client.get("/funil/").content.decode()
-
-
 def test_seed_demo_has_no_outcome_stages():
     call_command("seed_demo")
     assert list(Stage.objects.values_list("name", flat=True)) == ["Novo", "Contato", "Proposta"]

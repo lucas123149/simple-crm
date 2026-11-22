@@ -84,33 +84,3 @@ def test_worker_command_once(queued):
     with mock.patch(POST, return_value=ok()):
         call_command("webhook_worker", "--once")
     assert WebhookDelivery.objects.get().success
-
-
-def test_resend_from_ui_requires_permission(queued, client, user, manager):
-    _, delivery = queued
-    WebhookDelivery.objects.filter(pk=delivery.pk).update(next_attempt_at=None, attempts=6)
-    client.force_login(user)
-    assert client.post(f"/config/webhooks/entregas/{delivery.id}/reenviar/").status_code == 403
-    assert client.get("/config/webhooks/").status_code == 403
-
-    client.force_login(manager)
-    page = client.get("/config/webhooks/").content.decode()
-    assert "Reenviar" in page and "h.test" in page
-    assert client.post(f"/config/webhooks/entregas/{delivery.id}/reenviar/").status_code == 302
-    delivery.refresh_from_db()
-    assert delivery.state == "pendente"
-    with mock.patch(POST, return_value=ok()):
-        process_due()
-    delivery.refresh_from_db()
-    assert delivery.success and delivery.attempts == 7
-
-
-def test_manager_creates_webhook_in_ui(client, manager):
-    client.force_login(manager)
-    resp = client.post(
-        "/config/webhooks/",
-        {"url": "https://exemplo.test/hook", "description": "n8n", "events": ["deal.won", "deal.lost"], "secret": "s3", "active": "on"},
-    )
-    assert resp.status_code == 302
-    endpoint = WebhookEndpoint.objects.get()
-    assert endpoint.events == ["deal.won", "deal.lost"] and endpoint.active

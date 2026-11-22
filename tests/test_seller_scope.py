@@ -136,21 +136,6 @@ def test_developer_token_integration_sees_everything(stages, deals):
     assert api.get(f"/api/v1/deals/{deals[1].id}/").status_code == 200
 
 
-@pytest.mark.parametrize("group", ["Supervisores", "Configuradores", "Desenvolvedores"])
-def test_roles_that_see_everything_on_django_pages(client, stages, deals, group):
-    client.force_login(make_user("ve-tudo", group))
-    board = client.get(f"/funil/?pipeline={stages[0].pipeline_id}").content.decode()
-    assert "Da Ana" in board and "Do Beto" in board and "Sem dono" in board
-    other = deals[1].id
-    assert client.get(f"/negocios/{other}/").status_code == 200
-    assert client.post(f"/negocios/{other}/nota/", {"text": "x"}).status_code == 302
-    assert client.post("/funil/mover/", {"deal": other, "stage": stages[2].id}).status_code == 204
-    contact_page = client.get(f"/contatos/{deals[0].contact_id}/").content.decode()
-    assert "Do Beto" in contact_page and "segredo do Beto" in contact_page
-    timeline = client.post(f"/contatos/{deals[0].contact_id}/nota/", {"text": "y"}, HTTP_HX_REQUEST="true")
-    assert timeline.status_code == 200 and "segredo do Beto" in timeline.content.decode()
-
-
 @pytest.mark.parametrize("groups", [["Vendedores"], ["Configuradores"], ["Desenvolvedores"]])
 def test_reports_dashboard_and_export_unchanged(supervisor, deals, groups):
     seller = session(make_user("sem-supervisor", *groups))
@@ -161,20 +146,3 @@ def test_reports_dashboard_and_export_unchanged(supervisor, deals, groups):
     assert sup.get("/api/v1/dashboard/").status_code == 200
     csv = sup.get("/api/v1/deals/export/").content.decode()
     assert "Da Ana" in csv and "Do Beto" in csv
-
-
-def test_server_rendered_pages_follow_the_same_scope(client, ana, stages, deals):
-    client.force_login(ana)
-    board = client.get(f"/funil/?pipeline={stages[0].pipeline_id}").content.decode()
-    assert "Da Ana" in board and "Do Beto" not in board and "Sem dono" not in board
-    other = deals[1].id
-    assert client.get(f"/negocios/{other}/").status_code == 404
-    assert client.post("/funil/mover/", {"deal": other, "stage": stages[1].id}).status_code == 404
-    assert client.post(f"/negocios/{other}/ganhar/").status_code == 404
-    assert client.post(f"/negocios/{other}/nota/", {"text": "x"}).status_code == 404
-    contact_page = client.get(f"/contatos/{deals[0].contact_id}/").content.decode()
-    assert "Da Ana" in contact_page and "Do Beto" not in contact_page and "segredo do Beto" not in contact_page
-    # o select de responsável fica travado no próprio vendedor
-    resp = client.post("/negocios/novo/", {"pipeline": stages[0].pipeline_id, "title": "Pela tela", "stage": stages[0].id,
-                                           "owner": deals[1].owner_id})
-    assert resp.status_code == 302 and Deal.objects.get(title="Pela tela").owner == ana

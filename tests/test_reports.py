@@ -36,19 +36,9 @@ def data(stages):
     return {"insta": insta, "site": site}
 
 
-def test_report_page_filters(client, supervisor, data):
-    client.force_login(supervisor)
-    page = client.get("/relatorios/").content.decode()
-    assert all(t in page for t in (">A<", ">B<", ">C<"))
-    page = client.get("/relatorios/?status=won").content.decode()
-    assert ">B<" in page and ">A<" not in page and ">C<" not in page
-    page = client.get(f"/relatorios/?tag=quente&source={data['insta'].id}&status=open").content.decode()
-    assert ">A<" in page and ">B<" not in page
-
-
 def test_csv_export_with_filters(client, supervisor, data):
     client.force_login(supervisor)
-    resp = client.get(f"/relatorios/csv/?tag=quente&source={data['insta'].id}")
+    resp = client.get(f"/api/v1/deals/export/?tag=quente&source={data['insta'].id}")
     assert resp.status_code == 200 and resp["Content-Type"].startswith("text/csv")
     assert "attachment" in resp["Content-Disposition"]
     rows = read_csv(resp)
@@ -63,9 +53,9 @@ def test_csv_export_with_filters(client, supervisor, data):
     assert a["Empresa"] == "ACME" and a["Status"] == "em andamento"
     assert by_title["B"]["Status"] == "ganho" and by_title["B"]["Fechado em"]
 
-    lost = read_csv(client.get("/relatorios/csv/?status=lost"))
+    lost = read_csv(client.get("/api/v1/deals/export/?status=lost"))
     assert len(lost) == 2 and dict(zip(lost[0], lost[1]))["Motivo da perda"] == "sem orçamento"
-    assert len(read_csv(client.get("/relatorios/csv/?date_from=2000-01-01&date_to=2000-01-02"))) == 1
+    assert len(read_csv(client.get("/api/v1/deals/export/?date_from=2000-01-01&date_to=2000-01-02"))) == 1
 
 
 def test_api_export(api, user, data):
@@ -74,7 +64,3 @@ def test_api_export(api, user, data):
     resp = api.get("/api/v1/deals/export/?source=Site")
     rows = read_csv(resp)
     assert [r[1] for r in rows[1:]] == ["C"]
-
-
-def test_report_requires_login(client):
-    assert client.get("/relatorios/csv/").status_code == 302

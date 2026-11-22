@@ -1,10 +1,22 @@
+from django import forms
 from django.contrib import admin
 
 from .models import Activity, Campaign, Contact, Deal, Pipeline, Source, Stage, Tag, WebhookDelivery, WebhookEndpoint
-from .forms import WebhookEndpointForm
+from .webhooks import EVENTS
 
 admin.site.site_header = "simple-crm"
 admin.site.site_title = "simple-crm"
+
+
+class WebhookEndpointForm(forms.ModelForm):
+    url = forms.URLField(label="URL", max_length=500, assume_scheme="https")
+    events = forms.MultipleChoiceField(
+        label="eventos", choices=[(e, e) for e in EVENTS], widget=forms.CheckboxSelectMultiple
+    )
+
+    class Meta:
+        model = WebhookEndpoint
+        fields = ["url", "description", "events", "secret", "active"]
 
 
 @admin.register(Tag)

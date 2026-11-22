@@ -6,12 +6,10 @@ import socket
 
 import pytest
 from django.core import mail
-from django.urls import reverse
 from rest_framework.test import APIClient
 
 from crm import mailer
 from crm.models import EmailSettings
-from tests.conftest import make_user
 
 pytestmark = pytest.mark.django_db
 SECRET = "segredo-smtp-XYZ-123"
@@ -217,54 +215,3 @@ def test_smtp_success_through_the_real_backend(manager, monkeypatch):
 
 
 # Tela Django /config/email/
-
-
-def test_screen_requires_configurator(client, user):
-    client.force_login(user)
-    assert client.get(reverse("email_settings")).status_code == 403
-
-
-def test_screen_saves_without_echoing_the_password(client, manager):
-    client.force_login(manager)
-    data = {**CONFIG, "action": "save", "enabled": "on"}
-    response = client.post(reverse("email_settings"), data, follow=True)
-    assert response.status_code == 200
-    html = response.content.decode()
-    assert "Configuração de e-mail salva." in html
-    assert SECRET not in html
-    assert "definida" in html
-    assert EmailSettings.load().get_password() == SECRET
-
-    # salvar de novo com a senha em branco mantém a atual; "apagar" remove
-    client.post(reverse("email_settings"), {**data, "password": ""})
-    assert EmailSettings.load().get_password() == SECRET
-    client.post(reverse("email_settings"), {**data, "password": "", "clear_password": "on"})
-    assert EmailSettings.load().has_password is False
-
-
-def test_screen_validation(client, manager):
-    client.force_login(manager)
-    response = client.post(reverse("email_settings"), {**CONFIG, "action": "save", "enabled": "on", "host": ""})
-    assert response.status_code == 200
-    assert "Informe o servidor SMTP" in response.content.decode()
-
-
-def test_screen_sends_test_email(client, manager, smtp_is_locmem):
-    obj = EmailSettings(**{k: v for k, v in CONFIG.items() if k != "password"})
-    obj.save()
-    client.force_login(manager)
-    response = client.post(reverse("email_settings"), {"action": "test", "to": "t@exemplo.test"}, follow=True)
-    assert "E-mail de teste enviado para t@exemplo.test." in response.content.decode()
-    assert mail.outbox[0].to == ["t@exemplo.test"]
-
-
-def test_screen_shows_smtp_error(client, manager, monkeypatch):
-    monkeypatch.setattr(FakeSMTP, "fail_on", "auth")
-    monkeypatch.setattr(smtplib, "SMTP", FakeSMTP)
-    obj = EmailSettings(**{k: v for k, v in CONFIG.items() if k != "password"})
-    obj.set_password(SECRET)
-    obj.save()
-    client.force_login(manager)
-    response = client.post(reverse("email_settings"), {"action": "test", "to": "t@exemplo.test"}, follow=True)
-    html = response.content.decode()
-    assert "recusou o usuário ou a senha" in html and SECRET not in html

@@ -4,8 +4,6 @@ Todo grupo inclui Vendedor; usuário novo entra em Vendedores automaticamente.
 Superusuário tem tudo.
 """
 
-from django.contrib.auth.decorators import permission_required
-
 SELLER = "crm.role_seller"
 SUPERVISOR = "crm.role_supervisor"
 CONFIGURATOR = "crm.role_configurator"
@@ -44,10 +42,6 @@ def visible_deals(qs, user):
 def can_assign_owner(user):
     """Quem vê todos os negócios escolhe o responsável; o vendedor puro só pode ser ele mesmo."""
     return sees_all_deals(user)
-
-
-def role_required(perm):
-    return permission_required(perm, raise_exception=True)
 
 
 def ensure_groups():

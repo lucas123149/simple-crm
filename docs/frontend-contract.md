@@ -1,11 +1,19 @@
 # Contrato do frontend React
 
-Documento para o time que vai refazer a interface do simple-crm em React. O backend
-(Django + DRF) já expõe tudo o que as telas atuais fazem; o app em `frontend/` é só
-uma prova de integração (login, `/api/v1/me/`, logout) e pode ser substituído.
+Documento para o time da interface do simple-crm em React (`frontend/`). O backend
+(Django + DRF) expõe tudo pela API.
 
-As telas Django (templates + HTMX) continuam funcionando em `http://localhost:8100`
-até o React ter paridade. A remoção delas será um commit separado, depois disso.
+**Telas Django antigas removidas:** `/funil/`, `/negocios/...`, `/contatos/...`,
+`/relatorios/` (e o CSV), `/perfil/` e `/config/...` não existem mais (404). O Django
+serve só:
+- `/admin/`;
+- `/contas/` (login, logout e reset de senha do próprio Django);
+- `/api/v1/`, `/api/schema/` e `/api/docs/`;
+- `/media/`.
+
+`/` redireciona (302) para `FRONTEND_URL` (padrão `http://localhost:5180`). O fim do
+login/logout em `/contas/` também leva para lá. O front não usava nenhuma dessas rotas:
+só `/api` e `/media` passam pelo proxy.
 
 ## 1. Arquitetura
 
@@ -14,7 +22,7 @@ navegador ──► frontend (porta FRONTEND_PORT, padrão 5180)
                ├─ /            → app React (build estático no nginx, ou Vite em dev)
                ├─ /api/...     → proxy → web:8000 (Django/DRF)
                └─ /media/...   → proxy → web:8000 (fotos de perfil)
-navegador ──► web (porta WEB_PORT, padrão 8100) → telas Django atuais, /admin, /api/docs
+navegador ──► web (porta WEB_PORT, padrão 8100) → /admin, /contas, /api/docs ("/" → FRONTEND_URL)
 worker       → envia a fila de webhooks
 db           → Postgres 16
 ```
@@ -48,7 +56,7 @@ Compose (build de produção, nginx):
 cp .env.example .env              # ajuste FRONTEND_PORT/WEB_PORT se precisar
 docker compose up -d --build
 # front React:   http://localhost:5180
-# telas Django:  http://localhost:8100   (API docs: /api/docs/)
+# Django:        http://localhost:8100   (admin, API docs em /api/docs/; "/" → front)
 ```
 
 Desenvolvimento com hot reload (Vite dentro do container, código montado do host):
@@ -104,7 +112,7 @@ Erro de permissão: `403 {"detail": "Seu usuário não tem o papel necessário p
 superusuário) vê todos os negócios. O vendedor puro (só `seller`, ou sem papel) vê só os
 negócios em que é o responsável (`owner`). Integrações por token seguem o usuário do token;
 como o token exige Desenvolvedor, elas veem tudo. Isso vale para lista, detalhe, ações, anotações, linha do tempo
-e telas Django. O detalhe de um negócio de outro responsável dá **404**, assim o front não
+e ações. O detalhe de um negócio de outro responsável dá **404**, assim o front não
 confirma que ele existe. Detalhes em "Negócios".
 
 ## 4. Convenções
@@ -379,8 +387,6 @@ Para os demais, filtre por responsável no cliente pelo campo `owner`. O relató
     (en: "You can only assign deals to yourself." · es: "Solo puedes asignarte negocios a ti mismo.").
   - Sugestão: para o vendedor puro, mostre o select de responsável travado no próprio usuário.
 - Quando **S**/**C**/**D** transfere um negócio, ele some para o vendedor anterior (próximo GET → 404).
-- Nas telas Django, o select de responsável vem travado no próprio vendedor e o valor
-  enviado é ignorado.
 
 | Método | Rota | Uso |
 |---|---|---|
@@ -475,7 +481,7 @@ ganhar ou salvar sem preencher dá `400`: dá para testar o bloqueio de verdade.
 | GET | `/reports/deals/` | S | lista paginada + totais |
 | GET | `/deals/export/` | S | CSV (UTF-8 com BOM, `;`, cabeçalhos em pt-BR) |
 
-Filtros (iguais à tela `/relatorios/`): `status`, `pipeline`, `stage`, `tag` (nome),
+Filtros: `status`, `pipeline`, `stage`, `tag` (nome),
 `source` (id ou nome), `date_field` (`created` ou `closed`), `date_from`, `date_to`
 (`AAAA-MM-DD`, inclusive), `campaign` (código), `team` (id do supervisor), `page`, `page_size`.
 
@@ -709,8 +715,7 @@ Eventos: `contact.created`, `deal.created`, `deal.stage_changed`, `deal.won`, `d
 
 ### E-mail (Configurador)
 
-Todas as rotas: **C**. Conexão SMTP de saída e envio de teste (mesma coisa que a tela
-`/config/email/`). Resend, Amazon SES, Mailgun, Brevo etc. entram pelo SMTP deles.
+Todas as rotas: **C**. Conexão SMTP de saída e envio de teste. Resend, Amazon SES, Mailgun, Brevo etc. entram pelo SMTP deles.
 
 | Método | Rota | Uso |
 |---|---|---|
@@ -762,17 +767,17 @@ O teste usa a configuração **ativa** (o que já está salvo): salve antes de t
 
 ### Configurações avançadas (Desenvolvedor)
 
-`/config/ia/` existe só como página "em breve" nas telas Django; não há API ainda.
-Token de API: `/me/token/` (acima).
+Ainda não há API de IA. Token de API: `/me/token/` (acima).
 
 ## 6. Telas a reproduzir
 
-Prints das telas atuais em `D:\Projetos\simple-crm-prints\` (fora do repositório):
+Prints das telas Django antigas (já removidas, só como referência visual) em
+`D:\Projetos\simple-crm-prints\` (fora do repositório):
 
-| Print | Tela atual (Django) | Papel | API |
+| Print | Tela antiga (Django, removida) | Papel | API |
 |---|---|---|---|
 | `01-kanban.png` | `/funil/` kanban por funil, arrastar entre etapas, "+ Novo negócio", foto do responsável no card | V (logado só vê) | `/pipelines/`, `/deals/?pipeline=&status=open`, `/deals/{id}/move/` |
-| `02-modal-negocio.png` | modal do negócio sobre o kanban (URL `/negocios/{id}/` também abre direto): campos, formulário do funil, tags, linha do tempo, notas, Ganhar/Perder/Reabrir | V | `/deals/{id}/`, `/activities/?deal=`, `/deals/{id}/win|lose|reopen/`, `/users/`, `/sources/`, `/tags/` |
+| `02-modal-negocio.png` | modal do negócio sobre o kanban: campos, formulário do funil, tags, linha do tempo, notas, Ganhar/Perder/Reabrir | V | `/deals/{id}/`, `/activities/?deal=`, `/deals/{id}/win|lose|reopen/`, `/users/`, `/sources/`, `/tags/` |
 | `03-config-funil.png` | `/config/funis/{id}/` nome do funil, etapas (ordem, ganho/perda) e campos do formulário | C | `/pipelines/`, `/stages/`, `/form-fields/` |
 | `04-edicao-etapa.png` | edição de etapa: nome, cor, permite ganho, permite perda | C | `/stages/{id}/` |
 | `05-relatorio.png` | `/relatorios/` filtros, tabela, totais e "Exportar CSV" | S | `/reports/deals/`, `/deals/export/` |

@@ -1,4 +1,8 @@
+import io
+
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from rest_framework.authtoken.models import Token
@@ -23,6 +27,12 @@ def manager(db):
     user = get_user_model().objects.create_user("gestor", password="senha-de-teste-123")
     user.groups.add(Group.objects.get(name="Configuradores"))
     return user
+
+
+def image_file(fmt="PNG", name="foto.png", size=(40, 40)):
+    buf = io.BytesIO()
+    Image.new("RGB", size, "red").save(buf, fmt)
+    return SimpleUploadedFile(name, buf.getvalue(), content_type=f"image/{fmt.lower()}")
 
 
 def make_user(username, *groups):

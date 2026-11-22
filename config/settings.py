@@ -111,9 +111,11 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 
+# As telas ficam no front React; o Django só serve admin, contas (login/reset de senha) e a API.
+FRONTEND_URL = os.environ.get("FRONTEND_URL") or "http://localhost:5180"
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "board"
-LOGOUT_REDIRECT_URL = "login"
+LOGIN_REDIRECT_URL = FRONTEND_URL
+LOGOUT_REDIRECT_URL = FRONTEND_URL
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
