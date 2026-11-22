@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, Outlet, useNavigate, useParams } from "react-router";
 import { MotionRoot } from "@/components/motion-root";
+import { SavedViews } from "@/components/saved-views";
 import { BoardSkeleton } from "@/components/funil/board-skeleton";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -10,6 +11,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatNumber } from "@/lib/format.js";
 import { filterDeals } from "@/lib/board.js";
+import { boardQuery, parseBoardQuery } from "@/lib/saved-views.js";
 import { useAuth } from "@/lib/auth.jsx";
 import { useDeals, usePipelines, useTags } from "@/lib/queries.js";
 
@@ -140,6 +142,22 @@ export function FunilPage() {
           </Button>
         )}
       </div>
+
+      <SavedViews
+        scope="board"
+        query={boardQuery({ pipeline: pipelineId, tag, search })}
+        hasFilters={filtered}
+        onApply={(query) => {
+          const view = parseBoardQuery(query);
+          setSearch(view.search);
+          setTag(view.tag);
+          if (view.pipeline && view.pipeline !== pipelineId) navigate(`/funil/${view.pipeline}`);
+        }}
+        onClear={() => {
+          setSearch("");
+          setTag("");
+        }}
+      />
 
       {dealsQuery.isError && (
         <Empty className="w-full max-w-md flex-none self-center">

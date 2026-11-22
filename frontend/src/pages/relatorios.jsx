@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { SavedViews } from "@/components/saved-views";
 import { ReportFilters } from "@/components/relatorios/filters";
 import { ReportTable } from "@/components/relatorios/report-table";
 import { StatusBreakdown } from "@/components/relatorios/status-breakdown";
@@ -70,6 +71,16 @@ export default function RelatoriosPage() {
         <h2 className="text-xl font-semibold tracking-tight">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
+      <SavedViews
+        scope="report"
+        query={filterQuery(filters, { ordering: orderingParam(ordering) })}
+        hasFilters={hasFilters}
+        onApply={(query) => {
+          const view = parseReport(new URLSearchParams(query));
+          write(view.filters, 1, pageSize, view.ordering);
+        }}
+        onClear={clear}
+      />
       <ReportFilters filters={filters} ordering={ordering} pipelines={pipelines} tags={tags} sources={sources} campaigns={campaigns} teams={teams} onChange={change} onClear={clear} />
 
       {report.isError && !data ? (
