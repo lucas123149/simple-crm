@@ -2,6 +2,7 @@ import { useDraggable } from "@dnd-kit/core";
 import { Repeat, UserRound } from "lucide-react";
 import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
+import { DealAlerts } from "@/components/funil/deal-alerts";
 import { UserAvatar } from "@/components/user-avatar";
 import { formatMoney } from "@/lib/format.js";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ export function DealCardView({ deal, tagColors, dragging = false, className, ...
             {t("card.perMonth")}
           </span>
         )}
+        <DealAlerts deal={deal} />
       </div>
       <div className="flex items-end justify-between gap-2">
         <div className="flex min-w-0 flex-wrap gap-1">

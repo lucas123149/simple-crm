@@ -31,6 +31,14 @@
     "truncated": "Mostrando {{shown}} de {{total}} negocios en curso."
   },
   "card": {
+    "alerts": {
+      "label": "Alertas",
+      "duplicate": "Otro contacto tiene el mismo teléfono o correo",
+      "stale_one": "Parado hace {{count}} día sin actualizar",
+      "stale_other": "Parado hace {{count}} días sin actualizar",
+      "noContact": "Sin contacto vinculado",
+      "zeroValue": "Valor de la venta en cero"
+    },
     "noContact": "Sin contacto",
     "unassigned": "Sin responsable",
     "perMonth": "/mes"

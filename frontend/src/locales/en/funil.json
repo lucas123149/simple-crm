@@ -31,6 +31,14 @@
     "truncated": "Showing {{shown}} of {{total}} open deals."
   },
   "card": {
+    "alerts": {
+      "label": "Alerts",
+      "duplicate": "Another contact has the same phone or email",
+      "stale_one": "Stale for {{count}} day without updates",
+      "stale_other": "Stale for {{count}} days without updates",
+      "noContact": "No contact linked",
+      "zeroValue": "Sale value is zero"
+    },
     "noContact": "No contact",
     "unassigned": "Unassigned",
     "perMonth": "/mo"
