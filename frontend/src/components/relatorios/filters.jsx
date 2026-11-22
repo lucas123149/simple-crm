@@ -29,21 +29,30 @@ function Filter({ id, label, value, onChange, options, disabled, placeholder }) 
 }
 
 /** Todos os filtros; cada mudança vai direto para a URL (sem botão "Filtrar"). */
-export function ReportFilters({ filters, ordering, pipelines, tags, sources, onChange, onClear }) {
+export function ReportFilters({ filters, ordering, pipelines, tags, sources, campaigns = [], teams = [], onChange, onClear }) {
   const { t } = useTranslation("relatorios");
   const pipeline = pipelines.find((p) => String(p.id) === filters.pipeline);
   const stages = pipeline ? [...pipeline.stages].sort((a, b) => a.order - b.order) : [];
   const active = countActive(filters);
+  // O painel liga a origem pelo id (a API aceita id ou nome); a lista usa o nome.
+  const sourceValue = sources.find((x) => String(x.id) === filters.source)?.name ?? filters.source;
+  // Um link do painel pode trazer um código que não está (mais) na lista: segue selecionável.
+  const campaignOptions = campaigns.map((c) => ({ value: c.code, label: c.name }));
+  if (filters.campaign && !campaignOptions.some((o) => o.value === filters.campaign)) campaignOptions.push({ value: filters.campaign, label: filters.campaign });
   const period = activePeriod(filters);
 
   return (
     <section aria-label={t("filters.title")} className="flex flex-col gap-4 rounded-xl border bg-card p-4">
-      <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-4 @7xl:grid-cols-6">
         <Filter id="f-status" label={t("filters.status")} placeholder={t("filters.allStatus")} value={filters.status} onChange={(v) => onChange({ status: v })} options={STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))} />
         <Filter id="f-pipeline" label={t("filters.pipeline")} placeholder={t("filters.allPipelines")} value={filters.pipeline} onChange={(v) => onChange({ pipeline: v, stage: "" })} options={pipelines.map((p) => ({ value: String(p.id), label: p.name }))} />
         <Filter id="f-stage" label={t("filters.stage")} placeholder={pipeline ? t("filters.allStages") : t("filters.pickPipeline")} value={filters.stage} onChange={(v) => onChange({ stage: v })} disabled={!pipeline} options={stages.map((s) => ({ value: String(s.id), label: s.name }))} />
         <Filter id="f-tag" label={t("filters.tag")} placeholder={t("filters.allTags")} value={filters.tag} onChange={(v) => onChange({ tag: v })} options={tags.map((x) => ({ value: x.name, label: x.name }))} />
-        <Filter id="f-source" label={t("filters.source")} placeholder={t("filters.allSources")} value={filters.source} onChange={(v) => onChange({ source: v })} options={sources.map((x) => ({ value: x.name, label: x.name }))} />
+        <Filter id="f-source" label={t("filters.source")} placeholder={t("filters.allSources")} value={sourceValue} onChange={(v) => onChange({ source: v })} options={sources.map((x) => ({ value: x.name, label: x.name }))} />
+        <Filter id="f-campaign" label={t("filters.campaign")} placeholder={t("filters.allCampaigns")} value={filters.campaign} onChange={(v) => onChange({ campaign: v })} options={campaignOptions} />
+        {teams.length > 0 && (
+          <Filter id="f-team" label={t("filters.team")} placeholder={t("filters.allTeams")} value={filters.team} onChange={(v) => onChange({ team: v })} options={teams.map((u) => ({ value: String(u.id), label: t("filters.teamOf", { name: u.name }) }))} />
+        )}
       </div>
 
       <div className="flex flex-col gap-3 border-t pt-4 @3xl:flex-row @3xl:flex-wrap @3xl:items-end">

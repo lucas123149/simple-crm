@@ -30,7 +30,7 @@ function F({ id, label, error, required, hint, className, children }) {
 
 const inv = (error, id) => ({ "aria-invalid": !!error || undefined, "aria-describedby": error ? `${id}-error` : undefined });
 
-export function DetailsFields({ draft, set, errors, readOnly, stages, users, sources, tags, tagColors, onStageChange, stageBusy }) {
+export function DetailsFields({ draft, set, errors, readOnly, stages, users, sources, campaigns = [], tags, tagColors, onStageChange, stageBusy }) {
   const { t } = useTranslation("funil");
   const symbol = currencySymbol();
   return (
@@ -107,6 +107,27 @@ export function DetailsFields({ draft, set, errors, readOnly, stages, users, sou
             <option key={s.id} value={s.name} />
           ))}
         </datalist>
+      </F>
+
+      <F id="deal-campaign" label={t("deal.fields.campaign")} error={errors.campaign}>
+        <Select value={draft.campaign || NONE} onValueChange={(v) => set("campaign", v === NONE ? "" : v)} disabled={readOnly}>
+          <SelectTrigger id="deal-campaign" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value={NONE}>{t("deal.noCampaign")}</SelectItem>
+              {/* campanha ligada que não veio na lista (ex.: lista ainda carregando) continua selecionável */}
+              {draft.campaign && !campaigns.some((c) => c.code === draft.campaign) && <SelectItem value={draft.campaign}>{draft.campaign}</SelectItem>}
+              {campaigns.map((c) => (
+                <SelectItem key={c.id} value={c.code}>
+                  {c.name}
+                  {!c.active && <span className="text-xs text-muted-foreground">({t("deal.campaignInactive")})</span>}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </F>
 
       <F id="deal-owner" label={t("deal.fields.owner")} error={errors.owner}>

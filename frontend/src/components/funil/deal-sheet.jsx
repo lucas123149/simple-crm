@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PHONE_EXAMPLE, isValidPhone, normalizePhone } from "@/lib/phone.js";
 import { draftFromDeal, emptyDraft, isDirty, missingRequired, splitErrors, toPayload } from "@/lib/deal-form.js";
 import { formatDateTime } from "@/lib/format.js";
-import { useDeal, useDealStatus, useMoveDeal, useSaveDeal, useSources, useTags, useUsers } from "@/lib/queries.js";
+import { useDeal, useDealStatus, useMoveDeal, useSaveDeal, useCampaigns, useSources, useTags, useUsers } from "@/lib/queries.js";
 
 const TABS = ["details", "form", "timeline"];
 
@@ -86,6 +86,7 @@ export default function DealSheet() {
   const users = useUsers().data ?? [];
   const tags = useTags().data ?? [];
   const sources = useSources().data ?? [];
+  const campaigns = useCampaigns().data ?? [];
   const saveDeal = useSaveDeal();
   const moveDeal = useMoveDeal();
   const win = useDealStatus("win");
@@ -343,7 +344,7 @@ export default function DealSheet() {
               ) : (
                 <>
                   <TabsContent value="details">
-                    <DetailsFields draft={draft} set={set} errors={fieldErrors} readOnly={readOnly} stages={stages} users={users} sources={sources} tags={tags} tagColors={tagColors} onStageChange={changeStage} stageBusy={stageBusy} />
+                    <DetailsFields draft={draft} set={set} errors={fieldErrors} readOnly={readOnly} stages={stages} users={users} sources={sources} campaigns={campaigns} tags={tags} tagColors={tagColors} onStageChange={changeStage} stageBusy={stageBusy} />
                   </TabsContent>
                   <TabsContent value="form" className="flex flex-col gap-3">
                     {requiredPending && <p className="text-xs text-muted-foreground">{t("deal.form.hint")}</p>}

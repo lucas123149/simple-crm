@@ -13,7 +13,8 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Skeleton } from "@/components/ui/skeleton";
 import { useReport } from "@/lib/report-queries.js";
 import { DEFAULT_PAGE_SIZE, FILTER_KEYS, DEFAULT_ORDERING, countActive, filterQuery, orderingParam, parseReport } from "@/lib/reports.js";
-import { usePipelines, useSources, useTags } from "@/lib/queries.js";
+import { useCampaigns, usePipelines, useSources, useTags, useUsers } from "@/lib/queries.js";
+import { supervisorsOf } from "@/lib/team.js";
 
 await i18n.loadNamespaces("relatorios"); // chunk de traduções só baixa com esta tela
 
@@ -39,6 +40,8 @@ export default function RelatoriosPage() {
   const pipelines = usePipelines().data ?? [];
   const tags = useTags().data ?? [];
   const sources = useSources().data ?? [];
+  const campaigns = useCampaigns().data ?? [];
+  const teams = supervisorsOf(useUsers().data ?? []);
   const tagColors = useMemo(() => Object.fromEntries(tags.map((x) => [x.name, x.color])), [tags]);
   const report = useReport(filters, page, pageSize, ordering);
 
@@ -67,7 +70,7 @@ export default function RelatoriosPage() {
         <h2 className="text-xl font-semibold tracking-tight">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
-      <ReportFilters filters={filters} ordering={ordering} pipelines={pipelines} tags={tags} sources={sources} onChange={change} onClear={clear} />
+      <ReportFilters filters={filters} ordering={ordering} pipelines={pipelines} tags={tags} sources={sources} campaigns={campaigns} teams={teams} onChange={change} onClear={clear} />
 
       {report.isError && !data ? (
         <Notice icon={AlertCircle} title={t("states.errorTitle")} text={t("states.errorText")} action={<Button variant="outline" onClick={() => report.refetch()}>{t("states.retry")}</Button>} />

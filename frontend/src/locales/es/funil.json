@@ -118,6 +118,8 @@
     "noContactsFound": "No se encontraron contactos.",
     "sourcePlaceholder": "Ej.: Sitio web, Referido",
     "unassigned": "Sin responsable",
+    "noCampaign": "Sin campaña",
+    "campaignInactive": "inactiva",
     "fields": {
       "title": "Título",
       "contact": "Contacto",
@@ -127,6 +129,7 @@
       "phone": "Teléfono (formato E.164)",
       "email": "Correo electrónico",
       "source": "Origen",
+      "campaign": "Campaña",
       "owner": "Responsable",
       "tags": "Etiquetas",
       "phoneHint": "Con prefijo de país. P. ej.: {{example}}"

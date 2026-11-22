@@ -118,6 +118,8 @@
     "noContactsFound": "No contacts found.",
     "sourcePlaceholder": "E.g.: Website, Referral",
     "unassigned": "Unassigned",
+    "noCampaign": "No campaign",
+    "campaignInactive": "inactive",
     "fields": {
       "title": "Title",
       "contact": "Contact",
@@ -127,6 +129,7 @@
       "phone": "Phone (E.164 format)",
       "email": "Email",
       "source": "Source",
+      "campaign": "Campaign",
       "owner": "Owner",
       "tags": "Tags",
       "phoneHint": "With country code. E.g. {{example}}"

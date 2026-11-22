@@ -7,6 +7,16 @@ const fields = [
   { key: "obs", type: "text", required: false },
 ];
 
+describe("campanha do negócio", () => {
+  it("lê o código do objeto e escreve o código (ou null para desligar)", () => {
+    const deal = { title: "x", stage: 1, campaign: { id: 2, code: "black-friday", name: "Black Friday" } };
+    expect(draftFromDeal(deal).campaign).toBe("black-friday");
+    expect(toPayload(draftFromDeal(deal)).campaign).toBe("black-friday");
+    expect(toPayload({ ...draftFromDeal(deal), campaign: "" }).campaign).toBeNull();
+    expect(draftFromDeal({ title: "x", stage: 1, campaign: null }).campaign).toBe("");
+  });
+});
+
 describe("formulário do negócio", () => {
   it("normaliza decimais digitados à brasileira ou à americana", () => {
     expect(normalizeDecimal("1.234,56")).toBe("1234.56");

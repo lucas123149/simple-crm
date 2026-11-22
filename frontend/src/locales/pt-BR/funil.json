@@ -118,6 +118,8 @@
     "noContactsFound": "Nenhum contato encontrado.",
     "sourcePlaceholder": "Ex.: Site, Indicação",
     "unassigned": "Sem responsável",
+    "noCampaign": "Sem campanha",
+    "campaignInactive": "inativa",
     "fields": {
       "title": "Título",
       "contact": "Contato",
@@ -127,6 +129,7 @@
       "phone": "Telefone (formato E.164)",
       "email": "E-mail",
       "source": "Origem",
+      "campaign": "Campanha",
       "owner": "Responsável",
       "tags": "Tags",
       "phoneHint": "Com DDI. Ex.: {{example}}"
