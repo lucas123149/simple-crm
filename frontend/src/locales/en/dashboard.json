@@ -1,0 +1,79 @@
+{
+  "title": "Dashboard",
+  "description": "How the team is doing in the period, compared with the previous period of the same length.",
+  "filters": {
+    "label": "Dashboard filters",
+    "period": "Period",
+    "shortcuts": "Period shortcuts",
+    "from": "From",
+    "to": "To",
+    "pipeline": "Pipeline",
+    "allPipelines": "All pipelines",
+    "team": "Team",
+    "allTeams": "Whole company",
+    "teamOf": "{{name}}'s team",
+    "clear": "Back to the last 30 days"
+  },
+  "periods": {
+    "last7": "7 days",
+    "last30": "30 days",
+    "last90": "90 days",
+    "thisMonth": "This month",
+    "lastMonth": "Last month"
+  },
+  "kpi": {
+    "new_deals": "New deals",
+    "won_deals": "Won deals",
+    "won_value": "Won value",
+    "new_recurring": "New recurring",
+    "conversion_rate": "Conversion rate",
+    "perMonth": "/mo",
+    "noBase": "No comparison base: the previous period was zero.",
+    "deltaUp": "up {{pct}} from the previous period",
+    "deltaDown": "down {{pct}} from the previous period",
+    "deltaFlat": "no change from the previous period",
+    "previous": "Previous period: {{value}}",
+    "conversionHint": "Won ÷ (won + lost) closed in the period."
+  },
+  "chart": {
+    "title": "Trend",
+    "metrics": "Chart metric",
+    "current": "Current period",
+    "previous": "Previous period",
+    "summary": "{{metric}}: {{current}} in the current period and {{previous}} in the previous one, by {{granularity}}.",
+    "tableCaption": "Chart data: {{metric}}",
+    "day": "day",
+    "week": "week",
+    "weekOf": "Week of {{date}}",
+    "col": { "date": "Date", "current": "Current", "previous": "Previous" }
+  },
+  "ranking": {
+    "owner": "By seller",
+    "source": "By source",
+    "campaign": "By campaign",
+    "hint": "Value won in the period. Click to see the deals in the report.",
+    "ownerHint": "A seller's link opens their team in the report (their deals and their direct reports').",
+    "deals": "{{count}} deals created",
+    "won": "{{count}} won",
+    "visits": "{{count}} visits",
+    "leads": "{{count}} leads",
+    "sales": "{{count}} sales",
+    "open": "See {{name}} in the report",
+    "noLink": "{{name}}: no report filter available",
+    "empty": "Nothing won in this period.",
+    "campaignEmpty": "No campaign with visits or deals in this period.",
+    "campaignEmptyAction": "Add a campaign",
+    "visitsNote": "Visits count the whole campaign, not filtered by pipeline or team."
+  },
+  "states": {
+    "loading": "Loading dashboard",
+    "errorTitle": "Could not load the dashboard",
+    "errorText": "Check your connection and try again.",
+    "invalidTitle": "Period not accepted",
+    "retry": "Try again",
+    "emptyTitle": "Nothing happening in this period",
+    "emptyText": "There are no deals created or closed between {{from}} and {{to}}.",
+    "emptyAction": "See the last 90 days",
+    "emptyAlt": "Go to the pipeline"
+  }
+}

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const root = path.resolve(import.meta.dirname, "..");
 const LANGS = ["pt-BR", "en", "es"];
-const NAMESPACES = ["common", "auth", "funil", "perfil", "config", "relatorios", "ia", "tour"];
+const NAMESPACES = ["common", "auth", "funil", "perfil", "config", "relatorios", "dashboard", "ia", "tour"];
 const load = (lang, ns) => JSON.parse(fs.readFileSync(path.join(root, "locales", lang, `${ns}.json`), "utf8"));
 
 function flatten(obj, prefix = "") {
@@ -32,6 +32,7 @@ describe("traduções", () => {
     ["perfil", [path.join("components", "perfil"), path.join("pages", "perfil.jsx")]],
     ["config", [path.join("components", "config"), path.join("pages", "config")]],
     ["relatorios", [path.join("components", "relatorios"), path.join("pages", "relatorios.jsx")]],
+    ["dashboard", [path.join("components", "dashboard"), path.join("pages", "dashboard.jsx")]],
     ["ia", [path.join("pages", "ia.jsx")]],
   ])("toda chave usada nas telas de %s existe em pt-BR", (ns, dirs) => {
     const keys = new Set(flatten(load("pt-BR", ns)));

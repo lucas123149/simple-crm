@@ -9,15 +9,16 @@ describe("menu por papel", () => {
     expect(labels(roles("seller"))).toEqual(["funil"]);
   });
   it("cada papel libera o seu item", () => {
-    expect(labels(roles("seller", "supervisor"))).toEqual(["funil", "relatorios"]);
+    expect(labels(roles("seller", "supervisor"))).toEqual(["funil", "dashboard", "relatorios"]);
     expect(labels(roles("configurator"))).toEqual(["funil", "configuracoes"]);
     expect(labels(roles("developer"))).toEqual(["funil", "ia"]);
   });
   it("todos os papéis veem tudo", () => {
-    expect(labels(roles("seller", "supervisor", "configurator", "developer"))).toHaveLength(4);
+    expect(labels(roles("seller", "supervisor", "configurator", "developer"))).toHaveLength(5);
   });
   it("mapeia a rota para o papel exigido", () => {
     expect(roleFor("/relatorios")).toBe("supervisor");
+    expect(roleFor("/dashboard")).toBe("supervisor");
     expect(roleFor("/configuracoes/tags")).toBe("configurator");
     expect(roleFor("/funil")).toBeNull();
     expect(roleFor("/perfil")).toBeNull();

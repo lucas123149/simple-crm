@@ -1,0 +1,79 @@
+{
+  "title": "Panel",
+  "description": "Cómo va el equipo en el período, comparado con el período anterior de la misma duración.",
+  "filters": {
+    "label": "Filtros del panel",
+    "period": "Período",
+    "shortcuts": "Atajos de período",
+    "from": "Desde",
+    "to": "Hasta",
+    "pipeline": "Embudo",
+    "allPipelines": "Todos los embudos",
+    "team": "Equipo",
+    "allTeams": "Toda la empresa",
+    "teamOf": "Equipo de {{name}}",
+    "clear": "Volver a los últimos 30 días"
+  },
+  "periods": {
+    "last7": "7 días",
+    "last30": "30 días",
+    "last90": "90 días",
+    "thisMonth": "Este mes",
+    "lastMonth": "Mes pasado"
+  },
+  "kpi": {
+    "new_deals": "Negocios nuevos",
+    "won_deals": "Negocios ganados",
+    "won_value": "Valor ganado",
+    "new_recurring": "Recurrente nuevo",
+    "conversion_rate": "Tasa de conversión",
+    "perMonth": "/mes",
+    "noBase": "Sin base de comparación: el período anterior fue cero.",
+    "deltaUp": "alza de {{pct}} sobre el período anterior",
+    "deltaDown": "caída de {{pct}} sobre el período anterior",
+    "deltaFlat": "sin variación sobre el período anterior",
+    "previous": "Período anterior: {{value}}",
+    "conversionHint": "Ganados ÷ (ganados + perdidos) cerrados en el período."
+  },
+  "chart": {
+    "title": "Evolución",
+    "metrics": "Métrica del gráfico",
+    "current": "Período actual",
+    "previous": "Período anterior",
+    "summary": "{{metric}}: {{current}} en el período actual y {{previous}} en el anterior, por {{granularity}}.",
+    "tableCaption": "Datos del gráfico: {{metric}}",
+    "day": "día",
+    "week": "semana",
+    "weekOf": "Semana del {{date}}",
+    "col": { "date": "Fecha", "current": "Actual", "previous": "Anterior" }
+  },
+  "ranking": {
+    "owner": "Por vendedor",
+    "source": "Por origen",
+    "campaign": "Por campaña",
+    "hint": "Valor ganado en el período. Haz clic para ver los negocios en el informe.",
+    "ownerHint": "El enlace del vendedor abre su equipo en el informe (sus negocios y los de sus subordinados directos).",
+    "deals": "{{count}} negocios creados",
+    "won": "{{count}} ganados",
+    "visits": "{{count}} visitas",
+    "leads": "{{count}} leads",
+    "sales": "{{count}} ventas",
+    "open": "Ver {{name}} en el informe",
+    "noLink": "{{name}}: sin filtro disponible en el informe",
+    "empty": "Nada ganado en este período.",
+    "campaignEmpty": "Ninguna campaña con visitas o negocios en este período.",
+    "campaignEmptyAction": "Crear campaña",
+    "visitsNote": "Las visitas cuentan la campaña completa, sin filtrar por embudo ni equipo."
+  },
+  "states": {
+    "loading": "Cargando panel",
+    "errorTitle": "No se pudo cargar el panel",
+    "errorText": "Revisa la conexión e inténtalo de nuevo.",
+    "invalidTitle": "Período no aceptado",
+    "retry": "Reintentar",
+    "emptyTitle": "Nada ocurre en este período",
+    "emptyText": "No hay negocios creados ni cerrados entre {{from}} y {{to}}.",
+    "emptyAction": "Ver los últimos 90 días",
+    "emptyAlt": "Ir al embudo"
+  }
+}

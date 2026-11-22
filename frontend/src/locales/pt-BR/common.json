@@ -17,6 +17,7 @@
   },
   "nav": {
     "funil": "Funil",
+    "dashboard": "Painel",
     "relatorios": "Relatórios",
     "configuracoes": "Configurações",
     "ia": "IA e API",

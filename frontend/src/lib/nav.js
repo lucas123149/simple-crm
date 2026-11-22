@@ -1,10 +1,11 @@
-import { BarChart3, Bot, KanbanSquare, Settings } from "lucide-react";
+import { BarChart3, Bot, KanbanSquare, LayoutDashboard, Settings } from "lucide-react";
 
 export const ROLES = ["seller", "supervisor", "configurator", "developer"];
 
 /** Cada item do menu e o papel que o libera (`null` = todos). */
 export const NAV_ITEMS = [
   { to: "/funil", labelKey: "nav.funil", icon: KanbanSquare, role: null },
+  { to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard, role: "supervisor" },
   { to: "/relatorios", labelKey: "nav.relatorios", icon: BarChart3, role: "supervisor" },
   { to: "/configuracoes", labelKey: "nav.configuracoes", icon: Settings, role: "configurator" },
   { to: "/ia", labelKey: "nav.ia", icon: Bot, role: "developer" },

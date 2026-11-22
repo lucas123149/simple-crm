@@ -1,0 +1,79 @@
+{
+  "title": "Painel",
+  "description": "Como a equipe está indo no período, comparado ao período anterior de mesmo tamanho.",
+  "filters": {
+    "label": "Filtros do painel",
+    "period": "Período",
+    "shortcuts": "Atalhos de período",
+    "from": "De",
+    "to": "Até",
+    "pipeline": "Funil",
+    "allPipelines": "Todos os funis",
+    "team": "Equipe",
+    "allTeams": "Toda a empresa",
+    "teamOf": "Equipe de {{name}}",
+    "clear": "Voltar aos últimos 30 dias"
+  },
+  "periods": {
+    "last7": "7 dias",
+    "last30": "30 dias",
+    "last90": "90 dias",
+    "thisMonth": "Este mês",
+    "lastMonth": "Mês passado"
+  },
+  "kpi": {
+    "new_deals": "Novos negócios",
+    "won_deals": "Negócios ganhos",
+    "won_value": "Valor ganho",
+    "new_recurring": "Recorrente novo",
+    "conversion_rate": "Taxa de conversão",
+    "perMonth": "/mês",
+    "noBase": "Sem base de comparação: o período anterior teve valor zero.",
+    "deltaUp": "alta de {{pct}} sobre o período anterior",
+    "deltaDown": "queda de {{pct}} sobre o período anterior",
+    "deltaFlat": "sem variação sobre o período anterior",
+    "previous": "Período anterior: {{value}}",
+    "conversionHint": "Ganhos ÷ (ganhos + perdidos) com fechamento no período."
+  },
+  "chart": {
+    "title": "Evolução",
+    "metrics": "Métrica do gráfico",
+    "current": "Período atual",
+    "previous": "Período anterior",
+    "summary": "{{metric}}: {{current}} no período atual e {{previous}} no anterior, por {{granularity}}.",
+    "tableCaption": "Dados do gráfico: {{metric}}",
+    "day": "dia",
+    "week": "semana",
+    "weekOf": "Semana de {{date}}",
+    "col": { "date": "Data", "current": "Atual", "previous": "Anterior" }
+  },
+  "ranking": {
+    "owner": "Por vendedor",
+    "source": "Por origem",
+    "campaign": "Por campanha",
+    "hint": "Valor ganho no período. Clique para ver os negócios no relatório.",
+    "ownerHint": "O link do vendedor abre a equipe dele no relatório (os negócios dele e dos subordinados diretos).",
+    "deals": "{{count}} negócios criados",
+    "won": "{{count}} ganhos",
+    "visits": "{{count}} visitas",
+    "leads": "{{count}} leads",
+    "sales": "{{count}} vendas",
+    "open": "Ver {{name}} no relatório",
+    "noLink": "{{name}}: sem filtro disponível no relatório",
+    "empty": "Nada ganho neste período.",
+    "campaignEmpty": "Nenhuma campanha com visitas ou negócios neste período.",
+    "campaignEmptyAction": "Cadastrar campanha",
+    "visitsNote": "As visitas contam a campanha inteira, sem filtrar por funil ou equipe."
+  },
+  "states": {
+    "loading": "Carregando painel",
+    "errorTitle": "Não foi possível carregar o painel",
+    "errorText": "Verifique a conexão e tente de novo.",
+    "invalidTitle": "Período não aceito",
+    "retry": "Tentar de novo",
+    "emptyTitle": "Nada acontecendo neste período",
+    "emptyText": "Não há negócios criados nem fechados entre {{from}} e {{to}}.",
+    "emptyAction": "Ver os últimos 90 dias",
+    "emptyAlt": "Ver o funil"
+  }
+}

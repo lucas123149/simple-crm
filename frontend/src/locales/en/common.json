@@ -17,6 +17,7 @@
   },
   "nav": {
     "funil": "Pipeline",
+    "dashboard": "Dashboard",
     "relatorios": "Reports",
     "configuracoes": "Settings",
     "ia": "AI & API",

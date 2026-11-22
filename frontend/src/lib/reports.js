@@ -1,5 +1,5 @@
 // Filtros do relatório: ficam na URL (?status=won&pipeline=1...). Funções puras, testadas em reports.test.js.
-export const FILTER_KEYS = ["status", "pipeline", "stage", "tag", "source", "date_field", "date_from", "date_to"];
+export const FILTER_KEYS = ["status", "pipeline", "stage", "tag", "source", "date_field", "date_from", "date_to", "campaign", "team"];
 export const STATUSES = ["open", "won", "lost"];
 export const DATE_FIELDS = ["created", "closed"];
 export const PAGE_SIZES = [25, 50, 100];
@@ -27,6 +27,8 @@ export function parseReport(params) {
     date_field: DATE_FIELDS.includes(dateField) ? dateField : "",
     date_from: DATE.test(get("date_from")) ? get("date_from") : "",
     date_to: DATE.test(get("date_to")) ? get("date_to") : "",
+    campaign: get("campaign").trim(),
+    team: positiveInt(get("team")),
   };
   if (!filters.pipeline) filters.stage = ""; // etapa só existe dentro de um funil
   const rawOrdering = get("ordering");

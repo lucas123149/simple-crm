@@ -21,6 +21,11 @@ export function formatDateTime(iso) {
   return new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 }
 
+/** 12.345 -> "12,3%" (valor já em pontos percentuais). `signed` põe "+" nas altas. */
+export function formatPercent(pct, { signed = false } = {}) {
+  return new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1, signDisplay: signed ? "exceptZero" : "auto" }).format(pct / 100);
+}
+
 /** "há 3 horas", "ontem"... */
 export function formatRelative(iso, now = Date.now()) {
   const seconds = Math.round((new Date(iso).getTime() - now) / 1000);

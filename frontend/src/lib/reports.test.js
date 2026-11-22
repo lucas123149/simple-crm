@@ -15,6 +15,11 @@ describe("parseReport", () => {
     expect(r.filters).toMatchObject({ status: "", pipeline: "", date_from: "", date_field: "" });
     expect([r.page, r.pageSize]).toEqual([1, 50]);
   });
+  it("lê campanha (código) e equipe, descartando equipe inválida", () => {
+    expect(parse("campaign=black-friday&team=4").filters).toMatchObject({ campaign: "black-friday", team: "4" });
+    expect(parse("team=abc").filters.team).toBe("");
+    expect(reportQuery(parse("campaign=natal&team=4").filters, 1, 50)).toBe("campaign=natal&team=4");
+  });
   it("etapa sem funil é ignorada", () => {
     expect(parse("stage=4").filters.stage).toBe("");
   });

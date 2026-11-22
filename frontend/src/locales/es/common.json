@@ -17,6 +17,7 @@
   },
   "nav": {
     "funil": "Embudo",
+    "dashboard": "Panel",
     "relatorios": "Informes",
     "configuracoes": "Configuración",
     "ia": "IA y API",

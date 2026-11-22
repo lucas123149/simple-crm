@@ -23,6 +23,7 @@ const TagsSection = lazy(() => import("@/pages/config/tags.jsx"));
 const OrigensSection = lazy(() => import("@/pages/config/origens.jsx"));
 const WebhooksSection = lazy(() => import("@/pages/config/webhooks.jsx"));
 const EmailSection = lazy(() => import("@/pages/config/email.jsx"));
+const DashboardPage = lazy(() => import("@/pages/dashboard.jsx"));
 const RelatoriosPage = lazy(() => import("@/pages/relatorios.jsx"));
 const IaPage = lazy(() => import("@/pages/ia.jsx"));
 const FunisSection = lazy(() => import("@/pages/config/funis.jsx"));
@@ -102,6 +103,7 @@ export default function App() {
               }
             />
           </Route>
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="relatorios/*" element={<RelatoriosPage />} />
           <Route path="configuracoes" element={<ConfigLayout />}>
             <Route index element={<Navigate to="funis" replace />} />

@@ -8,6 +8,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 
 const TITLE_KEYS = {
   "/funil": "nav.funil",
+  "/dashboard": "nav.dashboard",
   "/relatorios": "nav.relatorios",
   "/configuracoes": "nav.configuracoes",
   "/ia": "nav.ia",

@@ -23,7 +23,7 @@ export function normalizeLanguage(raw) {
 }
 
 // Cada idioma/namespace vira um chunk: só o idioma ativo (e o padrão, de reserva) é baixado.
-const NAMESPACES = ["common", "auth", "funil", "perfil", "config"]; // "relatorios", "ia" e "tour" entram sob demanda
+const NAMESPACES = ["common", "auth", "funil", "perfil", "config"]; // "relatorios", "dashboard", "ia" e "tour" entram sob demanda
 
 export const i18nReady = i18n
   .use(LanguageDetector)
