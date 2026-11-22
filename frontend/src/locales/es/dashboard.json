@@ -2,6 +2,11 @@
   "title": "Panel",
   "description": "Cómo va el equipo en el período, comparado con el período anterior de la misma duración.",
   "filters": {
+    "button": "Filtros",
+    "active": "{{count}} filtro(s) activo(s) fuera del estándar",
+    "title": "Filtros del panel",
+    "sheetHint": "Ajusta el período, el embudo y el equipo.",
+    "done": "Aplicar",
     "label": "Filtros del panel",
     "period": "Período",
     "shortcuts": "Atajos de período",

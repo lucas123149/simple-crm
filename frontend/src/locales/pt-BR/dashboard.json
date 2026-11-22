@@ -2,6 +2,11 @@
   "title": "Painel",
   "description": "Como a equipe está indo no período, comparado ao período anterior de mesmo tamanho.",
   "filters": {
+    "button": "Filtros",
+    "active": "{{count}} filtro ativo fora do padrão",
+    "title": "Filtros do painel",
+    "sheetHint": "Ajuste o período, o funil e a equipe.",
+    "done": "Aplicar",
     "label": "Filtros do painel",
     "period": "Período",
     "shortcuts": "Atalhos de período",

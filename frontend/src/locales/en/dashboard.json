@@ -2,6 +2,11 @@
   "title": "Dashboard",
   "description": "How the team is doing in the period, compared with the previous period of the same length.",
   "filters": {
+    "button": "Filters",
+    "active": "{{count}} non-default filter(s) active",
+    "title": "Dashboard filters",
+    "sheetHint": "Adjust the period, pipeline and team.",
+    "done": "Apply",
     "label": "Dashboard filters",
     "period": "Period",
     "shortcuts": "Period shortcuts",
