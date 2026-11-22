@@ -25,6 +25,14 @@ describe("parseReport", () => {
   });
 });
 
+describe("exportação", () => {
+  it("leva os filtros, a ordem e os ids selecionados", () => {
+    const f = parse("status=won").filters;
+    expect(exportUrl(f, "-value", "2,10")).toBe("/api/v1/deals/export/?status=won&ordering=-value&ids=2%2C10");
+    expect(exportUrl(f)).toBe("/api/v1/deals/export/?status=won");
+  });
+});
+
 describe("consultas", () => {
   const f = { ...parse("").filters, status: "open", tag: "a b" };
   it("monta a querystring só com o que tem valor", () => {

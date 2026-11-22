@@ -52,8 +52,8 @@ export const reportQuery = (filters, page, pageSize, ordering = "") =>
   filterQuery(filters, { ordering: orderingParam(ordering), page: page > 1 ? page : "", page_size: pageSize === DEFAULT_PAGE_SIZE ? "" : pageSize });
 
 /** Link normal para o CSV, com os mesmos filtros e a mesma ordem (sem paginação). */
-export function exportUrl(filters, ordering = "") {
-  const q = filterQuery(filters, { ordering: orderingParam(ordering) });
+export function exportUrl(filters, ordering = "", ids = "") {
+  const q = filterQuery(filters, { ordering: orderingParam(ordering), ids });
   return `/api/v1/deals/export/${q ? `?${q}` : ""}`;
 }
 

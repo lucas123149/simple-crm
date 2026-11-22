@@ -2,6 +2,16 @@
   "title": "Deals report",
   "description": "Filter, sort and export deals. Filters live in the URL: copy the address to share it.",
   "export": "Export CSV",
+  "select": {
+    "page": "Select all on this page",
+    "row": "Select {{title}}",
+    "bar": "Selected rows",
+    "count_one": "{{n}} deal selected",
+    "count_other": "{{n}} deals selected",
+    "clear": "Clear selection",
+    "export": "Export selected ({{n}})",
+    "limit": "You can select up to {{max}} deals at a time. Export the rest with the Export CSV button."
+  },
   "filters": {
     "title": "Report filters",
     "status": "Status",

@@ -6,9 +6,11 @@ import { Link } from "react-router";
 import { TagChip } from "@/components/funil/deal-card";
 import { StatusBadge } from "@/components/relatorios/status-badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format.js";
 import { DEFAULT_ORDERING, PAGE_SIZES } from "@/lib/reports.js";
+import { pageState } from "@/lib/selection.js";
 import { cn } from "@/lib/utils";
 
 const shortDate = (iso) => (iso ? new Intl.DateTimeFormat(undefined, { dateStyle: "short" }).format(new Date(iso)) : "—");
@@ -51,7 +53,7 @@ function Tags({ names, colors, max = 2 }) {
  * Tabela com TanStack Table. Paginação e ordenação são do servidor (`ordering` vale em todas as
  * páginas e também no CSV). Em telas estreitas, vira lista de cartões com um seletor de ordem.
  */
-export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, ordering, onOrdering, pipelines, tagColors, fetching }) {
+export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, ordering, onOrdering, pipelines, tagColors, fetching, selected, onToggle, onTogglePage }) {
   const { t } = useTranslation("relatorios");
   const stageLabel = useMemo(() => {
     const map = new Map();
@@ -85,6 +87,8 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
   const from = count === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(count, page * pageSize);
   const sortedRows = table.getRowModel().rows;
+  const pageIds = rows.map((d) => d.id);
+  const selection = pageState(selected, pageIds);
 
   return (
     <div className={cn("flex flex-col gap-3 transition-opacity", fetching && "opacity-70")} aria-busy={fetching}>
@@ -106,7 +110,9 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
       </div>
       <ul className="flex flex-col gap-2 @4xl:hidden" aria-label={t("table.label")}>
         {sortedRows.map(({ original: d }) => (
-          <li key={d.id} className="rounded-lg border bg-card p-3 text-sm">
+          <li key={d.id} className={cn("flex gap-3 rounded-lg border bg-card p-3 text-sm", selected.has(d.id) && "border-primary/60 bg-primary/5")}>
+            <Checkbox className="mt-0.5 shrink-0" checked={selected.has(d.id)} onCheckedChange={() => onToggle(d.id)} aria-label={t("select.row", { title: d.title })} />
+            <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <Link to={dealPath(d)} className="-my-3 line-clamp-2 min-w-0 py-3 break-words font-medium text-primary underline-offset-4 hover:underline">{d.title}</Link>
               <StatusBadge status={d.status} />
@@ -119,6 +125,7 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
                 {Number(d.recurring_value) > 0 && <span className="ml-1 text-xs font-normal text-muted-foreground">+ {formatMoney(d.recurring_value)}{t("totals.perMonth")}</span>}
               </span>
             </div>
+            </div>
           </li>
         ))}
       </ul>
@@ -129,6 +136,9 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
+                <th scope="col" className="w-10 px-3 py-2">
+                  <Checkbox checked={selection === "all" ? true : selection === "some" ? "indeterminate" : false} onCheckedChange={(on) => onTogglePage(on === true)} aria-label={t("select.page")} />
+                </th>
                 {hg.headers.map((h) => {
                   const dir = h.column.getIsSorted();
                   const right = h.column.columnDef.meta?.align === "right";
@@ -150,7 +160,10 @@ export function ReportTable({ rows, count, page, pageSize, onPage, onPageSize, o
           </thead>
           <tbody className="divide-y">
             {sortedRows.map((row) => (
-              <tr key={row.id} className="hover:bg-muted/30">
+              <tr key={row.id} className={cn("hover:bg-muted/30", selected.has(row.original.id) && "bg-primary/5")}>
+                <td className="w-10 px-3 py-2 align-middle">
+                  <Checkbox checked={selected.has(row.original.id)} onCheckedChange={() => onToggle(row.original.id)} aria-label={t("select.row", { title: row.original.title })} />
+                </td>
                 {row.getVisibleCells().map((cell) => (
                   <td key={cell.id} className={cn("px-3 py-2 align-middle", cell.column.columnDef.meta?.align === "right" && "text-right tabular-nums whitespace-nowrap", cell.column.columnDef.meta?.hide)}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

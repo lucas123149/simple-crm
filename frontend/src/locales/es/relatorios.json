@@ -2,6 +2,16 @@
   "title": "Informe de negocios",
   "description": "Filtra, ordena y exporta los negocios. Los filtros quedan en la URL: copia la dirección para compartir.",
   "export": "Exportar CSV",
+  "select": {
+    "page": "Seleccionar todos de esta página",
+    "row": "Seleccionar {{title}}",
+    "bar": "Filas seleccionadas",
+    "count_one": "{{n}} negocio seleccionado",
+    "count_other": "{{n}} negocios seleccionados",
+    "clear": "Limpiar selección",
+    "export": "Exportar seleccionados ({{n}})",
+    "limit": "Puedes seleccionar hasta {{max}} negocios a la vez. Exporta el resto con el botón Exportar CSV."
+  },
   "filters": {
     "title": "Filtros del informe",
     "status": "Estado",
