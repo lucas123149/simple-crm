@@ -45,6 +45,9 @@ export const useSaveTag = () => useSave("/tags/", [qk.tags, ...BOARD]);
 export const useDeleteTag = () => useRemove("/tags/", [qk.tags, ...BOARD]);
 export const useSaveSource = () => useSave("/sources/", [qk.sources]);
 export const useDeleteSource = () => useRemove("/sources/", [qk.sources]);
+// Contadores e a campanha do card mudam junto com o cadastro.
+export const useSaveCampaign = () => useSave("/campaigns/", [qk.campaigns, ["dashboard"], ...BOARD]);
+export const useDeleteCampaign = () => useRemove("/campaigns/", [qk.campaigns, ["dashboard"], ...BOARD]);
 export const useSaveWebhook = () => useSave("/webhooks/", [cqk.webhooks]);
 export const useDeleteWebhook = () => useRemove("/webhooks/", [cqk.webhooks, ["deliveries"]]);
 

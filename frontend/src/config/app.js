@@ -10,5 +10,9 @@ export const app = {
   /** VITE_DEFAULT_DDI: DDI padrão dos telefones (só dígitos). Vazio = segue o idioma (pt-BR +55, en +1, es +34). */
   defaultDdi: ddi,
   /** VITE_AVATAR_MAX_MB: limite da foto de perfil no cliente (o servidor tem o seu: AVATAR_MAX_MB, padrão 2). */
+  /** `public_leads_enabled` do /config/: sem ele o link e o formulário público de campanha ficam escondidos. */
+  publicLeads: false,
+  /** `stale_days` do /config/ (CRM_STALE_DAYS): depois de quantos dias sem mexer o card vira "parado". */
+  staleDays: 14,
   avatarMaxMb: Number.isFinite(avatarMb) && avatarMb > 0 ? avatarMb : 2,
 };

@@ -22,6 +22,8 @@ export function applyRemoteConfig(data) {
   if (HEX.test(text(data.brand_color))) brand.color = text(data.brand_color);
   if (typeof data.login_footer === "string") brand.loginFooter = data.login_footer.trim();
   if (/^[A-Z]{3}$/.test(text(data.currency))) app.currency = text(data.currency);
+  app.publicLeads = data.public_leads_enabled === true;
+  if (Number.isInteger(data.stale_days) && data.stale_days >= 1) app.staleDays = data.stale_days;
   applyBrand();
   return text(data.default_locale) || null;
 }

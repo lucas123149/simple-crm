@@ -78,6 +78,8 @@
  * @property {number} owner
  * @property {string} owner_name
  * @property {string|null} owner_avatar
+ * @property {{id: number, code: string, name: string}|null} campaign
+ * @property {boolean} duplicate_contact  outro contato com o mesmo telefone ou e-mail
  * @property {string[]} tags  nomes
  * @property {Record<string, unknown>} form_data
  * @property {string} created_at

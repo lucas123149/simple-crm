@@ -3,8 +3,10 @@ import { app } from "@/config/app.js";
 import { brand } from "@/config/brand.js";
 import { applyRemoteConfig, loadRemoteConfig } from "./remote.js";
 
-const original = { ...brand, currency: app.currency };
+const original = { ...brand, currency: app.currency, publicLeads: app.publicLeads, staleDays: app.staleDays };
 beforeEach(() => {
+  app.publicLeads = original.publicLeads;
+  app.staleDays = original.staleDays;
   Object.assign(brand, original);
   app.currency = original.currency;
 });
@@ -18,6 +20,15 @@ describe("configuração do servidor", () => {
     expect(app.currency).toBe("USD");
     expect(locale).toBe("en");
     expect(document.title).toBe("Acme CRM");
+  });
+
+  it("lê captura pública e dias para card parado, ignorando valores inválidos", () => {
+    applyRemoteConfig({ public_leads_enabled: true, stale_days: 7 });
+    expect([app.publicLeads, app.staleDays]).toEqual([true, 7]);
+    applyRemoteConfig({ public_leads_enabled: "sim", stale_days: 0 });
+    expect([app.publicLeads, app.staleDays]).toEqual([false, 7]);
+    applyRemoteConfig({ stale_days: "x" });
+    expect(app.staleDays).toBe(7);
   });
 
   it("ignora valores inválidos e mantém os anteriores", () => {

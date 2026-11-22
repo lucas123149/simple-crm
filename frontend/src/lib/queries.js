@@ -15,6 +15,7 @@ export const qk = {
   users: ["users"],
   tags: ["tags"],
   sources: ["sources"],
+  campaigns: ["campaigns"],
   contacts: (search) => ["contacts", search],
 };
 
@@ -25,6 +26,8 @@ const HOUR = 60 * 60_000;
 export const usePipelines = () => useQuery({ queryKey: qk.pipelines, queryFn: () => results("/pipelines/"), staleTime: 5 * 60_000 });
 export const useUsers = () => useQuery({ queryKey: qk.users, queryFn: () => results("/users/"), staleTime: HOUR });
 export const useTags = () => useQuery({ queryKey: qk.tags, queryFn: () => results("/tags/"), staleTime: 5 * 60_000 });
+/** Campanhas (qualquer papel logado lê; o modal liga uma ao negócio). */
+export const useCampaigns = () => useQuery({ queryKey: qk.campaigns, queryFn: () => results("/campaigns/?page_size=200"), staleTime: 5 * 60_000 });
 export const useSources = () => useQuery({ queryKey: qk.sources, queryFn: () => results("/sources/"), staleTime: 5 * 60_000 });
 
 /** Negócios em andamento do funil (o kanban agrupa por `stage`). */

@@ -1,4 +1,4 @@
-import { Building2, Globe, ListChecks, Mail, Tags, Webhook, Workflow } from "lucide-react";
+import { Building2, Globe, ListChecks, Mail, Megaphone, Tags, Webhook, Workflow } from "lucide-react";
 import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useLocation } from "react-router";
@@ -11,6 +11,7 @@ export const SECTIONS = [
   { path: "formulario", icon: Building2 },
   { path: "tags", icon: Tags },
   { path: "origens", icon: Globe },
+  { path: "campanhas", icon: Megaphone },
   { path: "webhooks", icon: Webhook },
   { path: "email", icon: Mail },
 ];
