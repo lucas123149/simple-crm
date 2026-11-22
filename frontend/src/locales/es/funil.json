@@ -54,6 +54,7 @@
   "tabs": {
     "details": "Detalles",
     "form": "Formulario",
+    "notes": "Notas",
     "timeline": "Línea de tiempo"
   },
   "status": {
@@ -91,6 +92,22 @@
     "fillForm": "Completa los campos obligatorios del formulario del embudo.",
     "hasErrors": "Hay campos con error",
     "phone": "Use el formato E.164 con prefijo de país, p. ej.: {{example}}."
+  },
+  "notes": {
+    "add": "Nueva nota",
+    "placeholder": "Escribe una nota sobre este negocio...",
+    "hint": "Ctrl+Enter para guardar",
+    "save": "Guardar nota",
+    "loading": "Cargando notas",
+    "list": "Notas del negocio",
+    "unknownAuthor": "Autor eliminado",
+    "delete": "Borrar nota",
+    "deleteTitle": "¿Borrar esta nota?",
+    "confirmDelete": "Borrar",
+    "empty": {
+      "title": "Aún no hay notas",
+      "description": "Registra acuerdos, dudas y próximos pasos. Quien ve el negocio las lee."
+    }
   },
   "timeline": {
     "addNote": "Añadir nota",

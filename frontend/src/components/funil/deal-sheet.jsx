@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { DealNotes } from "@/components/funil/deal-notes";
 import { DealTimeline } from "@/components/funil/deal-timeline";
 import { DetailsFields, PipelineFormFields } from "@/components/funil/deal-fields";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +20,7 @@ import { draftFromDeal, emptyDraft, isDirty, missingRequired, splitErrors, toPay
 import { formatDateTime } from "@/lib/format.js";
 import { useDeal, useDealStatus, useMoveDeal, useSaveDeal, useCampaigns, useSources, useTags, useUsers } from "@/lib/queries.js";
 
-const TABS = ["details", "form", "timeline"];
+const TABS = ["details", "form", "notes", "timeline"];
 
 /** Brilho discreto ao ganhar (respeita reduced-motion via MotionConfig). */
 function WinBurst() {
@@ -323,7 +324,7 @@ export default function DealSheet() {
 
         {!failed && (
           <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0 short:flex-none">
-            <TabsList className="mx-4 mt-3 self-start">
+            <TabsList className="mx-4 mt-3 max-w-[calc(100%-2rem)] justify-start self-start overflow-x-auto [&>*]:shrink-0">
               <TabsTrigger value="details">{t("tabs.details")}</TabsTrigger>
               {formFields.length > 0 && (
                 <TabsTrigger value="form">
@@ -331,6 +332,7 @@ export default function DealSheet() {
                   {Object.keys(formErrors).some((k) => formErrors[k]) && <span className="ml-1.5 size-2 rounded-full bg-destructive" aria-label={t("errors.hasErrors")} />}
                 </TabsTrigger>
               )}
+              {!create && <TabsTrigger value="notes">{t("tabs.notes")}</TabsTrigger>}
               {!create && <TabsTrigger value="timeline">{t("tabs.timeline")}</TabsTrigger>}
             </TabsList>
 
@@ -351,8 +353,13 @@ export default function DealSheet() {
                     <PipelineFormFields fields={formFields} data={draft.form_data} set={setForm} errors={formErrors} readOnly={readOnly} />
                   </TabsContent>
                   {!create && (
+                    <TabsContent value="notes">
+                      <DealNotes dealId={dealId} canEdit={canEdit} />
+                    </TabsContent>
+                  )}
+                  {!create && (
                     <TabsContent value="timeline">
-                      <DealTimeline dealId={dealId} canEdit={canEdit} />
+                      <DealTimeline dealId={dealId} />
                     </TabsContent>
                   )}
                 </>

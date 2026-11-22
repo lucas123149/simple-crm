@@ -2,6 +2,7 @@
 // (kanban e modal), então a interface responde sem esperar a API.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api.js";
+import { optimisticNote } from "@/lib/notes.js";
 
 /** @typedef {import("@/lib/types.js").Deal} Deal */
 /** @typedef {import("@/lib/types.js").Pipeline} Pipeline */
@@ -12,6 +13,7 @@ export const qk = {
   deals: (pipelineId) => ["deals", String(pipelineId)],
   deal: (id) => ["deal", String(id)],
   activities: (id) => ["activities", String(id)],
+  notes: (id) => ["notes", String(id)],
   users: ["users"],
   tags: ["tags"],
   sources: ["sources"],
@@ -144,10 +146,45 @@ export function useDealStatus(kind) {
   });
 }
 
-export function useAddNote() {
+// Anotações: a lista muda na hora (otimista) e volta ao que estava se a API recusar.
+export const useNotes = (dealId) =>
+  useQuery({ queryKey: qk.notes(dealId), enabled: !!dealId && dealId !== "novo", queryFn: () => api(`/deals/${dealId}/notes/`) });
+
+export function useAddNote(dealId, me) {
   const queryClient = useQueryClient();
+  const key = qk.notes(dealId);
   return useMutation({
-    mutationFn: ({ deal, text }) => api("/activities/", { method: "POST", body: { deal, kind: "note", text } }),
-    onSuccess: (_data, { deal }) => queryClient.invalidateQueries({ queryKey: qk.activities(deal) }),
+    mutationFn: (text) => api(`/deals/${dealId}/notes/`, { method: "POST", body: { text } }),
+    onMutate: async (text) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData(key);
+      const temp = optimisticNote(text, me);
+      queryClient.setQueryData(key, (list) => [temp, ...(list ?? [])]);
+      return { previous };
+    },
+    onError: (_e, _text, context) => queryClient.setQueryData(key, context?.previous),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: key });
+      queryClient.invalidateQueries({ queryKey: qk.activities(dealId) });
+    },
+  });
+}
+
+export function useDeleteNote(dealId) {
+  const queryClient = useQueryClient();
+  const key = qk.notes(dealId);
+  return useMutation({
+    mutationFn: (noteId) => api(`/deals/${dealId}/notes/${noteId}/`, { method: "DELETE" }),
+    onMutate: async (noteId) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData(key);
+      queryClient.setQueryData(key, (list) => (list ?? []).filter((n) => n.id !== noteId));
+      return { previous };
+    },
+    onError: (_e, _id, context) => queryClient.setQueryData(key, context?.previous),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: key });
+      queryClient.invalidateQueries({ queryKey: qk.activities(dealId) });
+    },
   });
 }

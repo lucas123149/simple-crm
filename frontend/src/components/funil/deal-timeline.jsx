@@ -1,14 +1,9 @@
 import { ArrowRightLeft, Flag, MessageSquareReply, Send, StickyNote } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
 import { formatDateTime, formatRelative } from "@/lib/format.js";
-import { useActivities, useAddNote } from "@/lib/queries.js";
+import { useActivities } from "@/lib/queries.js";
 import { cn } from "@/lib/utils";
 
 const KINDS = {
@@ -19,45 +14,12 @@ const KINDS = {
   message_out: { icon: Send, tone: "bg-secondary text-secondary-foreground" },
 };
 
-export function DealTimeline({ dealId, canEdit }) {
+export function DealTimeline({ dealId }) {
   const { t } = useTranslation("funil");
   const { data: activities, isPending, isError, error, refetch } = useActivities(dealId);
-  const addNote = useAddNote();
-  const [text, setText] = useState("");
-  const [noteError, setNoteError] = useState("");
-
-  function submit(event) {
-    event.preventDefault();
-    if (!text.trim()) return;
-    setNoteError("");
-    addNote.mutate(
-      { deal: Number(dealId), text: text.trim() },
-      {
-        onSuccess: () => {
-          setText("");
-          toast.success(t("toasts.noteAdded"));
-        },
-        onError: (e) => setNoteError(e.fieldErrors.text || e.message),
-      },
-    );
-  }
 
   return (
     <div className="flex flex-col gap-5">
-      {canEdit && (
-        <form onSubmit={submit} className="flex flex-col gap-2">
-          <label htmlFor="note-text" className="text-sm font-medium">
-            {t("timeline.addNote")}
-          </label>
-          <Textarea id="note-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("timeline.notePlaceholder")} rows={3} aria-invalid={!!noteError || undefined} />
-          {noteError && <p role="alert" className="text-sm text-destructive">{noteError}</p>}
-          <Button type="submit" size="sm" className="self-end" disabled={!text.trim() || addNote.isPending}>
-            {addNote.isPending && <Spinner data-icon="inline-start" />}
-            {t("timeline.saveNote")}
-          </Button>
-        </form>
-      )}
-
       {isPending && (
         <div className="flex flex-col gap-3" aria-hidden="true">
           {[0, 1, 2].map((i) => (

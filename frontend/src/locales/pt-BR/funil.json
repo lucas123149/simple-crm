@@ -54,6 +54,7 @@
   "tabs": {
     "details": "Detalhes",
     "form": "Formulário",
+    "notes": "Anotações",
     "timeline": "Linha do tempo"
   },
   "status": {
@@ -91,6 +92,22 @@
     "fillForm": "Preencha os campos obrigatórios do formulário do funil.",
     "hasErrors": "Há campos com erro",
     "phone": "Use o formato E.164 com DDI, ex.: {{example}}."
+  },
+  "notes": {
+    "add": "Nova anotação",
+    "placeholder": "Escreva uma anotação sobre este negócio...",
+    "hint": "Ctrl+Enter para salvar",
+    "save": "Salvar anotação",
+    "loading": "Carregando anotações",
+    "list": "Anotações do negócio",
+    "unknownAuthor": "Autor removido",
+    "delete": "Apagar anotação",
+    "deleteTitle": "Apagar esta anotação?",
+    "confirmDelete": "Apagar",
+    "empty": {
+      "title": "Nenhuma anotação ainda",
+      "description": "Registre combinados, dúvidas e próximos passos. Quem vê o negócio lê tudo."
+    }
   },
   "timeline": {
     "addNote": "Adicionar nota",
