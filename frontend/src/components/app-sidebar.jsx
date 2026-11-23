@@ -34,7 +34,7 @@ import {
 import { useTour } from "@/components/tour-provider.jsx";
 import { useAuth } from "@/lib/auth.jsx";
 import { brand } from "@/config/brand.js";
-import { ROLES, visibleNav } from "@/lib/nav.js";
+import { ROLES, homePath, visibleNav } from "@/lib/nav.js";
 
 export function roleSummary(roles, t) {
   if (ROLES.every((key) => roles?.[key])) return t("roles.all");
@@ -133,7 +133,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <Link to="/funil" aria-label={t("shell.homeLabel", { appName: brand.name })} className="flex h-10 items-center px-2 coarse:min-h-11" onClick={() => setOpenMobile(false)}>
+        <Link to={homePath(me.roles)} aria-label={t("shell.homeLabel", { appName: brand.name })} className="flex h-10 items-center px-2 coarse:min-h-11" onClick={() => setOpenMobile(false)}>
           {state === "collapsed" ? <LogoMark className="size-7" /> : <Logo />}
         </Link>
       </SidebarHeader>

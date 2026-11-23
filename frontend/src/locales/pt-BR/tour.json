@@ -14,6 +14,7 @@
     "dragMobile": { "title": "Arraste os cards", "text": "Segure um card por um instante e arraste para outra etapa. Deslize o quadro de lado para ver as demais etapas." },
     "open": { "title": "Abra um negócio", "text": "Clique no card para ver os detalhes, editar os dados e acompanhar o histórico." },
     "newDeal": { "title": "Novo negócio", "text": "Comece uma venda por aqui. Só precisa do título; o resto você completa depois." },
+    "dashboard": { "title": "Painel", "text": "Seus números do período: novos negócios, ganhos, valor e conversão, com ranking por vendedor, origem e campanha. É a sua página inicial." },
     "relatorios": { "title": "Relatórios", "text": "Filtre os negócios por período, etapa ou tag, veja os totais e exporte tudo em CSV." },
     "configuracoes": { "title": "Configurações", "text": "Monte funis e etapas, o formulário dos negócios, tags, origens, webhooks e o e-mail." },
     "ia": { "title": "IA e API", "text": "Gere o token da API para integrar outros sistemas. O assistente de IA chega em breve." },

@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { roleFor, visibleNav } from "./nav.js";
+import { homePath, roleFor, visibleNav } from "./nav.js";
 
 const roles = (...on) => ({ seller: false, supervisor: false, configurator: false, developer: false, ...Object.fromEntries(on.map((r) => [r, true])) });
 const labels = (r) => visibleNav(r).map((i) => i.labelKey.split(".")[1]);
+
+describe("página inicial", () => {
+  it("quem acessa o Painel começa nele; os demais, no Funil", () => {
+    expect(homePath(roles("seller", "supervisor"))).toBe("/dashboard");
+    expect(homePath(roles("supervisor", "configurator"))).toBe("/dashboard");
+    expect(homePath(roles("seller"))).toBe("/funil");
+    expect(homePath(roles("configurator"))).toBe("/funil");
+    expect(homePath(roles("developer"))).toBe("/funil");
+    expect(homePath(undefined)).toBe("/funil");
+  });
+});
 
 describe("menu por papel", () => {
   it("vendedor vê só o Funil", () => {

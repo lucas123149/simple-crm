@@ -5,7 +5,7 @@ import { LogoMark } from "@/components/logo";
 import { BoardSkeleton } from "@/components/funil/board-skeleton";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth.jsx";
-import { roleFor } from "@/lib/nav.js";
+import { homePath, roleFor } from "@/lib/nav.js";
 import {
   ForbiddenPage,
   NotFoundPage,
@@ -64,6 +64,12 @@ function RequireAuth() {
   return <AppShell />;
 }
 
+/** A raiz leva à página inicial do papel. Roda dentro do RequireAuth, então o /me já chegou (sem flash). */
+function HomeRedirect() {
+  const { me } = useAuth();
+  return <Navigate to={homePath(me.roles)} replace />;
+}
+
 /** O backend já barra; aqui só evitamos mostrar uma tela que daria 403. */
 function RequireRole() {
   const { me } = useAuth();
@@ -84,7 +90,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
-        <Route index element={<Navigate to="/funil" replace />} />
+        <Route index element={<HomeRedirect />} />
         <Route
           path="perfil"
           element={

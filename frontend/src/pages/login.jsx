@@ -78,7 +78,7 @@ export function LoginPage() {
   const userRef = useRef(null);
   const passwordRef = useRef(null);
 
-  if (status === "authed") return <Navigate to={location.state?.from || "/funil"} replace />;
+  if (status === "authed") return <Navigate to={location.state?.from || "/"} replace />;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -93,7 +93,7 @@ export function LoginPage() {
     setBusy(true);
     try {
       await signIn(username.trim(), password);
-      navigate(location.state?.from || "/funil", { replace: true });
+      navigate(location.state?.from || "/", { replace: true });
     } catch (error) {
       setFormError(error.message || t("genericError"));
       setFieldErrors(error.status === 400 ? { username: " ", password: " ", ...error.fieldErrors } : {});

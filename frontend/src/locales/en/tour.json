@@ -14,6 +14,7 @@
     "dragMobile": { "title": "Drag the cards", "text": "Press and hold a card for a moment, then drag it to another stage. Swipe the board sideways to see the other stages." },
     "open": { "title": "Open a deal", "text": "Click a card to see the details, edit the data and follow the history." },
     "newDeal": { "title": "New deal", "text": "Start a sale from here. Only the title is needed; fill in the rest later." },
+    "dashboard": { "title": "Dashboard", "text": "Your numbers for the period: new deals, wins, value and conversion, with rankings by seller, source and campaign. This is your home page." },
     "relatorios": { "title": "Reports", "text": "Filter deals by period, stage or tag, see the totals and export everything as CSV." },
     "configuracoes": { "title": "Settings", "text": "Set up pipelines and stages, the deal form, tags, sources, webhooks and email." },
     "ia": { "title": "AI and API", "text": "Generate the API token to connect other systems. The AI assistant is coming soon." },

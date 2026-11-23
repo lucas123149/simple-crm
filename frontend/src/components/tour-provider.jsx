@@ -1,4 +1,4 @@
-﻿import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useSidebar } from "@/components/ui/sidebar";
@@ -40,6 +40,7 @@ export function TourProvider({ children }) {
       if (running.current) return;
       running.current = true;
       try {
+        const origin = live.current.pathname + window.location.search; // supervisor começa no Painel: o tour passa pelo funil e devolve
         setOpenMobile(false);
         if (!BOARD.test(live.current.pathname)) navigate("/funil");
         await wait(manual ? 350 : 0);
@@ -54,6 +55,7 @@ export function TourProvider({ children }) {
           steps,
           onDestroyed: () => {
             running.current = false;
+            if (!manual && origin !== live.current.pathname + window.location.search) navigate(origin);
             if (alreadySeen) return;
             setTourSeen(true)
               .then((updated) => queryClient.setQueryData(ME_KEY, updated))

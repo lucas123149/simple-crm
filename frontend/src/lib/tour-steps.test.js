@@ -10,15 +10,15 @@ describe("buildSteps", () => {
     expect(ids({ roles: roles("seller") })).toEqual(["menu", "pipeline", "search", "drag", "open", "newDeal", "profile", "theme"]);
   });
   it("sem papel de vendedor não há passos de arrastar nem de novo negócio", () => {
-    expect(ids({ roles: roles("supervisor") })).toEqual(["menu", "pipeline", "search", "open", "relatorios", "profile", "theme"]);
+    expect(ids({ roles: roles("supervisor") })).toEqual(["menu", "pipeline", "search", "open", "dashboard", "relatorios", "profile", "theme"]);
   });
   it("cada papel acrescenta a sua tela", () => {
     expect(ids({ roles: roles("configurator") })).toContain("configuracoes");
     expect(ids({ roles: roles("developer") })).toContain("ia");
     expect(ids({ roles: roles("developer") })).not.toContain("relatorios");
   });
-  it("todos os papéis: 11 passos, na ordem certa", () => {
-    expect(ids({ roles: roles("seller", "supervisor", "configurator", "developer") })).toEqual(["menu", "pipeline", "search", "drag", "open", "newDeal", "relatorios", "configuracoes", "ia", "profile", "theme"]);
+  it("todos os papéis: 12 passos, na ordem certa", () => {
+    expect(ids({ roles: roles("seller", "supervisor", "configurator", "developer") })).toEqual(["menu", "pipeline", "search", "drag", "open", "newDeal", "dashboard", "relatorios", "configuracoes", "ia", "profile", "theme"]);
   });
   it("pula passos cujo alvo não está na tela (ex.: coluna sem cards)", () => {
     const has = (selector) => !selector.includes('"card"');

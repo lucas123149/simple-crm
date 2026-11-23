@@ -16,6 +16,12 @@ export function visibleNav(roles) {
   return NAV_ITEMS.filter((item) => item.role === null || roles?.[item.role]);
 }
 
+/** Página inicial: o Painel para quem tem acesso a ele (mesma checagem do menu e da rota); os demais, o Funil. */
+export function homePath(roles) {
+  const dashboard = NAV_ITEMS.find((item) => item.to === "/dashboard");
+  return dashboard && roles?.[dashboard.role] ? dashboard.to : "/funil";
+}
+
 export function roleFor(pathname) {
   return NAV_ITEMS.find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))?.role ?? null;
 }

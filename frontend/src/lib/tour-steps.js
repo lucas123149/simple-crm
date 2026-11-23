@@ -9,6 +9,7 @@ export const STEP_DEFS = [
   { id: "drag", target: "card", role: "seller", mobileText: true, side: "right" },
   { id: "open", target: "card", side: "right" },
   { id: "newDeal", target: "new-deal", role: "seller", side: "bottom" },
+  { id: "dashboard", target: "nav-dashboard", role: "supervisor", side: "right" },
   { id: "relatorios", target: "nav-relatorios", role: "supervisor", side: "right" },
   { id: "configuracoes", target: "nav-configuracoes", role: "configurator", side: "right" },
   { id: "ia", target: "nav-ia", role: "developer", side: "right" },

@@ -27,5 +27,5 @@ export default defineConfig({
     watch: process.env.CHOKIDAR_USEPOLLING ? { usePolling: true, interval: 1000 } : undefined,
   },
   preview: { port: 5173, proxy, allowedHosts },
-  test: { environment: "jsdom" },
+  test: { environment: "jsdom", testTimeout: 20_000 }, // os testes de i18n leem muitos arquivos e passam de 5 s em máquina carregada
 });
