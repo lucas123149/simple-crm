@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { LanguageRadioItems } from "@/components/language-menu";
-import { Logo, LogoMark } from "@/components/logo";
+import { LogoMark } from "@/components/logo";
 import { UserAvatar } from "@/components/user-avatar";
 import {
   DropdownMenu,
@@ -66,11 +66,11 @@ function UserMenu() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size="lg" data-tour="user-menu" tooltip={me.name} className="data-[state=open]:bg-sidebar-accent">
               <UserAvatar me={me} className="size-8 rounded-lg" />
-              <div className="grid flex-1 text-left text-sm leading-tight">
+              <div className="grid flex-1 text-left text-sm leading-tight transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0">
                 <span className="truncate font-medium">{me.name}</span>
                 <span className="truncate text-xs text-muted-foreground">{roleSummary(me.roles, t)}</span>
               </div>
-              <ChevronsUpDown className="ml-auto" />
+              <ChevronsUpDown className="ml-auto transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -128,13 +128,15 @@ export function AppSidebar() {
   const { t } = useTranslation();
   const { me } = useAuth();
   const { pathname } = useLocation();
-  const { setOpenMobile, state, isMobile } = useSidebar();
+  const { setOpenMobile, isMobile } = useSidebar();
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <Link to={homePath(me.roles)} aria-label={t("shell.homeLabel", { appName: brand.name })} className="flex h-10 items-center px-2 coarse:min-h-11" onClick={() => setOpenMobile(false)}>
-          {state === "collapsed" ? <LogoMark className="size-7" /> : <Logo />}
+      <SidebarHeader className="border-b border-sidebar-border/70 pb-3">
+        {/* Mesma marca aberta ou recolhida: o ícone só desliza com a largura e o nome some com fade e clip (mesma duração e easing da sidebar). */}
+        <Link to={homePath(me.roles)} aria-label={t("shell.homeLabel", { appName: brand.name })} className="group/logo flex h-10 items-center overflow-hidden rounded-lg px-2 transition-[padding] duration-200 ease-linear group-data-[collapsible=icon]:px-0 coarse:min-h-11 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring" onClick={() => setOpenMobile(false)}>
+          <LogoMark className="shrink-0 transition-transform duration-200 group-hover/logo:scale-105" />
+          <span className="ml-2.5 max-w-40 truncate text-base font-semibold tracking-tight whitespace-nowrap transition-[max-width,margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0">{brand.name}</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -156,7 +158,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="border-t border-sidebar-border/70 pt-3">
         <UserMenu />
       </SidebarFooter>
       {!isMobile && <SidebarRail />}
