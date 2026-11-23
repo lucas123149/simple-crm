@@ -23,11 +23,24 @@ const Toaster = ({
       position={isMobile ? "bottom-center" : "top-center"}
       mobileOffset={{ bottom: 88, left: 12, right: 12 }}
       className="toaster group"
+      closeButton
+      toastOptions={{
+        classNames: {
+          toast: "!rounded-xl !border-l-4 !shadow-lg",
+          success: "!border-l-success",
+          error: "!border-l-destructive",
+          warning: "!border-l-warning",
+          info: "!border-l-info",
+          title: "!font-medium",
+          actionButton: "!rounded-md !bg-primary !px-3 !font-medium !text-primary-foreground coarse:!min-h-11",
+          closeButton: "coarse:!size-8",
+        },
+      }}
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
+        success: <CircleCheckIcon className="size-4 text-success" />,
+        info: <InfoIcon className="size-4 text-info" />,
+        warning: <TriangleAlertIcon className="size-4 text-warning" />,
+        error: <OctagonXIcon className="size-4 text-destructive" />,
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
       style={

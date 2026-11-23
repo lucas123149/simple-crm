@@ -1,4 +1,6 @@
 {
+  "toast": { "retry": "Intentar de nuevo", "close": "Cerrar" },
+  "confirm": { "cancel": "Cancelar", "confirm": "Confirmar" },
   "loading": "Cargando",
   "menuLabel": "Menú",
   "actions": {

@@ -2,8 +2,10 @@ import { Check, RotateCcw, SearchX, Trophy, XCircle } from "lucide-react";
 import { m } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router";
+import { useBlocker, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/confirm-provider.jsx";
+import { isRetryable, notify } from "@/lib/notify.js";
 import { DealNotes } from "@/components/funil/deal-notes";
 import { DealTimeline } from "@/components/funil/deal-timeline";
 import { DetailsFields, PipelineFormFields } from "@/components/funil/deal-fields";
@@ -149,8 +151,72 @@ export default function DealSheet() {
     setFormErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
   };
 
-  function close(force = false) {
-    if (!force && dirty && !window.confirm(t("deal.discardConfirm"))) return;
+  // Alterações não salvas: diálogo do sistema (X, Esc, clique fora, voltar do navegador e do celular, links internos).
+  // O fechamento da aba/recarga só aceita o aviso nativo do navegador (beforeunload), que não dá para personalizar.
+  const confirm = useConfirm();
+  const dirtyRef = useRef(false);
+  dirtyRef.current = dirty;
+  const allowLeave = useRef(false);
+  const asking = useRef(false);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirtyRef.current && !allowLeave.current && currentLocation.pathname !== nextLocation.pathname);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const askDiscard = () =>
+    confirm({
+      title: t("deal.unsavedTitle"),
+      description: t("deal.unsavedText"),
+      cancelLabel: t("deal.keepEditing"),
+      confirmLabel: t("deal.discard"),
+      altLabel: t("deal.saveAndClose"),
+      tone: "destructive",
+    });
+
+  useEffect(() => {
+    if (blocker.state !== "blocked" || asking.current) return;
+    asking.current = true;
+    askDiscard()
+      .then(async (answer) => {
+        if (answer === "alt") {
+          try {
+            await save();
+          } catch {
+            return blocker.reset();
+          }
+        }
+        if (answer === "cancel") return blocker.reset();
+        allowLeave.current = true;
+        blocker.proceed();
+      })
+      .finally(() => (asking.current = false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocker.state]);
+
+  async function close(force = false) {
+    if (!force && dirty) {
+      if (asking.current) return;
+      asking.current = true;
+      const answer = await askDiscard();
+      asking.current = false;
+      if (answer === "cancel") return;
+      if (answer === "alt") {
+        try {
+          await save();
+        } catch {
+          return; // erro já mostrado; continua editando
+        }
+        if (create) return; // criar já fecha sozinho
+      }
+    }
+    allowLeave.current = true;
     setOpen(false);
     // Deixa a animação de saída rodar antes de trocar a rota.
     setTimeout(() => (location.key !== "default" ? navigate(-1) : navigate(`/funil/${pipelineId}`, { replace: true })), 180);
@@ -162,7 +228,7 @@ export default function DealSheet() {
     setFormErrors(formData);
     if (Object.keys(formData).length) setTab("form");
     else if (Object.keys(fields).length) setTab("details");
-    toast.error(detail || (Object.keys(fields).length || Object.keys(formData).length ? t("errors.checkFields") : error.message));
+    notify.error(detail || (Object.keys(fields).length || Object.keys(formData).length ? t("errors.checkFields") : error.message), { retry: isRetryable(error) ? () => save().catch(() => {}) : undefined });
   }
 
   function validateLocal() {

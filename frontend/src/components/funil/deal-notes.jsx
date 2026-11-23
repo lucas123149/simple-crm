@@ -2,6 +2,7 @@ import { StickyNote, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { isRetryable, notify } from "@/lib/notify.js";
 import { UserAvatar } from "@/components/user-avatar";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -142,7 +143,7 @@ export function DealNotes({ dealId, canEdit }) {
               onClick={() => {
                 const id = deleting.id;
                 setDeleting(null);
-                remove.mutate(id, { onError: (e) => toast.error(e.message) });
+                remove.mutate(id, { onError: (e) => notify.error(e.message, { retry: isRetryable(e) ? () => remove.mutate(id) : undefined }) });
               }}
             >
               {t("notes.confirmDelete")}

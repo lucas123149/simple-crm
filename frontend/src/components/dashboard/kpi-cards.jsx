@@ -90,7 +90,7 @@ export function KpiCards({ data }) {
   return (
     <div className={GRID}>
       {KPIS.map((spec, i) => (
-        <div key={spec.key} className={cn("min-w-0 *:h-full", SPANS[i])}>
+        <div key={spec.key} className={cn("animate-crm-rise min-w-0 *:h-full", SPANS[i])} style={{ animationDelay: `${i * 45}ms`, "--rise": "6px" }}>
           <KpiCard spec={spec} kpi={data.kpis[spec.key]} series={data.series} />
         </div>
       ))}

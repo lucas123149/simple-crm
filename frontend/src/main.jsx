@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { ConfirmProvider } from "@/components/confirm-provider.jsx";
 import App from "@/App.jsx";
 import { applyBrand } from "@/config/brand.js";
 import { loadRemoteConfig } from "@/config/remote.js";
@@ -25,16 +27,26 @@ applyBrand(); // valores das VITE_* já na primeira pintura
 const [defaultLocale] = await Promise.all([loadRemoteConfig(), i18nReady]);
 await applyDefaultLocale(defaultLocale);
 
+// Roteador de dados: só ele oferece useBlocker (confirmar antes de sair de uma tela com alterações não salvas).
+const router = createBrowserRouter([
+  {
+    path: "*",
+    element: (
+      <ConfirmProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </ConfirmProvider>
+    ),
+  },
+]);
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     {/* Sem tema salvo, segue o sistema (prefers-color-scheme); o toggle grava no localStorage. */}
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="simple-crm-theme" disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </BrowserRouter>
+        <RouterProvider router={router} />
         <Suspense fallback={null}>
           <Toaster />
         </Suspense>

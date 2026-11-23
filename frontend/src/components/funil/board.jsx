@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { isRetryable, notify } from "@/lib/notify.js";
 import { missingRequired } from "@/lib/deal-form.js";
 import { BoardColumn } from "@/components/funil/board-column";
 import { DealCardView } from "@/components/funil/deal-card";
@@ -68,8 +68,9 @@ export default function Board({ pipeline, deals, tagColors, canMove, onOpenDeal,
         onError: (error) => {
           setFlashId(deal.id);
           setTimeout(() => setFlashId(null), 1200);
-          toast.error(error.message, {
+          notify.error(error.message, {
             duration: 9000,
+            retry: isRetryable(error) ? () => move.mutate({ id: deal.id, stage }) : undefined,
             action: error.status === 400 ? { label: t("dnd.openForm"), onClick: () => onOpenDeal(deal.id, "form", missingRequired(pipeline.form_fields, deal.form_data)[0]) } : undefined,
           });
         },
