@@ -199,11 +199,27 @@ Sugestão para o front: um campo com DDI (padrão +55) que monta `+<DDI><número
 Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
 **S** = Supervisor; **C** = Configurador; **D** = Desenvolvedor.
 
+### Documentação da API
+
+| Rota | O que é | Login |
+|---|---|---|
+| `/api/docs/` | Swagger UI (drf-spectacular) | **público**: 200 sem cookie e sem token |
+| `/api/schema/` | OpenAPI 3 (`application/vnd.oai.openapi`, YAML; `?format=json` para JSON) | **público**: 200 sem cookie e sem token |
+
+- Não há Redoc. O front pega o caminho em `GET /config/` (`api_docs_url`) em vez de fixar.
+- Pelo proxy do front (`:5180/api/docs/`) funciona igual: a página busca o schema em
+  `/api/schema/` (caminho na mesma origem, também repassado pelo proxy).
+- Os arquivos do Swagger UI (JS/CSS) vêm do CDN jsDelivr (`swagger-ui-dist@latest`):
+  sem internet, a página abre em branco.
+- Os endpoints listados exigem login normalmente. No "Try it out", com sessão aberta
+  no mesmo domínio, as chamadas usam o cookie (escritas exigem CSRF); integrações usam
+  `Authorization: Token ...` em "Authorize".
+
 ### Conta e perfil
 
 | Método | Rota | Papel | Uso |
 |---|---|---|---|
-| GET | `/config/` | público | marca do app (nome, logo, cor, moeda, idioma, rodapé do login), `public_leads_enabled`, `stale_days` |
+| GET | `/config/` | público | marca do app (nome, logo, cor, moeda, idioma, rodapé do login), `public_leads_enabled`, `stale_days`, `api_docs_url` |
 | GET | `/auth/csrf/` | público | cookie `csrftoken` |
 | POST | `/auth/login/` | público | login por sessão |
 | POST | `/auth/logout/` | público | logout |
@@ -243,12 +259,16 @@ Legenda de papel: **logado** = qualquer usuário autenticado; **V** = Vendedor;
   "default_locale": "pt-BR",
   "login_footer": "",
   "public_leads_enabled": false,
-  "stale_days": 14
+  "stale_days": 14,
+  "api_docs_url": "/api/docs/"
 }
 // public_leads_enabled: PUBLIC_LEADS_ENABLED do .env (padrão false). Desligado, os
 // endpoints /public/... respondem 403 (veja "Campanhas e captura pública").
 // stale_days: CRM_STALE_DAYS do .env (padrão 14, mínimo 1). O front marca como "parado" o
 // negócio aberto com updated_at mais antigo que isso (o cálculo fica no front).
+// api_docs_url: caminho do Swagger UI na mesma origem. Abra em nova aba (ex.:
+// window.open(api_docs_url, "_blank")). Funciona direto no Django (:8100) e pelo proxy do
+// front (:5180), que já repassa /api/. Veja "Documentação da API" logo abaixo.
 // Valores vêm das variáveis BRAND_* do .env (veja .env.example). logo_url null = use o
 // logo padrão do front; brand_color é sempre hex válido e currency sempre ISO 4217
 // (valor inválido no .env volta para o padrão). default_locale é a sugestão de idioma

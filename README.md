@@ -361,7 +361,9 @@ no repositório porque a imagem não tem gettext).
 
 Integrações usam o header `Authorization: Token <token>` (papel Desenvolvedor); o front
 React usa sessão + CSRF (veja [Permissões](#permissões-papéis)). A documentação
-interativa fica em `/api/docs/`, e o contrato completo para o front, com exemplos de
+interativa (Swagger UI) fica em `/api/docs/` e o OpenAPI em `/api/schema/`, ambos públicos
+(sem login; o Swagger carrega os arquivos do CDN jsDelivr). O front lê o caminho em
+`api_docs_url` do `GET /api/v1/config/`. O contrato completo para o front, com exemplos de
 request/response e erros, em [`docs/frontend-contract.md`](docs/frontend-contract.md).
 
 | Recurso | Rota | Filtros |
@@ -384,7 +386,7 @@ request/response e erros, em [`docs/frontend-contract.md`](docs/frontend-contrac
 | Visita e lead (públicos) | `POST /api/v1/public/campaigns/{code}/visit/`, `POST /api/v1/public/leads/` | |
 | Webhooks e entregas | `/api/v1/webhooks/`, `/api/v1/webhook-deliveries/` (+ `{id}/resend/`) | `endpoint`, `success` |
 | Usuários (responsável, supervisor) | `GET /api/v1/users/`, `PATCH /api/v1/users/{id}/` | |
-| Marca do app (público) | `GET /api/v1/config/` | |
+| Marca do app e `api_docs_url` (público) | `GET /api/v1/config/` | |
 | Sessão do front | `GET auth/csrf/`, `POST auth/login/`, `POST auth/logout/` | |
 | Usuário logado e perfil | `/api/v1/me/` (GET/PATCH), `me/avatar/`, `me/email/`, `me/password/`, `me/token/`, `me/saved-views/` | |
 | Entrada de mensagens | `POST /api/v1/inbound/messages/` | |

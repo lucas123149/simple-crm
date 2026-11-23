@@ -8,6 +8,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout, password_validation, update_session_auth_hash
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.middleware.csrf import get_token
+from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -156,6 +157,7 @@ class ConfigView(APIView):
                 "login_footer": serializers.CharField(),
                 "public_leads_enabled": serializers.BooleanField(help_text="POST /public/leads/ e visitas ligados"),
                 "stale_days": serializers.IntegerField(help_text="Dias sem atualização para marcar negócio parado"),
+                "api_docs_url": serializers.CharField(help_text="Swagger UI da API, caminho na mesma origem (ex.: /api/docs/)"),
             },
         )
     )
@@ -165,6 +167,7 @@ class ConfigView(APIView):
                 **get_brand(request),
                 "public_leads_enabled": settings.PUBLIC_LEADS_ENABLED,
                 "stale_days": settings.CRM_STALE_DAYS,
+                "api_docs_url": reverse("api-docs"),
             }
         )
 

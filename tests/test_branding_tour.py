@@ -17,8 +17,16 @@ def test_config_is_public_with_defaults(settings):
     assert resp.json() == {
         "app_name": "simple-crm", "logo_url": None, "brand_color": "#4F46E5", "currency": "BRL",
         "default_locale": "pt-BR", "login_footer": "", "public_leads_enabled": False,
-        "stale_days": 14,
+        "stale_days": 14, "api_docs_url": "/api/docs/",
     }
+
+
+def test_api_docs_url_opens_the_public_swagger_ui(client):
+    url = APIClient().get("/api/v1/config/").json()["api_docs_url"]
+    assert url == "/api/docs/"
+    page = client.get(url)  # sem login
+    assert page.status_code == 200 and 'url: "/api/schema/"' in page.content.decode()
+    assert client.get("/api/schema/").status_code == 200
 
 
 def test_config_from_settings_and_invalid_values_fall_back(settings):
