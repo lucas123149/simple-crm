@@ -3,6 +3,13 @@
   "description": "Developer features: the API token and, soon, AI.",
   "soon": "Coming soon",
   "copyFailed": "Couldn't copy.",
+  "docs": {
+    "title": "API documentation",
+    "description": "See every endpoint, parameter and response of the CRM API in Swagger and try the calls.",
+    "open": "API documentation",
+    "newTab": "(opens in a new tab)",
+    "hint": "The documentation page is public. To call the endpoints use the token above (Authorization header)."
+  },
   "ai": {
     "title": "AI assistant",
     "description": "Conversation summaries, next-step suggestions and assisted replies inside the pipeline.",

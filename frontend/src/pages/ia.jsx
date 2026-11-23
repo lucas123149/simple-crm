@@ -1,4 +1,4 @@
-import { AlertCircle, Check, Copy, KeyRound, ShieldAlert, Sparkles, Terminal } from "lucide-react";
+import { AlertCircle, BookOpen, Check, Copy, ExternalLink, KeyRound, ShieldAlert, Sparkles, Terminal } from "lucide-react";
 import i18n from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { app } from "@/config/app.js";
 import { formatDateTime } from "@/lib/format.js";
 import { useApiToken, useCreateToken, useRevokeToken } from "@/lib/token-queries.js";
 
@@ -206,6 +207,35 @@ function TokenCard() {
   );
 }
 
+function DocsCard() {
+  const { t } = useTranslation("ia");
+  if (!app.apiDocsUrl) return null; // o servidor não informou a documentação: sem botão
+  return (
+    <section aria-labelledby="docs-title" className="rounded-xl border bg-card p-5">
+      <div className="flex items-start gap-3">
+        <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
+          <BookOpen className="size-5" aria-hidden="true" />
+        </div>
+        <div className="min-w-0">
+          <h3 id="docs-title" className="text-base font-semibold">{t("docs.title")}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{t("docs.description")}</p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-col gap-1.5">
+        <Button asChild variant="outline" className="w-full sm:w-fit coarse:min-h-11">
+          <a href={app.apiDocsUrl} target="_blank" rel="noopener noreferrer">
+            <BookOpen />
+            {t("docs.open")}
+            <ExternalLink className="opacity-60" aria-hidden="true" />
+            <span className="sr-only">{t("docs.newTab")}</span>
+          </a>
+        </Button>
+        <p className="text-xs text-muted-foreground">{t("docs.hint")}</p>
+      </div>
+    </section>
+  );
+}
+
 export default function IaPage() {
   const { t } = useTranslation("ia");
   return (
@@ -216,6 +246,7 @@ export default function IaPage() {
       </div>
       <AiCard />
       <TokenCard />
+      <DocsCard />
     </div>
   );
 }

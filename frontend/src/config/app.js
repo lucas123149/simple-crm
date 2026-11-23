@@ -14,5 +14,7 @@ export const app = {
   publicLeads: false,
   /** `stale_days` do /config/ (CRM_STALE_DAYS): depois de quantos dias sem mexer o card vira "parado". */
   staleDays: 14,
+  /** `api_docs_url` do /config/ (Swagger UI): vazio = sem botão de documentação. Relativo resolve na origem atual. */
+  apiDocsUrl: "",
   avatarMaxMb: Number.isFinite(avatarMb) && avatarMb > 0 ? avatarMb : 2,
 };

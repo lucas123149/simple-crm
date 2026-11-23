@@ -3,6 +3,13 @@
   "description": "Recursos para desarrolladores: el token de API y, pronto, la IA.",
   "soon": "Próximamente",
   "copyFailed": "No se pudo copiar.",
+  "docs": {
+    "title": "Documentación de la API",
+    "description": "Consulta todos los endpoints, parámetros y respuestas de la API del CRM en Swagger y prueba las llamadas.",
+    "open": "Documentación de la API",
+    "newTab": "(se abre en una pestaña nueva)",
+    "hint": "La página de documentación es pública. Para llamar a los endpoints usa el token de arriba (cabecera Authorization)."
+  },
   "ai": {
     "title": "Asistente de IA",
     "description": "Resúmenes de conversaciones, sugerencias de próximos pasos y respuestas asistidas dentro del embudo.",

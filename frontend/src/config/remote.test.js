@@ -3,10 +3,11 @@ import { app } from "@/config/app.js";
 import { brand } from "@/config/brand.js";
 import { applyRemoteConfig, loadRemoteConfig } from "./remote.js";
 
-const original = { ...brand, currency: app.currency, publicLeads: app.publicLeads, staleDays: app.staleDays };
+const original = { ...brand, currency: app.currency, publicLeads: app.publicLeads, staleDays: app.staleDays, apiDocsUrl: app.apiDocsUrl };
 beforeEach(() => {
   app.publicLeads = original.publicLeads;
   app.staleDays = original.staleDays;
+  app.apiDocsUrl = original.apiDocsUrl;
   Object.assign(brand, original);
   app.currency = original.currency;
 });
@@ -29,6 +30,20 @@ describe("configuração do servidor", () => {
     expect([app.publicLeads, app.staleDays]).toEqual([false, 7]);
     applyRemoteConfig({ stale_days: "x" });
     expect(app.staleDays).toBe(7);
+  });
+
+  it("lê o endereço da documentação da API e esconde se vier vazio ou inseguro", () => {
+    applyRemoteConfig({ api_docs_url: "/api/docs/" });
+    expect(app.apiDocsUrl).toBe("/api/docs/");
+    applyRemoteConfig({ api_docs_url: "https://docs.exemplo.com/api" });
+    expect(app.apiDocsUrl).toBe("https://docs.exemplo.com/api");
+    applyRemoteConfig({ api_docs_url: "" });
+    expect(app.apiDocsUrl).toBe("");
+    applyRemoteConfig({ api_docs_url: "/api/docs/" });
+    applyRemoteConfig({});
+    expect(app.apiDocsUrl).toBe("");
+    applyRemoteConfig({ api_docs_url: "javascript:alert(1)" });
+    expect(app.apiDocsUrl).toBe("");
   });
 
   it("ignora valores inválidos e mantém os anteriores", () => {
