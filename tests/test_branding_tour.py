@@ -29,6 +29,13 @@ def test_api_docs_url_opens_the_public_swagger_ui(client):
     assert client.get("/api/schema/").status_code == 200
 
 
+def test_public_schema_matches_the_logged_in_one(client, admin_client):
+    """O schema sem login não pode perder operações (ex.: /activities/ caía para "No response body")."""
+    anon = client.get("/api/schema/?format=json").json()
+    assert "Activity" in anon["components"]["schemas"]
+    assert anon == admin_client.get("/api/schema/?format=json").json()
+
+
 def test_config_from_settings_and_invalid_values_fall_back(settings):
     settings.BRAND = {
         "app_name": "TurboCRM", "logo_url": "https://exemplo.com/logo.svg", "brand_color": "#FF6600",

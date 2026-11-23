@@ -369,7 +369,7 @@ class ActivityViewSet(
     def get_queryset(self):
         qs = Activity.objects.all()
         if not sees_all_deals(self.request.user):
-            qs = qs.filter(Q(deal__isnull=True) | Q(deal__owner=self.request.user))
+            qs = qs.filter(Q(deal__isnull=True) | Q(deal__in=visible_deals(Deal.objects.all(), self.request.user)))
         for field in ("contact", "deal"):
             if value := self.request.query_params.get(field):
                 qs = qs.filter(**{f"{field}_id": value})

@@ -36,6 +36,8 @@ def sees_all_deals(user):
 
 def visible_deals(qs, user):
     """`qs` pode ser um manager (Deal.objects, contact.deals): sempre devolve um QuerySet."""
+    if not user.is_authenticated:  # só acontece ao gerar o schema público (/api/schema/)
+        return qs.none()
     return qs.all() if sees_all_deals(user) else qs.filter(owner=user)
 
 
