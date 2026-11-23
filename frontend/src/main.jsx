@@ -8,6 +8,7 @@ import { applyBrand } from "@/config/brand.js";
 import { loadRemoteConfig } from "@/config/remote.js";
 import { applyDefaultLocale, i18nReady } from "@/i18n/index.js";
 import { AuthProvider } from "@/lib/auth.jsx";
+import { trackScrolling } from "@/lib/scrollbars.js";
 import { trackVisualViewport } from "@/lib/viewport.js";
 import "@/index.css";
 
@@ -18,6 +19,7 @@ const queryClient = new QueryClient({
 });
 
 trackVisualViewport();
+trackScrolling();
 applyBrand(); // valores das VITE_* já na primeira pintura
 // Marca do servidor e textos do idioma ativo carregam antes da primeira tela (sem piscar).
 const [defaultLocale] = await Promise.all([loadRemoteConfig(), i18nReady]);
