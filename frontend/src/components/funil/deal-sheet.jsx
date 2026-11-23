@@ -2,9 +2,10 @@ import { Check, RotateCcw, SearchX, Trophy, XCircle } from "lucide-react";
 import { m } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useBlocker, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/confirm-provider.jsx";
+import { useLeaveGuard } from "@/lib/leave-guard.js";
 import { isRetryable, notify } from "@/lib/notify.js";
 import { DealNotes } from "@/components/funil/deal-notes";
 import { DealTimeline } from "@/components/funil/deal-timeline";
@@ -158,7 +159,6 @@ export default function DealSheet() {
   dirtyRef.current = dirty;
   const allowLeave = useRef(false);
   const asking = useRef(false);
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirtyRef.current && !allowLeave.current && currentLocation.pathname !== nextLocation.pathname);
 
   useEffect(() => {
     if (!dirty) return;
@@ -180,25 +180,29 @@ export default function DealSheet() {
       tone: "destructive",
     });
 
-  useEffect(() => {
-    if (blocker.state !== "blocked" || asking.current) return;
-    asking.current = true;
-    askDiscard()
-      .then(async (answer) => {
+  // Voltar do navegador / gesto de voltar do celular: mesmo diálogo (a rota do modal é a mesma, então só o popstate escapa do X).
+  useLeaveGuard({
+    shouldBlock: () => dirtyRef.current && !allowLeave.current,
+    ask: async () => {
+      if (asking.current) return false;
+      asking.current = true;
+      try {
+        const answer = await askDiscard();
         if (answer === "alt") {
           try {
             await save();
           } catch {
-            return blocker.reset();
+            return false;
           }
         }
-        if (answer === "cancel") return blocker.reset();
+        if (answer === "cancel") return false;
         allowLeave.current = true;
-        blocker.proceed();
-      })
-      .finally(() => (asking.current = false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [blocker.state]);
+        return true;
+      } finally {
+        asking.current = false;
+      }
+    },
+  });
 
   async function close(force = false) {
     if (!force && dirty) {
