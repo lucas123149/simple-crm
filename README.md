@@ -1,440 +1,330 @@
 # simple-crm
 
-CRM simples e open source feito em Django, rodando em Docker. Funil de vendas em
-kanban, negócios com origem, valores e formulário personalizado por funil, ganho/perda
-com motivo, relatórios com exportação CSV, API REST com token e webhooks assinados com
-fila e nova tentativa automática. Tudo é configurado pela própria interface, sem
-precisar do admin do Django.
+**English** | [Português (Brasil)](README.pt-BR.md)
 
-Também tem um endpoint de entrada de mensagens pensado para integrar com o
-[simple-whatsapp-api](#contrato-com-o-simple-whatsapp-api) (projeto separado, ainda
-não integrado).
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django 5.2](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
-**Stack:** Python 3.12 · Django 5.2 · Django REST Framework · drf-spectacular ·
-Postgres 16 · gunicorn · Docker Compose. Interface em React (Vite) no container `frontend`.
+A small open-source CRM that runs in Docker. You get a kanban sales pipeline, deals with a source, values, and a form that is unique to each pipeline, win/loss with a reason, filterable reports with CSV export, a token-authenticated REST API, and signed outbound webhooks with a retry queue. Day-to-day setup happens in the app itself — you should not need the Django admin for that.
 
-## Arquitetura
+There is also an inbound message endpoint meant to work with [simple-whatsapp-api](#contract-with-simple-whatsapp-api) (a separate project, not integrated yet).
+
+**Stack:** Python 3.12 · Django 5.2 · Django REST Framework · drf-spectacular · Postgres 16 · gunicorn · Docker Compose. The UI is a React (Vite) app in the `frontend` container.
+
+## Architecture
 
 ```
-navegador ─► frontend :5180  (React; nginx com proxy de /api e /media para o web)
-navegador ─► web      :8100  (Django: API /api/v1/, /admin, /contas; "/" redireciona ao front)
-             worker          (fila de webhooks)        db (Postgres 16)
+browser ─► frontend :5180  (React; nginx proxies /api and /media to web)
+browser ─► web      :8100  (Django: /api/v1/, /admin, /contas; "/" redirects to the UI)
+             worker          (webhook queue)        db (Postgres 16)
 ```
 
-- **Django (`web`)** é só o backend: API REST em `/api/v1/` (OpenAPI em `/api/schema/`,
-  Swagger em `/api/docs/`), `/admin/`, `/contas/` (login, logout e reset de senha do
-  Django) e `/media/`. As telas antigas em templates foram removidas; `/` redireciona
-  para `FRONTEND_URL`.
-- **React (`frontend`)** é a interface: fala com a API pela mesma origem (proxy), com
-  **sessão + CSRF**, seguindo o contrato em
-  [`docs/frontend-contract.md`](docs/frontend-contract.md).
-- Tokens de API são para **integrações** (papel Desenvolvedor); o front usa a sessão.
+- **Django (`web`)** is the backend only: the REST API at `/api/v1/` (OpenAPI at `/api/schema/`, Swagger at `/api/docs/`), `/admin/`, `/contas/` (Django login, logout, and password reset), and `/media/`. The old server-rendered screens are gone; `/` redirects to `FRONTEND_URL`.
+- **React (`frontend`)** is the UI. It talks to the API on the same origin (via the proxy), using a **session and CSRF**, as described in [`docs/frontend-contract.md`](docs/frontend-contract.md).
+- API tokens are for **integrations** (Developer role). The UI uses the session.
 
-## Recursos
+## Features
 
-- **Kanban por funil:** arraste os negócios entre etapas, filtre por tag e busque por
-  negócio, contato ou telefone. O kanban mostra os negócios em andamento.
-- **Negócio em modal:** clicar num card abre um modal com todos os detalhes, sem sair do
-  kanban: edição dos campos, formulário do funil, tags, linha do tempo com notas e as
-  ações de ganho/perda.
-- **Campos do negócio:** título, contato, etapa, **origem** (Instagram, indicação...),
-  **telefone principal**, **e-mail principal**, **valor da venda**, **valor recorrente
-  (mensal)**, responsável, tags e as respostas do formulário do funil.
-- **Ganho e perda são ações, não etapas:** cada etapa diz se *permite ganho* e/ou
-  *permite perda*. Os botões **Ganhar**/**Perder** só aparecem quando a etapa atual
-  permite; a perda pede motivo. O negócio guarda status (em andamento, ganho, perdido),
-  data de fechamento e motivo, e pode ser reaberto.
-- **Formulário padrão por funil:** campos de texto, número, data, seleção ou sim/não,
-  obrigatórios ou não. Os obrigatórios precisam estar preenchidos para salvar, mover ou
-  ganhar o negócio, na tela e na API.
-- **Configurações pela interface** (papel Configurador): funis, etapas (criar,
-  renomear, reordenar, excluir), formulário do funil, tags, origens, webhooks e e-mail (SMTP).
-- **Relatórios:** filtros por status, funil, etapa, tag, origem e período, totais e
-  exportação completa em CSV.
-- **Meu perfil:** cada usuário edita o próprio nome, foto, e-mail e senha. A foto aparece
-  nos cards e no negócio (responsável).
-- **Contatos** com telefone E.164, tags e linha do tempo.
-- **API REST** em `/api/v1/` com token; OpenAPI em `/api/schema/` e Swagger em `/api/docs/`.
-- **Webhooks de saída** com assinatura HMAC-SHA256, fila no banco, nova tentativa com
-  intervalo crescente e reenvio manual.
-- **Entrada de mensagens** idempotente em `/api/v1/inbound/messages/`.
+- **Kanban per pipeline:** drag deals between stages, filter by tag, and search by deal, contact, or phone. The board shows open deals.
+- **Deal modal:** clicking a card opens every detail without leaving the board — fields, the pipeline form, tags, a timeline with notes, and win/loss actions.
+- **Deal fields:** title, contact, stage, **source** (Instagram, referral, and so on), **primary phone**, **primary email**, **sale value**, **recurring (monthly) value**, owner, tags, and the pipeline form answers.
+- **Winning and losing are actions, not stages:** each stage can *allow a win* and/or *allow a loss*. The **Win**/**Lose** buttons appear only when the current stage allows it; a loss requires a reason. The deal stores a status (open, won, lost), a close date, and a reason, and it can be reopened.
+- **Default form per pipeline:** text, number, date, select, or yes/no fields, required or optional. Required fields must be filled in before you can save, move, or win a deal — both in the UI and in the API.
+- **Settings in the UI** (Configurator role): pipelines, stages (create, rename, reorder, delete), the pipeline form, tags, sources, webhooks, and email (SMTP).
+- **Reports:** filter by status, pipeline, stage, tag, source, and date range, with totals and a full CSV export.
+- **Profile:** each user can edit their own name, photo, email, and password. The photo shows up on cards and on the deal (owner).
+- **Contacts** with E.164 phone numbers, tags, and a timeline.
+- **REST API** at `/api/v1/` with token auth; OpenAPI at `/api/schema/` and Swagger at `/api/docs/`.
+- **Outbound webhooks** signed with HMAC-SHA256, queued in the database, retried with exponential backoff, and available for manual resend.
+- **Inbound messages** at `/api/v1/inbound/messages/`, idempotent.
 
-## Subindo com Docker
+## Running with Docker
 
-Pré-requisito: Docker com Compose v2.24 ou mais novo.
+You need Docker with Compose v2.24 or newer.
 
 ```bash
-git clone <url-do-repositório> simple-crm
+git clone https://github.com/lucas123149/simple-crm.git
 cd simple-crm
-cp .env.example .env        # edite DJANGO_SECRET_KEY e POSTGRES_PASSWORD
+cp .env.example .env        # set DJANGO_SECRET_KEY and POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
-Acesse <http://localhost:5180> (front React; porta `FRONTEND_PORT`). Em
-<http://localhost:8100> (porta `WEB_PORT`) ficam a API, o admin e o login do Django; a
-raiz redireciona para o front (`FRONTEND_URL`). As migrações rodam
-sozinhas quando o container `web` sobe. O compose sobe quatro serviços:
+Open <http://localhost:5180> for the React UI (`FRONTEND_PORT`). <http://localhost:8100> (`WEB_PORT`) serves the API, the Django admin, and Django login; the site root redirects to the UI (`FRONTEND_URL`). Migrations run when the `web` container starts. Compose starts four services:
 
-| Serviço | O que faz |
+| Service | Role |
 |---|---|
-| `db` | Postgres 16 (volume `pgdata`; a porta não é publicada no host) |
-| `web` | app Django com gunicorn (fotos de perfil no volume `media`) |
-| `worker` | envia a fila de webhooks (`python manage.py webhook_worker`) |
-| `frontend` | build do React servido por nginx, com proxy de `/api` e `/media` para o `web` |
+| `db` | Postgres 16 (`pgdata` volume; the port is not published on the host) |
+| `web` | Django app with gunicorn (profile photos live on the `media` volume) |
+| `worker` | delivers the webhook queue (`python manage.py webhook_worker`) |
+| `frontend` | production React build served by nginx, with `/api` and `/media` proxied to `web` |
 
-A imagem de produção (`target: prod`) não leva as dependências de teste.
+The production image (`target: prod`) does not include test dependencies.
 
-### Front React em desenvolvimento
+### React frontend in development
 
-Vite com hot reload dentro do container, com o código de `frontend/` montado do host
-(o `node_modules` fica num volume do container):
+Vite with hot reload inside a container, with `frontend/` mounted from the host (`node_modules` stays in a container volume):
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build frontend
-# volta para o build de produção: docker compose up -d frontend
+# back to the production build: docker compose up -d frontend
 ```
 
-Ou direto no host (Node 24): `cd frontend && npm ci && npm run dev` (proxy para
-`http://localhost:8100`). Testes do front: `npm test`. Detalhes em
-[`docs/frontend-contract.md`](docs/frontend-contract.md).
+Or on the host (Node 24): `cd frontend && npm ci && npm run dev` (proxies to `http://localhost:8100`). Frontend tests: `npm test`. See [`docs/frontend-contract.md`](docs/frontend-contract.md) for details.
 
-### Criar usuário administrador
+### Create an admin user
 
 ```bash
 docker compose exec web python manage.py createsuperuser
 ```
 
-### Dados de exemplo (opcional)
+### Sample data (optional)
 
 ```bash
 docker compose exec web python manage.py seed_demo
 ```
 
-Cria o funil **Vendas** (Novo, Contato, Proposta; ganho só em Proposta, perda em todas),
-com formulário (**Cidade da instalação**, obrigatório, e **Plano de interesse**, opcional),
-tags, origens e contatos/negócios **fictícios**.
+Creates the **Vendas** pipeline (Novo, Contato, Proposta; winning is allowed only on Proposta, losing on every stage), a form (**Cidade da instalação**, required, and **Plano de interesse**, optional), tags, sources, and fictional contacts and deals. Labels are created in Portuguese.
 
-Pode rodar de novo sem medo: se o funil **Vendas** já existir, o comando não cria nem
-altera negócios, contatos ou etapas. Só adiciona o campo obrigatório **Cidade da
-instalação** quando o funil ainda não tem nenhum campo obrigatório (para testar o bloqueio
-ao mover sem preencher). Os negócios existentes ficam sem essa resposta até alguém
-preencher.
+The command is safe to run again: if **Vendas** already exists, it does not create or change deals, contacts, or stages. It only adds the required **Cidade da instalação** field when the pipeline still has no required fields (so you can try the block on moving a deal with the form incomplete). Existing deals stay without that answer until someone fills it in.
 
-### Gerar token da API
+### Create an API token
 
 ```bash
-docker compose exec web python manage.py drf_create_token <usuario>
+docker compose exec web python manage.py drf_create_token <username>
 ```
 
-### Acesso pela rede ou por domínio
+### Access from the network or a domain
 
-Inclua o host em `DJANGO_ALLOWED_HOSTS` e a origem completa (esquema + host + porta) em
-`DJANGO_CSRF_TRUSTED_ORIGINS`, por exemplo:
+Add the host to `DJANGO_ALLOWED_HOSTS` and the full origin (scheme + host + port) to `DJANGO_CSRF_TRUSTED_ORIGINS`, for example:
 
 ```env
 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,192.168.0.10
 DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8100,http://192.168.0.10:8100,http://192.168.0.10:5180
 ```
 
-Depois rode `docker compose up -d` de novo para aplicar.
+Then run `docker compose up -d` again so the change takes effect.
 
-## Configuração (.env)
+## Configuration (.env)
 
-| Variável | Padrão | Descrição |
+Copy `.env.example` to `.env` and adjust. Never commit `.env`.
+
+| Variable | Default | Description |
 |---|---|---|
-| `DJANGO_SECRET_KEY` | — | obrigatória |
-| `DJANGO_DEBUG` | `0` | `1` só em desenvolvimento |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | hosts aceitos, separados por vírgula |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | vazio | origens para login/formulários fora de localhost |
-| `WEB_PORT` | `8100` | porta do Django (API, admin, login/reset de senha) no host |
-| `FRONTEND_URL` | `http://localhost:5180` | endereço do front no navegador: destino de `/` e do fim do login/logout em `/contas/` |
-| `FRONTEND_PORT` | `5180` | porta do front React no host (5180 para não colidir com o Vite do HUB, na 5173) |
-| `FRONTEND_ALLOWED_HOSTS` | `localhost,127.0.0.1` | só no modo dev do front: hosts aceitos pelo Vite |
-| `POSTGRES_DB`/`POSTGRES_USER`/`POSTGRES_PASSWORD` | `simplecrm` | banco |
-| `WEBHOOK_TIMEOUT` | `5` | timeout por tentativa de entrega, em segundos |
-| `WEBHOOK_MAX_ATTEMPTS` | `6` | tentativas no total antes de desistir |
-| `WEBHOOK_RETRY_BASE_SECONDS` | `30` | intervalo base do backoff (30 s, 1 min, 2 min, 4 min...) |
-| `WEBHOOKS_SYNC` | `0` | `1` faz a primeira tentativa na própria requisição (testes/depuração) |
-| `AVATAR_MAX_MB` | `2` | tamanho máximo da foto de perfil |
-| `BRAND_APP_NAME` | `simple-crm` | nome do app exibido pelo front (`GET /api/v1/config/`) |
-| `BRAND_LOGO_URL` | vazio | URL do logo (vazio = logo padrão do front) |
-| `BRAND_COLOR` | `#4F46E5` | cor principal em hex |
-| `BRAND_CURRENCY` | `BRL` | moeda ISO 4217 |
-| `BRAND_DEFAULT_LOCALE` | `pt-BR` | idioma sugerido ao front (`pt-BR`, `en`, `es`) |
-| `BRAND_LOGIN_FOOTER` | vazio | texto no rodapé da tela de login |
-| `EMAIL_HOST`/`EMAIL_PORT` | vazio / `587` | SMTP de reserva, usado enquanto Configurações › E-mail não estiver habilitada (vazio = console) |
-| `EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` | vazio | usuário e senha do SMTP de reserva |
-| `EMAIL_USE_TLS`/`EMAIL_USE_SSL` | `1` / `0` | STARTTLS (587) ou SSL direto (465) |
-| `EMAIL_TIMEOUT` | `10` | timeout do SMTP, em segundos |
-| `DEFAULT_FROM_EMAIL` | `simple-crm <no-reply@localhost>` | remetente do SMTP de reserva |
-| `EMAIL_ENCRYPTION_KEY` | vazio | chave para cifrar a senha SMTP salva no banco (vazio = derivada do `DJANGO_SECRET_KEY`) |
-| `MAILPIT_UI_PORT` | `8025` | porta da interface do mailpit (profile `mail`) |
-| `CRM_STALE_DAYS` | `14` | dias sem atualização para o front marcar negócio "parado" (`/api/v1/config/`) |
-| `PUBLIC_LEADS_ENABLED` | `0` | liga `POST /api/v1/public/leads/` e as visitas de campanha (sem login) |
-| `PUBLIC_THROTTLE_RATE` | `20/min` | limite por IP nos endpoints públicos |
-| `API_NUM_PROXIES` | `0` | proxies na frente do Django que acrescentam `X-Forwarded-For` (atrás do nginx do front: `1`) |
-| `CAMPAIGN_VISIT_SALT` | vazio | salt do hash de visitas (vazio = derivado do `DJANGO_SECRET_KEY`) |
-| `CACHE_DIR` | pasta temporária | cache em arquivo (contadores do limite por IP, divididos entre os workers) |
+| `DJANGO_SECRET_KEY` | — | required |
+| `DJANGO_DEBUG` | `0` | set `1` only in development |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | accepted hosts, comma-separated |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | origins for login/forms when you are not on localhost |
+| `WEB_PORT` | `8100` | host port for Django (API, admin, login/password reset) |
+| `FRONTEND_URL` | `http://localhost:5180` | UI URL in the browser: target of `/` and of login/logout under `/contas/` |
+| `FRONTEND_PORT` | `5180` | host port for the React UI (5180 so it does not clash with Vite's usual 5173) |
+| `FRONTEND_ALLOWED_HOSTS` | `localhost,127.0.0.1` | development only: hosts Vite will accept besides localhost |
+| `POSTGRES_DB`/`POSTGRES_USER`/`POSTGRES_PASSWORD` | `simplecrm` | database |
+| `WEBHOOK_TIMEOUT` | `5` | timeout per delivery attempt, in seconds |
+| `WEBHOOK_MAX_ATTEMPTS` | `6` | total attempts before giving up |
+| `WEBHOOK_RETRY_BASE_SECONDS` | `30` | backoff base interval (30 s, 1 min, 2 min, 4 min, …) |
+| `WEBHOOKS_SYNC` | `0` | `1` runs the first attempt inside the request (useful for tests/debugging) |
+| `AVATAR_MAX_MB` | `2` | maximum profile photo size |
+| `BRAND_APP_NAME` | `simple-crm` | app name shown in the UI (`GET /api/v1/config/`) |
+| `BRAND_LOGO_URL` | empty | logo URL (empty = the UI default) |
+| `BRAND_COLOR` | `#4F46E5` | primary color, hex |
+| `BRAND_CURRENCY` | `BRL` | ISO 4217 currency |
+| `BRAND_DEFAULT_LOCALE` | `pt-BR` | locale suggested to the UI (`pt-BR`, `en`, or `es`) |
+| `BRAND_LOGIN_FOOTER` | empty | short text in the login footer |
+| `EMAIL_HOST`/`EMAIL_PORT` | empty / `587` | fallback SMTP, used until Settings › Email is enabled (empty = console) |
+| `EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` | empty | fallback SMTP credentials |
+| `EMAIL_USE_TLS`/`EMAIL_USE_SSL` | `1` / `0` | STARTTLS (587) or implicit SSL (465) |
+| `EMAIL_TIMEOUT` | `10` | SMTP timeout, in seconds |
+| `DEFAULT_FROM_EMAIL` | `simple-crm <no-reply@localhost>` | fallback SMTP sender |
+| `EMAIL_ENCRYPTION_KEY` | empty | key used to encrypt the SMTP password stored in the database (empty = derived from `DJANGO_SECRET_KEY`) |
+| `MAILPIT_UI_PORT` | `8025` | Mailpit web UI port (`mail` profile) |
+| `CRM_STALE_DAYS` | `14` | days without updates before the UI marks an open deal as stale (`/api/v1/config/`) |
+| `PUBLIC_LEADS_ENABLED` | `0` | enables `POST /api/v1/public/leads/` and campaign visit tracking (no login) |
+| `PUBLIC_THROTTLE_RATE` | `20/min` | per-IP rate limit on public endpoints |
+| `API_NUM_PROXIES` | `0` | proxies in front of Django that add `X-Forwarded-For` (behind the frontend nginx: `1`) |
+| `CAMPAIGN_VISIT_SALT` | empty | salt for the visit hash (empty = derived from `DJANGO_SECRET_KEY`) |
+| `CACHE_DIR` | temp directory | file cache (per-IP rate-limit counters, shared among workers in the same container) |
 
-## E-mail
+## Email
 
-A conexão de saída é configurada em **Configurações › E-mail** no front (papel
-Configurador), pela API (`GET/PUT /api/v1/settings/email/`): servidor, porta, segurança
-(nenhuma, STARTTLS ou SSL), usuário, senha, remetente e nome do remetente, mais um botão
-"Enviar e-mail de teste" (`POST /api/v1/settings/email/test/`) que mostra o erro do servidor
-traduzido, se houver.
+Outbound mail is configured under **Settings › Email** in the UI (Configurator role), or through the API (`GET`/`PUT /api/v1/settings/email/`): host, port, security (none, STARTTLS, or SSL), username, password, from address and from name, plus a "Send test email" button (`POST /api/v1/settings/email/test/`) that shows a translated server error when something goes wrong.
 
-- A senha é cifrada no banco (Fernet, chave de `EMAIL_ENCRYPTION_KEY` ou do
-  `DJANGO_SECRET_KEY`) e nunca volta pela API nem pela tela: só aparece se ela está
-  definida. Em branco mantém a atual. Se trocar a chave, digite a senha de novo.
-- Ordem de uso: configuração da tela (se **Habilitado**) → variáveis `EMAIL_*` do `.env` →
-  console (os e-mails só aparecem no log do `web`).
-- Resend, Amazon SES, Mailgun, Brevo e similares funcionam pelo SMTP deles, com o host,
-  a porta e a credencial (normalmente uma API key) que o provedor mostra.
-- No código, todo envio passa por `crm.mailer.send_mail(subject, message, to, html_message=None)`.
-  Avisos automáticos (troca de e-mail/senha etc.) ainda não estão ligados.
+- The password is encrypted in the database (Fernet, keyed by `EMAIL_ENCRYPTION_KEY` or `DJANGO_SECRET_KEY`) and is never returned by the API or the UI: you only see whether one is set. A blank value keeps the current password. If you rotate the key, enter the password again.
+- Precedence: the settings in the UI (when **Enabled**) → `EMAIL_*` variables in `.env` → console (messages only show up in the `web` log).
+- Resend, Amazon SES, Mailgun, Brevo, and similar providers work over their SMTP, with the host, port, and credential (usually an API key) they give you.
+- In code, every send goes through `crm.mailer.send_mail(subject, message, to, html_message=None)`. Automatic notices (email or password changes, and so on) are not wired up yet.
 
-### Testando com o mailpit
+### Testing with Mailpit
 
-O compose tem um SMTP de teste com caixa de entrada web, num profile opcional:
+Compose includes a test SMTP server with a web inbox, behind an optional profile:
 
 ```bash
 docker compose --profile mail up -d mailpit
 ```
 
-Em Configurações › E-mail: **Habilitado**, servidor `mailpit`, porta `1025`, segurança
-**Nenhuma**, qualquer usuário/senha (o mailpit aceita qualquer um) e um remetente. Envie o
-e-mail de teste e veja em http://localhost:8025 (porta em `MAILPIT_UI_PORT`).
+In Settings › Email: **Enabled**, host `mailpit`, port `1025`, security **None**, any username/password (Mailpit accepts anything), and a from address. Send the test email and open http://localhost:8025 (port from `MAILPIT_UI_PORT`).
 
-## Permissões (papéis)
+## Roles and permissions
 
-O acesso é controlado por **4 permissões customizadas** do Django (`crm.role_*`), cada
-uma num grupo criado/atualizado automaticamente a cada `migrate`:
+Access is controlled by **four custom Django permissions** (`crm.role_*`), each attached to a group that `migrate` creates or updates:
 
-| Papel | Permissão | O que libera |
+| Role | Permission | What it unlocks |
 |---|---|---|
-| **Vendedor** | `crm.role_seller` | criar, editar e mover negócios, ganhar/perder, reabrir e notas |
-| **Supervisor** | `crm.role_supervisor` | ver e atribuir todos os negócios, relatórios, CSV, painel e `GET /api/v1/deals/export/` |
-| **Configurador** | `crm.role_configurator` | ver e atribuir todos os negócios; funis, etapas, formulário do funil, tags, origens, campanhas, webhooks e e-mail |
-| **Desenvolvedor** | `crm.role_developer` | ver e atribuir todos os negócios; uso da API por **token** (integrações, inclusive o inbound) e o próprio token (`/api/v1/me/token/`) |
+| **Seller** | `crm.role_seller` | create, edit, and move deals, win/lose, reopen, and notes |
+| **Supervisor** | `crm.role_supervisor` | see and assign every deal; reports, CSV, dashboard, and `GET /api/v1/deals/export/` |
+| **Configurator** | `crm.role_configurator` | see and assign every deal; pipelines, stages, the pipeline form, tags, sources, campaigns, webhooks, and email |
+| **Developer** | `crm.role_developer` | see and assign every deal; **token** API access (integrations, including inbound) and the user's own token (`/api/v1/me/token/`) |
 
-| Grupo | Papéis |
+| Group | Roles |
 |---|---|
-| Vendedores | Vendedor |
-| Supervisores | Vendedor + Supervisor |
-| Configuradores | Vendedor + Configurador |
-| Desenvolvedores | Vendedor + Desenvolvedor |
+| Vendedores (Sellers) | Seller |
+| Supervisores (Supervisors) | Seller + Supervisor |
+| Configuradores (Configurators) | Seller + Configurator |
+| Desenvolvedores (Developers) | Seller + Developer |
 
-- **Todo usuário novo entra em Vendedores** automaticamente. Na atualização, os usuários
-  que já existiam também foram colocados em Vendedores.
-- Os papéis se somam: coloque o usuário em mais de um grupo (ex.: Supervisores +
-  Configuradores). Para dar acesso, use `/admin/` › Usuários › Grupos.
-- **Superusuário** tem tudo.
-- **Supervisor, Configurador e Desenvolvedor veem todos os negócios; o vendedor puro só
-  vê os negócios em que é o responsável**, nas telas e na API. Negócio de outro
-  responde 404. Ao criar, o responsável do vendedor puro é ele mesmo; os outros três
-  papéis atribuem a qualquer pessoa. Contatos continuam compartilhados.
-- Sem o papel, a API responde **403** (o front esconde o link/botão). Quem não é
-  Vendedor vê o kanban e os negócios só para leitura.
-- **Migração do grupo antigo:** o grupo `Gestores` (versão anterior, baseado em
-  `change_*`) é removido no `migrate` e seus membros vão para **Configuradores**.
+- **Every new user is added to Vendedores** automatically. Existing users were also placed in that group when the roles landed.
+- Roles stack: put a user in more than one group (for example Supervisores + Configuradores). To grant access, use `/admin/` › Users › Groups.
+- A **superuser** has everything.
+- **Supervisor, Configurator, and Developer see every deal; a seller-only user sees only the deals they own**, in the UI and in the API. Another person's deal returns 404. On create, a seller-only user's owner is always themselves; the other three roles can assign any user. Contacts remain shared.
+- Without the role, the API returns **403** (the UI hides the link or button). Users who are not Sellers can still open the kanban and deals in read-only mode.
+- **Legacy group migration:** the old `Gestores` group (from an earlier version, based on `change_*`) is removed during `migrate`, and its members are moved to **Configuradores**.
 
-**API:** há dois jeitos de autenticar, com regras diferentes:
+**API:** there are two authentication methods, with different rules:
 
-- **Token** (`Authorization: Token ...`, integrações): só vale para quem tem o papel
-  **Desenvolvedor**; sem ele, qualquer rota responde 403. O usuário de integração (ex.:
-  o do simple-whatsapp-api) precisa estar em Desenvolvedores.
-- **Sessão** (o front React, logado pelo navegador): não precisa de Desenvolvedor; vale o
-  papel de cada rota.
+- **Token** (`Authorization: Token ...`, integrations): only works for users with the **Developer** role; every route returns 403 otherwise. An integration user (for example the one used by simple-whatsapp-api) must be in Desenvolvedores.
+- **Session** (the React UI, signed in through the browser): Developer is not required; each route uses the user's roles.
 
-Em ambos: ler cadastros exige só estar logado, e ler negócios segue o escopo acima
-(vendedor puro, só os próprios; o token exige Desenvolvedor, então integrações veem tudo); escritas em negócios, contatos e
-atividades exigem Vendedor; escritas em funis/etapas/formulário/tags/origens e tudo de
-webhooks e da configuração de e-mail exigem Configurador; relatório e CSV exigem Supervisor; o token próprio
-(`/api/v1/me/token/`) exige Desenvolvedor. O `POST /api/v1/inbound/messages/` exige
-Desenvolvedor sempre. Cada desenvolvedor gera ou revoga o próprio token no front
-(`POST`/`DELETE /api/v1/me/token/`).
+In both cases: reading catalogs only requires a logged-in user, and reading deals follows the scope above (seller-only users see their own deals; a token already requires Developer, so integrations see everything). Writes to deals, contacts, and activities require Seller; writes to pipelines, stages, the form, tags, sources, and everything about webhooks and email settings require Configurator; reports and CSV require Supervisor; the user's own token (`/api/v1/me/token/`) requires Developer. `POST /api/v1/inbound/messages/` always requires Developer. Each developer can create or revoke their own token in the UI (`POST`/`DELETE /api/v1/me/token/`).
 
-## Meu perfil
+## Profile
 
-No perfil do front (API `/api/v1/me/...`), qualquer usuário logado altera:
+In the UI profile (API `/api/v1/me/...`), any signed-in user can change:
 
-- **nome e sobrenome**;
-- **foto**: JPEG, PNG ou WebP de até `AVATAR_MAX_MB` (padrão 2 MB). O arquivo é
-  conferido com o Pillow (não basta trocar a extensão). As fotos ficam em `/app/media`,
-  no volume `media` do compose, e são servidas pelo próprio app em `/media/...`;
-- **e-mail**: exige a senha atual;
-- **senha**: exige a senha atual e passa pelos validadores de senha do Django. Depois da
-  troca a sessão continua ativa.
+- **first and last name**;
+- **photo**: JPEG, PNG, or WebP up to `AVATAR_MAX_MB` (default 2 MB). The file is checked with Pillow (changing the extension is not enough). Photos live in `/app/media`, on the `media` Compose volume, and are served by the app at `/media/...`;
+- **email**: requires the current password;
+- **password**: requires the current password and goes through Django's password validators. The session stays active after the change.
 
-Senha atual errada mostra "Senha atual incorreta." e nada é alterado.
+A wrong current password shows "Incorrect current password." and nothing is changed. (The exact wording follows the request's `Accept-Language`.)
 
-## Funis, etapas, ganho e perda
+## Pipelines, stages, winning and losing
 
-Em **Configurações › Funis e etapas**:
+Under **Settings › Pipelines and stages**:
 
-- crie funis e adicione etapas (nome, cor, *permite ganho*, *permite perda*);
-- reordene com ↑/↓, edite ou exclua. Uma etapa só é excluída se não tiver negócios
-  (de qualquer status); um funil, só se não tiver negócios.
+- create pipelines and add stages (name, color, *allow win*, *allow loss*);
+- reorder with ↑/↓, edit, or delete. A stage can be deleted only if it has no deals (in any status); a pipeline, only if it has no deals.
 
-No negócio, **Ganhar** e **Perder** aparecem conforme a etapa atual. Ganhar exige o
-formulário do funil completo; perder exige motivo (o formulário não é cobrado na
-perda). Negócios ganhos ou perdidos saem do kanban e continuam nos relatórios; dá para
-reabri-los no modal.
+On a deal, **Win** and **Lose** appear according to the current stage. Winning requires the pipeline form to be complete; losing requires a reason (the form is not required on a loss). Won or lost deals leave the kanban and remain in reports; they can be reopened from the modal.
 
-Bancos criados antes desta versão tinham etapas "Ganho"/"Perdido". A migração
-`0003_outcome_stages_to_status` converte os negócios dessas etapas para o status
-correspondente (com data de fechamento), move-os para a última etapa em andamento do
-funil, apaga as etapas de resultado, marca a última etapa com *permite ganho* e todas
-com *permite perda*.
+Databases created before this design had "Ganho"/"Perdido" stages. Migration `0003_outcome_stages_to_status` converts deals on those stages to the matching status (with a close date), moves them to the last open stage in the pipeline, deletes the outcome stages, and marks the last stage as *allow win* and every stage as *allow loss*.
 
-## Formulário do funil
+## Pipeline form
 
-Em **Configurações › Formulário do funil** no front (ou `/api/v1/form-fields/`), adicione campos com rótulo, tipo
-(texto, número, data, seleção com uma opção por linha, sim/não) e se é obrigatório.
-Cada campo ganha uma **chave** gerada a partir do rótulo (ex.: `plano_de_interesse`),
-que não muda ao renomear.
+Under **Settings › Pipeline form** in the UI (or `/api/v1/form-fields/`), add fields with a label, a type (text, number, date, select with one option per line, yes/no), and whether they are required. Each field gets a **key** derived from the label (for example `plano_de_interesse`), which does not change if you rename the field.
 
-- Faltando um obrigatório, o negócio não é salvo e mover no kanban é recusado com a
-  mensagem do que falta.
-- **Na API:** as respostas vão em `form_data` como `{"chave": valor}`. Datas em
-  `AAAA-MM-DD`, sim/não como `true`/`false`, números como número ou texto. Um `PATCH`
-  com `form_data` mescla com as respostas existentes. Erros voltam como
-  `{"form_data": {"chave": ["mensagem"]}}` (HTTP 400). O schema de cada funil aparece
-  em `GET /api/v1/pipelines/{id}/` no campo `form_fields`.
+- If a required field is missing, the deal is not saved and a kanban move is rejected with a message that names what is missing.
+- **In the API:** answers go in `form_data` as `{"key": value}`. Dates use `YYYY-MM-DD`, yes/no values are `true`/`false`, and numbers may be sent as a number or as text. A `PATCH` with `form_data` merges into the existing answers. Errors come back as `{"form_data": {"key": ["message"]}}` (HTTP 400). Each pipeline's schema is in `form_fields` on `GET /api/v1/pipelines/{id}/`.
 
-Respostas de campos removidos continuam guardadas no negócio, mas saem do CSV.
+Answers for removed fields stay on the deal, but they are left out of the CSV.
 
-## Relatórios e CSV
+## Reports and CSV
 
-**Relatórios** (menu superior) lista os negócios com filtros por status (em andamento,
-ganhos, perdidos), funil, etapa, tag, origem e período (por data de criação ou de
-fechamento), com totais de valor da venda e recorrente. Clicar num negócio abre o modal.
+**Reports** (top menu) lists deals with filters for status (open, won, lost), pipeline, stage, tag, source, and a date range (by created or closed date), plus totals for sale and recurring value. Clicking a deal opens the modal.
 
-**Exportar CSV** baixa todos os negócios do filtro (sem limite de linhas), em UTF-8 com
-BOM e separador `;` (abre direto no Excel em pt-BR), valores com vírgula decimal e
-cabeçalhos em português: ID, Título, Funil, Etapa, Status, Contato, Empresa, Telefone
-principal, E-mail principal, Origem, Tags, Valor da venda, Valor recorrente (mensal),
-Responsável, Criado em, Fechado em, Motivo da perda e uma coluna por campo do formulário
-do funil.
+**Export CSV** downloads every deal in the current filter (no row cap), UTF-8 with BOM, `;` as the separator (opens cleanly in Excel in pt-BR), comma as the decimal mark, and Portuguese headers: ID, Título, Funil, Etapa, Status, Contato, Empresa, Telefone principal, E-mail principal, Origem, Tags, Valor da venda, Valor recorrente (mensal), Responsável, Criado em, Fechado em, Motivo da perda, plus one column per pipeline form field.
 
-O mesmo CSV sai pela API em `GET /api/v1/deals/export/`, com os parâmetros `status`
-(`open`/`won`/`lost`), `pipeline`, `stage`, `tag` (nome), `source` (id ou nome),
-`date_field` (`created`/`closed`), `date_from` e `date_to` (`AAAA-MM-DD`), além de
-`campaign` (código), `team` (id do supervisor: ele e quem tem ele como supervisor
-direto), `ordering` e `ids=1,2,3` (só os selecionados).
+The same CSV is available from the API at `GET /api/v1/deals/export/`, with the parameters `status` (`open`/`won`/`lost`), `pipeline`, `stage`, `tag` (name), `source` (id or name), `date_field` (`created`/`closed`), `date_from` and `date_to` (`YYYY-MM-DD`), plus `campaign` (code), `team` (supervisor id: that user and anyone who has them as their direct supervisor), `ordering`, and `ids=1,2,3` (only the selected deals).
 
-Na API há também o painel `GET /api/v1/dashboard/` (papel Supervisor): KPIs do período
-contra o anterior, série diária/semanal e quebras por responsável, origem e campanha.
-Detalhes em `docs/frontend-contract.md`.
+The API also exposes a dashboard at `GET /api/v1/dashboard/` (Supervisor role): period KPIs against the previous period, a daily/weekly series, and breakdowns by owner, source, and campaign. Details are in `docs/frontend-contract.md`.
 
-## Campanhas e captura pública de leads
+## Campaigns and public lead capture
 
-Campanhas (`/api/v1/campaigns/`, cadastro pelo papel Configurador; `/admin/` também) são
-códigos de atribuição: cada negócio pode ter uma campanha, e o relatório, o CSV e o painel
-filtram/quebram por ela. Não há desconto nem checkout.
+Campaigns (`/api/v1/campaigns/`, managed by the Configurator role; `/admin/` also works) are attribution codes: a deal can have a campaign, and reports, CSV, and the dashboard can filter or break down by it. There is no discount or checkout.
 
-Para landing pages há dois endpoints sem login, **desligados por padrão**
-(`PUBLIC_LEADS_ENABLED=1` para ligar):
+Landing pages can use two unauthenticated endpoints, **off by default** (`PUBLIC_LEADS_ENABLED=1` to turn them on):
 
-- `POST /api/v1/public/campaigns/<código>/visit/` conta uma visita por IP e dia. O IP não é
-  salvo: fica só um hash SHA-256 com salt (`CAMPAIGN_VISIT_SALT`).
-- `POST /api/v1/public/leads/` (`name`, `phone` ou `email`, `message`, `campaign`) cria o
-  contato e o negócio na primeira etapa do primeiro funil, com responsável e origem da
-  campanha. Respeita ativa/período/`max_uses` (com trava no banco) e tem honeypot (`website`).
+- `POST /api/v1/public/campaigns/<code>/visit/` counts one visit per IP per day. The IP is not stored: only a salted SHA-256 hash (`CAMPAIGN_VISIT_SALT`) is kept.
+- `POST /api/v1/public/leads/` (`name`, `phone` or `email`, `message`, `campaign`) creates the contact and the deal in the first stage of the first pipeline, with the campaign's owner and source. It honors active/period/`max_uses` (with a database lock) and includes a honeypot (`website`).
 
-Os dois têm limite por IP (`PUBLIC_THROTTLE_RATE`). Os contadores ficam num cache em
-arquivo (`CACHE_DIR`, padrão na pasta temporária), dividido pelos workers do gunicorn do
-mesmo container; com várias réplicas do `web`, cada uma conta separado. Atrás de proxy,
-ajuste `API_NUM_PROXIES`.
+Both are rate-limited per IP (`PUBLIC_THROTTLE_RATE`). Counters live in a file cache (`CACHE_DIR`, defaulting to the temp directory), shared among gunicorn workers in the same container; if you run several `web` replicas, each one counts on its own. Behind a proxy, set `API_NUM_PROXIES`.
 
-Cada usuário pode ter um **supervisor** direto (`PATCH /api/v1/users/<id>/`, papel
-Configurador). Serve para o filtro `team` de relatório e painel; não muda permissões.
+Each user can have a direct **supervisor** (`PATCH /api/v1/users/<id>/`, Configurator role). That is used by the `team` filter on reports and the dashboard; it does not change permissions.
 
 ## API
 
-As mensagens de erro da API saem no idioma do header `Accept-Language` (pt-BR, en ou es;
-qualquer outro cai em pt-BR). As traduções ficam em `locale/` (msgid em pt-BR); depois de
-mudar uma mensagem, rode `python manage.py makemessages -l en -l es --ignore=frontend
---ignore=tests --no-location`, traduza e `python manage.py compilemessages` (os `.mo` vão
-no repositório porque a imagem não tem gettext).
+API error messages follow the `Accept-Language` header (`pt-BR`, `en`, or `es`; anything else falls back to pt-BR). Translations live in `locale/` (msgid in pt-BR). After changing a message, run `python manage.py makemessages -l en -l es --ignore=frontend --ignore=tests --no-location`, translate, and `python manage.py compilemessages` (the `.mo` files are in the repository because the image does not include gettext).
 
-Integrações usam o header `Authorization: Token <token>` (papel Desenvolvedor); o front
-React usa sessão + CSRF (veja [Permissões](#permissões-papéis)). A documentação
-interativa (Swagger UI) fica em `/api/docs/` e o OpenAPI em `/api/schema/`, ambos públicos
-(sem login; o Swagger carrega os arquivos do CDN jsDelivr). O front lê o caminho em
-`api_docs_url` do `GET /api/v1/config/`. O contrato completo para o front, com exemplos de
-request/response e erros, em [`docs/frontend-contract.md`](docs/frontend-contract.md).
+Integrations use the `Authorization: Token <token>` header (Developer role); the React UI uses a session and CSRF (see [Roles and permissions](#roles-and-permissions)). Interactive docs (Swagger UI) are at `/api/docs/` and the OpenAPI schema is at `/api/schema/`. Both are public (no login; Swagger loads assets from the jsDelivr CDN). The UI reads the path from `api_docs_url` on `GET /api/v1/config/`. The full front-end contract, with request/response and error examples, is in [`docs/frontend-contract.md`](docs/frontend-contract.md).
 
-| Recurso | Rota | Filtros |
+| Resource | Route | Filters |
 |---|---|---|
-| Contatos | `/api/v1/contacts/` | `tag`, `phone`, `search` |
-| Negócios | `/api/v1/deals/` | `tag`, `pipeline`, `stage`, `contact`, `status`, `source`, `campaign`, `search` |
-| Anotações do negócio | `/api/v1/deals/{id}/notes/` (+ `{note_id}/` para apagar) | |
-| Mover negócio | `POST /api/v1/deals/{id}/move/` | |
-| Ganhar / perder / reabrir | `POST /api/v1/deals/{id}/win/`, `lose/` (`{"reason": "..."}`), `reopen/` | |
-| Exportar CSV | `GET /api/v1/deals/export/` | ver [Relatórios e CSV](#relatórios-e-csv) |
-| Funis (com etapas e formulário) | `/api/v1/pipelines/` | |
-| Etapas | `/api/v1/stages/` | `pipeline` |
+| Contacts | `/api/v1/contacts/` | `tag`, `phone`, `search` |
+| Deals | `/api/v1/deals/` | `tag`, `pipeline`, `stage`, `contact`, `status`, `source`, `campaign`, `search` |
+| Deal notes | `/api/v1/deals/{id}/notes/` (+ `{note_id}/` to delete) | |
+| Move a deal | `POST /api/v1/deals/{id}/move/` | |
+| Win / lose / reopen | `POST /api/v1/deals/{id}/win/`, `lose/` (`{"reason": "..."}`), `reopen/` | |
+| Export CSV | `GET /api/v1/deals/export/` | see [Reports and CSV](#reports-and-csv) |
+| Pipelines (with stages and form) | `/api/v1/pipelines/` | |
+| Stages | `/api/v1/stages/` | `pipeline` |
 | Tags | `/api/v1/tags/` | |
-| Origens | `/api/v1/sources/` | |
-| Formulário do funil | `/api/v1/form-fields/` | `pipeline` |
-| Atividades | `/api/v1/activities/` (listar, ler, criar) | `contact`, `deal` |
-| Relatório (paginado, com totais) | `GET /api/v1/reports/deals/` | mesmos do CSV |
-| Painel | `GET /api/v1/dashboard/` | `from`, `to`, `pipeline`, `team` |
-| Campanhas | `/api/v1/campaigns/` | |
-| Visita e lead (públicos) | `POST /api/v1/public/campaigns/{code}/visit/`, `POST /api/v1/public/leads/` | |
-| Webhooks e entregas | `/api/v1/webhooks/`, `/api/v1/webhook-deliveries/` (+ `{id}/resend/`) | `endpoint`, `success` |
-| Usuários (responsável, supervisor) | `GET /api/v1/users/`, `PATCH /api/v1/users/{id}/` | |
-| Marca do app e `api_docs_url` (público) | `GET /api/v1/config/` | |
-| Sessão do front | `GET auth/csrf/`, `POST auth/login/`, `POST auth/logout/` | |
-| Usuário logado e perfil | `/api/v1/me/` (GET/PATCH), `me/avatar/`, `me/email/`, `me/password/`, `me/token/`, `me/saved-views/` | |
-| Entrada de mensagens | `POST /api/v1/inbound/messages/` | |
+| Sources | `/api/v1/sources/` | |
+| Pipeline form | `/api/v1/form-fields/` | `pipeline` |
+| Activities | `/api/v1/activities/` (list, retrieve, create) | `contact`, `deal` |
+| Report (paginated, with totals) | `GET /api/v1/reports/deals/` | same as the CSV |
+| Dashboard | `GET /api/v1/dashboard/` | `from`, `to`, `pipeline`, `team` |
+| Campaigns | `/api/v1/campaigns/` | |
+| Visit and lead (public) | `POST /api/v1/public/campaigns/{code}/visit/`, `POST /api/v1/public/leads/` | |
+| Webhooks and deliveries | `/api/v1/webhooks/`, `/api/v1/webhook-deliveries/` (+ `{id}/resend/`) | `endpoint`, `success` |
+| Users (owner, supervisor) | `GET /api/v1/users/`, `PATCH /api/v1/users/{id}/` | |
+| App branding and `api_docs_url` (public) | `GET /api/v1/config/` | |
+| Front-end session | `GET auth/csrf/`, `POST auth/login/`, `POST auth/logout/` | |
+| Current user and profile | `/api/v1/me/` (GET/PATCH), `me/avatar/`, `me/email/`, `me/password/`, `me/token/`, `me/saved-views/` | |
+| Inbound messages | `POST /api/v1/inbound/messages/` | |
 
-Tags e origem são enviadas por nome; um nome que ainda não existe é criado na hora.
-`status`, `closed_at` e `lost_reason` são somente leitura: use `win/`, `lose/` e `reopen/`.
+Tags and source are sent by name; a name that does not exist yet is created on the fly. `status`, `closed_at`, and `lost_reason` are read-only: use `win/`, `lose/`, and `reopen/`.
 
 ```bash
 export CRM=http://localhost:8100
-export TOKEN=seu-token
+export TOKEN=your-token
 
-# Criar negócio com origem, valores e formulário do funil
+# Create a deal with source, values, and pipeline form answers
 curl -s -X POST $CRM/api/v1/deals/ \
   -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" \
   -d '{"title": "Plano 500 mega", "stage": 1, "source": "Instagram",
-       "phone": "+5511999990000", "email": "maria@exemplo.com",
+       "phone": "+5511999990000", "email": "maria@example.com",
        "value": "150.00", "recurring_value": "99.90", "tags": ["quente"],
        "form_data": {"plano_de_interesse": "500 mega"}}'
 
-# Mover para outra etapa (gera atividade e webhook deal.stage_changed)
+# Move to another stage (creates an activity and a deal.stage_changed webhook)
 curl -s -X POST $CRM/api/v1/deals/1/move/ \
   -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" -d '{"stage": 3}'
 
-# Marcar como perdido
+# Mark as lost
 curl -s -X POST $CRM/api/v1/deals/1/lose/ \
   -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" -d '{"reason": "Sem cobertura"}'
 
-# Exportar ganhos de uma origem em CSV
-curl -s "$CRM/api/v1/deals/export/?status=won&source=Instagram" -H "Authorization: Token $TOKEN" -o ganhos.csv
+# Export wins for a source as CSV
+curl -s "$CRM/api/v1/deals/export/?status=won&source=Instagram" -H "Authorization: Token $TOKEN" -o won.csv
 ```
 
-Um `PATCH` que muda `stage` tem o mesmo efeito do `move/`.
+A `PATCH` that changes `stage` has the same effect as `move/`.
 
-## Webhooks de saída
+## Outbound webhooks
 
-Cadastre endpoints em **Configurações › Webhooks** (ou no admin): URL, eventos
-assinados e segredo (gerado automaticamente). Eventos disponíveis:
+Register endpoints under **Settings › Webhooks** (or in the admin): URL, subscribed events, and a secret (generated automatically). Available events:
 
-| Evento | Quando |
+| Event | When |
 |---|---|
-| `contact.created` | contato criado (API, tela, admin ou entrada de mensagem) |
-| `deal.created` | negócio criado |
-| `deal.stage_changed` | negócio mudou de etapa |
-| `deal.won` | negócio marcado como ganho |
-| `deal.lost` | negócio marcado como perdido |
-| `tag.added` | tag adicionada a um contato ou negócio |
+| `contact.created` | a contact is created (API, UI, admin, or inbound message) |
+| `deal.created` | a deal is created |
+| `deal.stage_changed` | a deal moved to another stage |
+| `deal.won` | a deal is marked as won |
+| `deal.lost` | a deal is marked as lost |
+| `tag.added` | a tag is added to a contact or a deal |
 
-Cada evento é um `POST` com JSON:
+Each event is a `POST` with JSON:
 
 ```json
 {
@@ -444,62 +334,54 @@ Cada evento é um `POST` com JSON:
   "data": {
     "deal": {"id": 1, "title": "Plano 500 mega", "status": "open", "value": "150.00",
              "recurring_value": "99.90", "source": "Instagram", "phone": "+5511999990000",
-             "email": "maria@exemplo.com", "form_data": {"plano_de_interesse": "500 mega"}, "...": "..."},
+             "email": "maria@example.com", "form_data": {"plano_de_interesse": "500 mega"}, "...": "..."},
     "from_stage": {"id": 1, "name": "Novo", "allows_won": false, "allows_lost": true},
     "to_stage": {"id": 3, "name": "Proposta", "allows_won": true, "allows_lost": true}
   }
 }
 ```
 
-Headers enviados:
+Headers sent:
 
-- `X-SimpleCRM-Event`: nome do evento
-- `X-SimpleCRM-Delivery`: ID da entrega (o mesmo em todas as tentativas)
-- `X-SimpleCRM-Signature`: `sha256=<hex>`, o HMAC-SHA256 do corpo bruto com o segredo do endpoint
+- `X-SimpleCRM-Event`: event name
+- `X-SimpleCRM-Delivery`: delivery ID (the same across retries)
+- `X-SimpleCRM-Signature`: `sha256=<hex>`, HMAC-SHA256 of the raw body with the endpoint secret
 
-O `id` do payload também se repete nas novas tentativas: use-o para ignorar duplicados.
+The payload `id` is also reused on retries: use it to ignore duplicates.
 
-### Fila, nova tentativa e reenvio
+### Queue, retries, and resend
 
-Depois do commit, cada evento vira uma **entrega** gravada no banco para cada endpoint
-assinante. O serviço `worker` do compose envia as entregas pendentes a cada 2 segundos.
-Qualquer resposta fora de 2xx (ou erro de rede/timeout) reagenda a entrega com
-intervalo crescente: 30 s, 1 min, 2 min, 4 min, 8 min… até `WEBHOOK_MAX_ATTEMPTS`
-tentativas no total; depois disso a entrega fica como **falhou**. Como a fila está no
-banco, nada se perde se o processo reiniciar.
+After the database commit, each event becomes a **delivery** row for every subscribed endpoint. The Compose `worker` service sends pending deliveries every 2 seconds. Any non-2xx response (or a network/timeout error) reschedules the delivery with increasing delays: 30 s, 1 min, 2 min, 4 min, 8 min, … up to `WEBHOOK_MAX_ATTEMPTS` attempts in total; after that the delivery is marked **failed**. Because the queue lives in the database, nothing is lost if the process restarts.
 
-Em **Configurações › Webhooks** aparecem as últimas entregas (estado, tentativas,
-status HTTP, resposta e próxima tentativa) e o botão **Reenviar** para entregas que não
-deram certo (papel Configurador). Para processar a fila uma vez, sem
-o worker: `docker compose exec web python manage.py webhook_worker --once`.
+**Settings › Webhooks** lists recent deliveries (state, attempts, HTTP status, response, and next attempt) and a **Resend** button for deliveries that did not succeed (Configurator role). To process the queue once, without the worker: `docker compose exec web python manage.py webhook_worker --once`.
 
-### Verificando a assinatura
+### Verifying the signature
 
 Python:
 
 ```python
 import hashlib, hmac
 
-def assinatura_valida(segredo: str, corpo: bytes, header: str) -> bool:
-    esperado = "sha256=" + hmac.new(segredo.encode(), corpo, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(esperado, header or "")
+def valid_signature(secret: str, body: bytes, header: str) -> bool:
+    expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, header or "")
 ```
 
 Node.js:
 
 ```js
 const crypto = require("crypto");
-function assinaturaValida(segredo, corpoBruto, header) {
-  const esperado = "sha256=" + crypto.createHmac("sha256", segredo).update(corpoBruto).digest("hex");
-  return header && crypto.timingSafeEqual(Buffer.from(esperado), Buffer.from(header));
+function validSignature(secret, rawBody, header) {
+  const expected = "sha256=" + crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
+  return header && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(header));
 }
 ```
 
-Calcule sempre sobre o **corpo bruto** recebido, antes de fazer o parse do JSON.
+Always compute the signature over the **raw body** as received, before parsing the JSON.
 
-## Entrada de mensagens
+## Inbound messages
 
-`POST /api/v1/inbound/messages/` (com token) recebe mensagens de outros sistemas:
+`POST /api/v1/inbound/messages/` (with a token) accepts messages from other systems:
 
 ```json
 {
@@ -512,33 +394,27 @@ Calcule sempre sobre o **corpo bruto** recebido, antes de fazer o parse do JSON.
 }
 ```
 
-| Campo | Obrigatório | Observação |
+| Field | Required | Notes |
 |---|---|---|
-| `from` | sim | telefone; normalizado para E.164 |
-| `channel` | não | padrão `whatsapp` |
-| `name` | não | usado só se o contato for novo |
-| `text` | não | texto da mensagem |
-| `external_id` | não | ID da mensagem no sistema de origem; garante idempotência |
-| `timestamp` | não | guardado no payload da atividade |
+| `from` | yes | phone number, normalized to E.164 |
+| `channel` | no | defaults to `whatsapp` |
+| `name` | no | used only when the contact is new |
+| `text` | no | message text |
+| `external_id` | no | message ID in the source system; provides idempotency |
+| `timestamp` | no | stored on the activity payload |
 
-O CRM procura o contato pelo telefone (cria se não existir) e registra uma
-atividade `message_in` com o payload original. Respostas:
+The CRM looks up the contact by phone (and creates one if needed) and records a `message_in` activity with the original payload. Responses:
 
-- `201` com `{"activity_id", "contact_id", "created": true, "contact_created": ...}` na primeira vez;
-- `200` com `"created": false` quando o mesmo `channel` + `external_id` já foi recebido
-  (reenvio seguro).
+- `201` with `{"activity_id", "contact_id", "created": true, "contact_created": ...}` the first time;
+- `200` with `"created": false` when the same `channel` + `external_id` was already received (safe to retry).
 
-## Contrato com o simple-whatsapp-api
+## Contract with simple-whatsapp-api
 
-O `simple-whatsapp-api` será um projeto separado. A ideia do contrato:
+`simple-whatsapp-api` will be a separate project. The intended contract is:
 
-**WhatsApp → CRM (já implementado):** ao receber uma mensagem, o simple-whatsapp-api
-faz `POST /api/v1/inbound/messages/` com `Authorization: Token <token de um usuário de integração>`
-e o payload acima, usando o ID da mensagem do WhatsApp como `external_id`.
-Reenvios por timeout não duplicam nada.
+**WhatsApp → CRM (already implemented):** when a message arrives, simple-whatsapp-api `POST`s `/api/v1/inbound/messages/` with `Authorization: Token <token of an integration user>` and the payload above, using the WhatsApp message ID as `external_id`. Retries after a timeout do not create duplicates.
 
-**CRM → WhatsApp (planejado, ainda não implementado):** o CRM chamaria a API de envio
-do simple-whatsapp-api, por exemplo:
+**CRM → WhatsApp (planned, not implemented yet):** the CRM would call the simple-whatsapp-api send API, for example:
 
 ```http
 POST {SIMPLE_WHATSAPP_API_URL}/messages
@@ -548,55 +424,42 @@ Content-Type: application/json
 {"to": "+5511999990000", "text": "Olá! Segue a proposta.", "client_ref": "crm-activity-123"}
 ```
 
-e registraria uma atividade `message_out` com o ID retornado. Atualizações de
-status (entregue/lido) voltariam por um webhook do simple-whatsapp-api. Enquanto isso
-não existe, outro sistema pode registrar mensagens enviadas via
-`POST /api/v1/activities/` com `"kind": "message_out"`.
+and record a `message_out` activity with the ID that comes back. Status updates (delivered/read) would return through a webhook from simple-whatsapp-api. Until that exists, another system can record outbound messages with `POST /api/v1/activities/` and `"kind": "message_out"`.
 
-Também dá para reagir a eventos do CRM: por exemplo, assinar `deal.stage_changed`
-e mandar uma mensagem automática quando o negócio chega em *Proposta*.
+You can also react to CRM events: for example, subscribe to `deal.stage_changed` and send an automatic message when a deal reaches *Proposta*.
 
-## Testes
+## Tests
 
-Os testes rodam num container próprio (imagem `test`, com pytest), contra o Postgres do
-compose:
+Backend tests run in their own container (the `test` image, with pytest) against the Compose Postgres:
 
 ```bash
 docker compose --profile test run --rm test
 ```
 
-Os testes do front (vitest) rodam no build da imagem `frontend` e com `npm test` em `frontend/`.
+Frontend tests (Vitest) run during the `frontend` image build and with `npm test` in `frontend/`.
 
-Cobrem os 4 papéis (permitido e negado, default de Vendedor), API por token e por sessão
-(login com CSRF, `/me`, perfil, configurações, relatório), perfil (senha atual certa/errada para e-mail e senha, upload de foto),
-escopo de negócios por papel, ganho/perda por etapa, migração das etapas antigas,
-formulário obrigatório, relatórios/CSV com filtros, rotas do Django (raiz → front, telas antigas → 404), a fila de webhooks com retry e a
-configuração de e-mail (senha cifrada e só de escrita, fallback para o `.env`, erros SMTP traduzidos).
-O GitHub Actions (`.github/workflows/ci.yml`) roda os mesmos testes com um serviço
-Postgres a cada push e pull request.
+They cover the four roles (allowed and denied, plus the default Seller group), token and session API access (CSRF login, `/me`, profile, settings, reports), the profile (correct/incorrect current password for email and password, photo upload), deal scope by role, win/loss per stage, the old-stage migration, required form fields, reports/CSV with filters, Django routes (root → UI, legacy screens → 404), the webhook queue and retries, and email settings (encrypted write-only password, `.env` fallback, translated SMTP errors).
+GitHub Actions (`.github/workflows/ci.yml`) runs the same tests against a Postgres service on every push and pull request.
 
-## Limitações conhecidas
+## Known limitations
 
-- Contatos são compartilhados entre todos os vendedores; tokens não têm escopo próprio
-  (valem as regras do usuário dono do token).
-- Contatos ainda são criados/editados pelo admin ou pela API.
-- Sem envio de mensagens pelo CRM (só o contrato documentado acima).
-- E-mail: só a conexão e o envio de teste; nenhum aviso automático é enviado ainda.
-- Cards não têm ordem manual dentro da etapa.
+- Contacts are shared among all sellers; tokens have no scope of their own (they inherit the rules of the token's owner).
+- Contacts are still created and edited in the admin or through the API.
+- The CRM cannot send messages yet (only the contract above is documented).
+- Email: connection and a test send only; no automatic notices are sent yet.
+- Cards have no manual order within a stage.
 
 ## Roadmap
 
-- Tokens com escopo; visão da equipe para supervisores (hoje Supervisor vê tudo).
-- Cadastro e edição de contatos pela interface; importação/exportação de contatos em CSV.
-- Integração de envio com o simple-whatsapp-api (responder de dentro do negócio, com status).
-- Tarefas com prazo e lembrete; ordenação manual dos cards.
-- Painel com conversão por etapa e valor no funil.
-- Imagem publicada, releases versionadas, guia de deploy com proxy reverso e HTTPS.
+- Scoped tokens; a team-scoped view for supervisors (today a Supervisor sees everything).
+- Contact create/edit in the UI; contact CSV import/export.
+- Outbound integration with simple-whatsapp-api (reply from the deal, with delivery status).
+- Dated tasks and reminders; manual card ordering.
+- A dashboard for conversion and value per pipeline stage.
+- A published image, versioned releases, and a deploy guide with a reverse proxy and HTTPS.
 
-## Licença
+## License
 
 [GNU AGPL-3.0](LICENSE) (`AGPL-3.0-only`) · Copyright (C) 2026 Lucas Vieira
 
-Você pode usar, estudar, modificar e redistribuir o simple-crm nos termos da AGPL-3.0.
-Se oferecer uma versão modificada para outras pessoas usarem pela rede (por exemplo, como
-SaaS), precisa disponibilizar o código-fonte dessa versão aos usuários, sob a mesma licença.
+You may use, study, modify, and redistribute simple-crm under the terms of the AGPL-3.0. If you let other people use a modified version over a network (for example as SaaS), you must make the source code of that version available to them under the same license.
